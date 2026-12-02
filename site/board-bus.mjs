@@ -1,9 +1,10 @@
 import {loadElf} from './elf.mjs';
 import {Peripherals,deviceResets,PWM_RESET} from './peripherals.mjs';
+import {AdvancedDevices,advancedResets,PIO_RESET} from './advanced-devices.mjs';
 export const RAM=0x20000000, SIZE=520*1024, SIO=0xd0000000;
 export const RESETS=0x40020000, IO_BANK0=0x40028000, PADS_BANK0=0x40038000, TIMER0=0x400b0000;
 export const IO_RESET=0x40, PADS_RESET=0x200, TIMER_RESET=0x800000;
-const RESET_MASK=0x1fffffff, SUPPORTED_RESETS=IO_RESET|PADS_RESET|TIMER_RESET|deviceResets;
+const RESET_MASK=0x1fffffff, SUPPORTED_RESETS=IO_RESET|PADS_RESET|TIMER_RESET|deviceResets|advancedResets;
 const U=v=>v>>>0;
 const hex=v=>'0x'+U(v).toString(16).padStart(8,'0');
 const bit=(v,p)=>!!(v&(1<<p));
@@ -23,14 +24,14 @@ export class BoardBus {
     this.external=new Int8Array(32).fill(-1); // -1 = floating; otherwise ideal digital drive
     this.reset=RESET_MASK;
     this.out=0;this.oe=0;this.ticks=0n;this.paused=false;
-    this.trace=[];this.pc=this.entry;this.devices=new Peripherals(this);
+    this.trace=[];this.pc=this.entry;this.currentCore=0;this.platformTimerEnabled=false;this.mtime=0n;this.mtimecmp=[0xffffffffffffffffn,0xffffffffffffffffn];this.mtimectrl=0xd;this.devices=new Peripherals(this);this.advanced=new AdvancedDevices(this);
   }
   get resetDone(){return U(~this.reset&RESET_MASK);}
   available(mask){return !(this.reset&mask);}
   pin(pin){
     const pad=this.pads[pin],mux=this.ctrl[pin]&31;
     const connected=this.available(IO_RESET)&&this.available(PADS_RESET)&&!(pad&0x100);
-    const pwm=mux===4&&this.available(PWM_RESET)?this.devices.pwmPin(pin):null;
+    const pwm=mux===4&&this.available(PWM_RESET)?this.devices.pwmPin(pin):mux===6&&this.available(PIO_RESET)?this.advanced.pin(pin):null;
     const output=connected&&!(pad&0x80)&&(pwm?pwm.output:mux===5&&bit(this.oe,pin));
     const high=output&&(pwm?pwm.high:bit(this.out,pin));
     // Ideal digital pin; no contention, thresholds, hysteresis or electrical timing.
@@ -45,7 +46,7 @@ export class BoardBus {
     if(!Number.isInteger(pin)||pin<0||pin>31||![null,false,true].includes(level))throw Error('Invalid GPIO input');
     this.external[pin]=level===null?-1:+level;
   }
-  tick(){if(this.available(TIMER_RESET)&&!this.paused)this.ticks=BigInt.asUintN(64,this.ticks+1n);this.devices.tick();}
+  tick(){if(this.available(TIMER_RESET)&&!this.paused)this.ticks=BigInt.asUintN(64,this.ticks+1n);if(this.platformTimerEnabled&&(this.mtimectrl&1))this.mtime=BigInt.asUintN(64,this.mtime+1n);this.devices.tick();this.advanced.tick();}
   setReset(value){
     const next=U(value)&RESET_MASK;
     if((next^this.reset)&~SUPPORTED_RESETS)throw Error('Unsupported reset block change');
@@ -53,20 +54,29 @@ export class BoardBus {
     if(next&IO_RESET)this.ctrl.fill(0x1f);
     if(next&PADS_RESET)this.pads.fill(0x116);
     if(next&TIMER_RESET){this.ticks=0n;this.paused=false;}
-    this.devices.reset(next&deviceResets);
+    this.devices.reset(next&deviceResets);this.advanced.reset(next&advancedResets);
   }
   access(a,n,write=false,value=0){
     if(!Number.isInteger(a)||a<0||a>0xffffffff||![1,2,4].includes(n))throw Error('Invalid bus access');
     if(a%n)throw Error('Misaligned access at '+hex(a));
     if(a>=RAM&&a+n<=RAM+SIZE){
       const p=a-RAM;
-      if(write){if(n===1)this.dv.setUint8(p,value);else if(n===2)this.dv.setUint16(p,value,true);else this.dv.setUint32(p,value,true);return;}
+      if(write){if(n===1)this.dv.setUint8(p,value);else if(n===2)this.dv.setUint16(p,value,true);else this.dv.setUint32(p,value,true);this.onMemoryWrite?.(a,n);return;}
       return n===1?this.dv.getUint8(p):n===2?this.dv.getUint16(p,true):this.dv.getUint32(p,true);
     }
     if(n!==4)throw Error('Unsupported MMIO width at '+hex(a));
     if(a>=SIO&&a<SIO+0x1000){
       const off=a-SIO;
-      if(!write){if(off===0)return 0;if(off===4)return this.input;if(off===0x10)return this.out;if(off===0x30)return this.oe;}
+      if(this.platformTimerEnabled&&[0x1a4,0x1b0,0x1b4,0x1b8,0x1bc].includes(off)){
+        const c=this.currentCore;
+        if(off===0x1a4){if(!write)return this.mtimectrl;if(value&~0xd)throw Error('Unsupported MTIME mode');this.mtimectrl=value&0xd;return;}
+        const cmp=off>=0x1b8,high=off===0x1b4||off===0x1bc;
+        const old=cmp?this.mtimecmp[c]:this.mtime;
+        if(!write)return Number(high?old>>32n:old&0xffffffffn);
+        const next=high?((BigInt(U(value))<<32n)|(old&0xffffffffn)):((old&0xffffffff00000000n)|BigInt(U(value)));
+        if(cmp)this.mtimecmp[c]=next;else this.mtime=next;this.record(a,value,cmp?'mtimecmp':'mtime',U(value));return;
+      }
+      if(!write){if(off===0)return this.currentCore;if(off===4)return this.input;if(off===0x10)return this.out;if(off===0x30)return this.oe;}
       else if(outOps.has(off)){
         const [field,op]=outOps.get(off);this[field]=update(this[field],value,op);
         this.record(a,value,field,this[field]);return;
@@ -84,7 +94,7 @@ export class BoardBus {
       const p=off>>>3;
       if(!write)return this.ctrl[p];
       const next=update(this.ctrl[p],value,op)&0x3003f01f;
-      const peripheral=next===4||(next===2&&[0,1].includes(p))||(next===3&&[4,5].includes(p))||(next===1&&[4,6,7].includes(p));
+      const peripheral=next===4||next===6||(next===2&&[0,1].includes(p))||(next===3&&[4,5].includes(p))||(next===1&&[4,6,7].includes(p));
       if(next!==5&&next!==31&&!peripheral)throw Error('Unsupported GPIO function or override');
       this.ctrl[p]=next;this.record(a,value,'gpio'+p+'_ctrl',next);return;
     }
@@ -103,6 +113,8 @@ export class BoardBus {
     }
     const handled=this.devices.readWrite(base,off,op,write,value);
     if(handled!==undefined)return write?undefined:handled;
+    const advanced=this.advanced.access(base,off,op,write,value);
+    if(advanced!==undefined)return write?undefined:advanced;
     throw Error('Unimplemented address '+hex(a));
   }
   record(address,value,field,result){

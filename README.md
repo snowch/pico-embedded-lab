@@ -21,6 +21,7 @@ npm ci
 npm run prepare:board
 npm run prepare:firmware
 npm run prepare:compiler
+npm run prepare:pioasm
 npm test
 npx playwright install --with-deps chromium
 npm run test:browser
@@ -39,3 +40,5 @@ The [physical firmware builder](https://snowch.github.io/pico-embedded-lab/firmw
 The [freestanding C course](site/course/) uses a separately qualified RV32 TinyCC WebAssembly build and real GNU linking/disassembly, with an explicit model-entry support stub. See [RV32 C and ISA qualification](docs/rv32-c.md).
 
 [Peripheral model coverage](docs/peripherals.md) describes the tested ADC, PWM, UART0, I²C0 and SPI0 subsets, deterministic fixtures and limitations for the course's analogue, output, interface and storage labs.
+
+[Advanced architecture coverage](docs/advanced-architecture.md) records the qualified DMA, PIO (including actual SDK pioasm WASM), two-hart model and machine-timer trap profiles.

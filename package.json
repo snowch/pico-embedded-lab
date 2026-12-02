@@ -10,7 +10,8 @@
     "test:browser": "playwright test",
     "prepare:board": "bash tools/prepare-board.sh",
     "prepare:firmware": "bash tools/prepare-firmware.sh",
-    "prepare:compiler": "bash tools/prepare-compiler.sh"
+    "prepare:compiler": "bash tools/prepare-compiler.sh",
+    "prepare:pioasm": "bash tools/prepare-pioasm.sh"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

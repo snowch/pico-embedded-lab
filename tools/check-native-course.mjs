@@ -4,6 +4,8 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
 import {startup} from '../site/course/build-c.mjs';
+import {pioHeader} from '../site/course/build-pio.mjs';
+import {compileC} from '../tests/c-fixture.mjs';
 import {script} from '../site/assemble.mjs';
 import {BoardMachine} from '../site/board-machine.mjs';
 import {lessons,observe,matches} from '../site/course/lessons.mjs';
@@ -13,19 +15,33 @@ await mkdir(dir,{recursive:true});
 const gcc=join(native,'bin','riscv32-pico-elf-gcc');
 const as=join(native,'bin','riscv32-pico-elf-as');
 const ld=join(native,'bin','riscv32-pico-elf-ld');
-const args=['-march=rv32imac','-mabi=ilp32','-mno-relax'];
+const args=['-march=rv32imac_zicsr','-mabi=ilp32','-mno-relax'];
 const file=n=>join(dir,n);
 await writeFile(file('model.ld'),script.replace('ENTRY(main)','ENTRY(_start)'));
 const records=[];
+const piosdk=resolve('.reference-sdk/tools/pioasm');
+if(lessons.some(l=>l.pio)){
+  await writeFile(file('version.h'),'#define PIOASM_VERSION_STRING "2.3.1"\n');
+  const cpp=['main.cpp','pio_assembler.cpp','pio_disassembler.cpp','gen/lexer.cpp','gen/parser.cpp','c_sdk_output.cpp','python_output.cpp','hex_output.cpp','json_output.cpp','ada_output.cpp','go_output.cpp'];
+  execFileSync('g++',['-std=c++17','-O2','-I'+piosdk,'-I'+join(piosdk,'gen'),'-I'+dir,...cpp.map(n=>join(piosdk,n)),'-o',file('pioasm')]);
+}
 for(const l of lessons){
   // Native checker runs each default lesson and challenge on the identical model.
-  for(const [name,source,expect] of [['starter',l.source,l.expect],['challenge',l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect]]){
-    await writeFile(file('program.c'),source);
+  for(const [name,source,expect,pio] of [['starter',l.source,l.expect,l.pio],['challenge',l.challenge.target==='pio'?l.source:l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect,l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio]]){
+    let header='';
+    if(pio){
+      await writeFile(file('program.pio'),pio);
+      execFileSync(file('pioasm'),['-o','json',file('program.pio'),file('program.json')]);
+      header=pioHeader(JSON.parse(await readFile(file('program.json'),'utf8')));
+      const wasm=await compileC(source,l.assembly,pio);
+      if(wasm.pio.header!==header)throw Error(l.id+' native/WASM pioasm output mismatch');
+    }
+    await writeFile(file('program.c'),header+source);
     await writeFile(file('startup.s'),startup+'\n'+(l.assembly??''));
     execFileSync(gcc,[...args,'-O1','-ffreestanding','-fno-stack-protector','-msmall-data-limit=0','-c',file('program.c'),'-o',file('program.o')]);
     execFileSync(as,[...args,file('startup.s'),'-o',file('startup.o')]);
     execFileSync(ld,['-melf32lriscv','--no-relax','-T',file('model.ld'),file('startup.o'),file('program.o'),'-o',file('program.elf')]);
-    const m=new BoardMachine(await readFile(file('program.elf')));
+    const m=new BoardMachine(await readFile(file('program.elf')),l.machine);
     m.setInput(3,l.inputLevel??false);m.bus.devices.configure(l.fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));

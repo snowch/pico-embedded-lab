@@ -6,14 +6,14 @@ test('all authored lessons have unique IDs, valid module, meaningful edit and ch
   assert.equal(new Set(lessons.map(l=>l.id)).size,lessons.length);
   for(const l of lessons){
     assert.ok(l.module>=1&&l.module<=modules.length);
-    assert.ok(l.source.includes(l.challenge.from),l.id);
+    assert.ok((l[l.challenge.target??"source"]??"").includes(l.challenge.from),l.id);
     assert.notDeepEqual(l.expect,l.challenge.expect,l.id);
     assert.ok(l.outcome&&l.explanation&&l.challenge.task,l.id);
   }
 });
 for(const l of lessons)test('real C course: '+l.id+' starter and edited challenge',async()=>{
-  async function run(source,expected){
-    const {machine,object,elf,inspection}=await buildCourse(source,l.assembly);
+  async function run(source,expected,pio=l.pio){
+    const {machine,object,elf,inspection}=await buildCourse(source,l.assembly,pio,l.machine);
     const d=new DataView(object.buffer),e=new DataView(elf.buffer);
     assert.equal(d.getUint8(4),1);assert.equal(d.getUint16(16,true),1);
     assert.equal(d.getUint16(18,true),243);assert.equal(e.getUint16(16,true),2);
@@ -24,7 +24,8 @@ for(const l of lessons)test('real C course: '+l.id+' starter and edited challeng
     assert.ok(matches(actual,expected),l.id+': '+JSON.stringify({expected,actual}));
   }
   await run(l.source,l.expect);
-  await run(l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect);
+  if(l.challenge.target==="pio")await run(l.source,l.challenge.expect,l.pio.replace(l.challenge.from,l.challenge.to));
+  else await run(l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect);
 });
 test('real TinyCC diagnostics, missing main, unresolved external',async()=>{
   for(const source of ['int main( {','int other(void){return 0;}','extern int missing(void); int main(void){return missing();}'])

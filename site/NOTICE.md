@@ -34,3 +34,9 @@ built to WebAssembly with Emscripten 4.0.21. [LGPL licence](vendor/compiler/COPY
 compiler, not the sister course's RV64 TinyCC. It is qualified for the
 tested freestanding integer cases only; no floating point, full libc,
 SDK C, or physical equivalence claim.
+
+PIO labs use the genuine [Pico SDK 2.3.1 pioasm](https://github.com/raspberrypi/pico-sdk/tree/079c6f39023649b154152db30f1d781e884879bc/tools/pioasm)
+built with Emscripten 4.0.21. [BSD licence](vendor/pioasm/LICENSE),
+[pinned source archive](sources/pioasm-source.tar.gz), [rebuild script](sources/build-pioasm.sh).
+The PIO assembler JSON yields actual instruction words and wrap metadata; the
+model executes only its listed PIO0 state machine 0 subset.

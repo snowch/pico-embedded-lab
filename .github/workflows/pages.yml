@@ -20,6 +20,7 @@ jobs:
       - run: npm run prepare:board
       - run: npm run prepare:firmware
       - run: npm run prepare:compiler
+      - run: npm run prepare:pioasm
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run test:browser
@@ -59,6 +60,7 @@ jobs:
       - run: npm run prepare:reference
       - run: npm run prepare:firmware
       - run: npm run prepare:compiler
+      - run: npm run prepare:pioasm
       - run: npm ci
       - run: npm run prepare:board
       - run: bash tools/prepare-native-tools.sh

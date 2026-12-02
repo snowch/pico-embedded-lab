@@ -15,7 +15,9 @@ self.onmessage=async({data:source})=>{
       load('../vendor/compiler/tcc-rv32.wasm'),load('../vendor/binutils/as-new.wasm'),
       load('../vendor/binutils/ld-new.wasm'),load('../vendor/binutils/objdump.wasm'),
     ]);
-    const result=await buildC(source,{c,as,ld,objdump},{c:cb,as:ab,ld:lb,objdump:ob});
+    let pio,pb;
+    if(source.pioSource){const module=await import('../vendor/pioasm/pioasm.mjs');pio=module.default;pb=await load('../vendor/pioasm/pioasm.wasm');}
+    const result=await buildC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb});
     postMessage(result,[result.elf.buffer,result.object.buffer]);
   }catch(e){postMessage({error:String(e.message||e)});}
 };

@@ -52,3 +52,19 @@ test('modeled ADC, PWM and serial protocols are driven by real compiled writes',
   await expect(page.locator('#device-detail')).toContainText('SPI transactions: 2');
   await expect(status).toContainText('Paused after');
 });
+test('actual PIO assembly, DMA, dual-hart execution and machine timer trap',async({page},info)=>{
+  await page.goto('/course/?lab=pio-wave');
+  const lesson=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'});
+  const pio=page.getByLabel('Editable PIO assembly');
+  const wasm=page.waitForResponse(r=>r.url().endsWith('/pioasm.wasm')&&r.ok());
+  await build.click();expect((await (await wasm).body()).subarray(0,4)).toEqual(Buffer.from([0,97,115,109]));
+  await expect(page.locator('#pio-inspection')).toContainText('0xe301');
+  await expect(page.locator('#pio-wave')).toBeVisible();
+  await page.screenshot({path:info.outputPath('actual-pio-wave.png'),fullPage:true});
+  await pio.fill((await pio.inputValue()).replace('set pins, 1 [3]','set pins, 0 [3]'));
+  await build.click();await expect(page.locator('#pio-inspection')).not.toContainText('0xe301');
+  await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
+  await lesson.selectOption('dma-copy');await build.click();await expect(page.locator('#advanced-detail')).toContainText('DMA transfers: 4');
+  await lesson.selectOption('multicore-atomic');await build.click();await expect(page.locator('#result')).toHaveText('0x00000012');await expect(page.locator('#advanced-detail')).toContainText('core 1 steps: 2000');
+  await lesson.selectOption('machine-timer-irq');await build.click();await expect(page.locator('#result')).toHaveText('0x00000001');await expect(page.locator('#advanced-detail')).toContainText('Machine traps: 1');
+});
