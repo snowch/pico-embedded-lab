@@ -58,3 +58,17 @@ not inferred from expected results. The scope trace is still the actual
 captured buffer. Register and MMIO inspection remain discoverable, with
 relevant trace examples open initially. The other lessons retain their
 existing learning content until migrated in coherent, reviewed batches.
+
+## Peripheral educational batch
+
+Modules 4–10 add 24 individually authored lesson designs: ADC, scaling and
+thresholds, PWM period/duty and clamping, actual UART/I²C/SPI transport,
+ring buffer/checksum, DMA arrays, PIO state machine and multicore shared
+state. Reference coverage is now 40 RV32 lessons. Modeled waveform panels
+are visible only for relevant PWM/PIO output; no unrelated LED, modem or
+generic fixture JSON is shown in these reference designs. Actual snapshot
+metrics include ADC code, programmed PWM counts, FIFO levels, transport
+transactions, DMA destination data and bounded real named ELF SRAM arrays.
+The inputs are prepared before the editable experiment, with exact challenge
+after observing the initial result. Hardware setup and evidence boundaries
+remain unchanged.

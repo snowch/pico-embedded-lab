@@ -65,8 +65,10 @@ export class BoardMachine{
     this.scopeAddress=scope?findSymbol(elf,'scope_capture',137*4):null;
     if(scope&&(this.scopeAddress%4||this.scopeAddress<RAM||this.scopeAddress+137*4>RAM+SIZE))throw Error('Invalid scope capture buffer');
     this.inspectWords=Object.create(null);
-    for(const name of inspectWords){
-      try{const a=findSymbol(elf,name,4);if(a>=RAM&&a+4<=RAM+SIZE&&a%4===0)this.inspectWords[name]=a;}catch{/* optional observation when learner renames a symbol */}
+    for(const descriptor of inspectWords){
+      const name=typeof descriptor==='string'?descriptor:descriptor.name,count=typeof descriptor==='string'?1:descriptor.count;
+      if(typeof name!=='string'||!Number.isInteger(count)||count<1||count>16)continue;
+      try{const a=findSymbol(elf,name,count*4);if(a>=RAM&&a+count*4<=RAM+SIZE&&a%4===0)this.inspectWords[name]={address:a,count};}catch{/* optional observation when learner renames a symbol */}
     }
     const cache=new Float64Array(SIZE/2),cores=[];
     const chip={sram:b.mem,sramDecode:cache,
@@ -100,7 +102,7 @@ export class BoardMachine{
     this.reg1=this.cpu1?new Uint32Array(this.cpu1.regs.buffer):null;
     this.steps=0;this.core1Steps=0;this.last=null;
   }
-  readInspectedWords(){return Object.fromEntries(Object.entries(this.inspectWords).map(([name,address])=>[name,{address,value:this.bus.access(address,4)}]));}
+  readInspectedWords(){return Object.fromEntries(Object.entries(this.inspectWords).map(([name,{address,count}])=>[name,{address,value:this.bus.access(address,4),values:Array.from({length:count},(_,i)=>this.bus.access(address+i*4,4))}]));}
   scopeCapture(){
     if(this.scopeAddress===null)return null;
     const words=Array.from({length:137},(_,i)=>this.bus.access(this.scopeAddress+i*4,4));

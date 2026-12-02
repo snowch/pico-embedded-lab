@@ -6,8 +6,8 @@ export function snapshot(m){
   return {words:m.readInspectedWords(),pins:Object.fromEntries([3,25].map(pin=>[pin,m.bus.pin(pin)])),traps:m.traps.map(t=>({...t})),scopeCapture:m.scopeCapture?.(),observed:observe(m),steps:m.steps,core1Steps:m.core1Steps,pc:m.pc,
     reg:Array.from(m.reg),reg1:m.reg1?Array.from(m.reg1):null,cpu1:m.cpu1?{PC:m.cpu1.PC}:null,
     trace:m.trace.map(t=>({...t})),bus:{ticks:m.bus.ticks,
-      devices:{modem:{commands:[...d.modem.commands],telemetry:[...d.modem.telemetry]},pwm:Array.from({length:5},(_,i)=>({history:i===4?[...d.pwm[4].history]:[]}))},
-      advanced:{pio:{steps:p.steps,transitions:p.transitions,tx:[...p.tx],rx:[...p.rx],history:[...p.history]}}}};
+      devices:{uart:{rxRemaining:d.uart.rx.length},i2c:{tar:d.i2c.tar},modem:{commands:[...d.modem.commands],telemetry:[...d.modem.telemetry]},pwm:Array.from({length:5},(_,i)=>({top:d.pwm[i].top,cc:d.pwm[i].cc,history:i===4?[...d.pwm[4].history]:[]}))},
+      advanced:{dma:{count:m.bus.advanced.dma.count,busy:m.bus.advanced.dma.busy},pio:{steps:p.steps,transitions:p.transitions,tx:[...p.tx],rx:[...p.rx],history:[...p.history]}}}};
 }
 if(typeof self!=='undefined')self.onmessage=({data})=>{
   try{

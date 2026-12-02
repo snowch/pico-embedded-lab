@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {referenceDesigns} from '../../site/course/reference-design.mjs';
 test('focused reference diagrams and observations follow real compiled workbench state',async({page},info)=>{
+  test.setTimeout(120000);
   await page.goto('/course/?lab=memory-layout');
   const build=page.getByRole('button',{name:'Build & run'}),select=page.getByLabel('Choose a lab');
   const metrics=page.locator('#reference-results'),diagram=page.locator('.concept-flow');
@@ -23,11 +24,11 @@ test('focused reference diagrams and observations follow real compiled workbench
     for(const [id,d] of Object.entries(referenceDesigns)){
       await select.selectOption(id);await expect(diagram.locator('li')).toHaveCount(d.stages.length);
       await build.click();await expect(page.locator('#status')).toContainText('Paused after');await expect(metrics.locator('dt')).toHaveCount(d.metrics.length);
-      await expect(page.locator('#device-panel')).toBeHidden();
+      if(!d.pwm)await expect(page.locator('#device-panel')).toBeHidden();
     }
   }
-  await select.selectOption('uart-terminal');await build.click();await expect(diagram).toHaveCount(0);
-  await expect(page.locator('#device-detail')).toContainText('UART TX: "Pico"');
+  await select.selectOption('uart-terminal');await build.click();await expect(metrics).toContainText('"Pico"');
+  await select.selectOption('gnss-stream');await build.click();await expect(diagram).toHaveCount(0);
 });
 test('concept-path boxes and connectors stay distinct at narrow and wide widths',async({page},info)=>{
   test.skip(info.project.name!=='desktop-light','Explicit 320/390/820/1440 geometry matrix runs once');

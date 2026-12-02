@@ -1,8 +1,9 @@
 // Authored reference designs for modules 1–3 and the scope sequence.
 // The diagram explains relationships; observed values are read from the
 // executing model, never inferred from an expected answer or fixture.
+import {peripheralDesigns} from './peripheral-design.mjs';
 const ref=(question,prepared,stages,why,metrics,extra={})=>({question,prepared,stages,why,metrics,...extra});
-export const referenceDesigns={
+export const referenceDesigns={...peripheralDesigns,
   'c-return':ref('Where does the integer returned by a C function appear in the machine?',
     'The starter calls add with two integers. The browser compiles the full program and links the model entry stub.',
     ['C: add(a, b)','RV32 ADD and return','a0: result'],
@@ -88,6 +89,7 @@ export function referenceFor(id){return Object.hasOwn(referenceDesigns,id)?refer
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function value(key,s){
   if(!s)return '—';const o=s.observed;
+  if(key.startsWith('array:')){const w=s.words?.[key.slice(6)];return w?JSON.stringify(w.values):'Symbol unavailable';}
   if(key.startsWith('word:')){const w=s.words?.[key.slice(5)];return w?String(w.value)+' @ '+hex(w.address):'Symbol unavailable';}
   if(key==='pin25:mux')return s.pins?.[25]?.mux===5?'SIO (5)':String(s.pins?.[25]?.mux??'—');
   if(key==='pin25:iso')return s.pins?.[25]?.pad&0x100?'Isolated':'ISO clear';
@@ -97,6 +99,20 @@ function value(key,s){
   if(key==='low4')return '0b'+(o.out&15).toString(2).padStart(4,'0');
   if(key==='low3')return '0b'+(o.out&7).toString(2).padStart(3,'0');
   if(key==='traffic')return ({0:'None',1:'Red',2:'Amber',4:'Green'})[o.out&7]??'Multiple bits set';
+  if(key==='pwmPeriod')return String(s.bus.devices.pwm[4].top+1);
+  if(key==='pwmCompare')return String(s.bus.devices.pwm[4].cc>>>16);
+  if(key==='pwmDuty')return (o.pwmDuty/10)+'%';
+  if(key==='uartTx')return JSON.stringify(o.uartTx);
+  if(key==='uartRxRemaining')return String(s.bus.devices.uart.rxRemaining);
+  if(key==='i2cAddress')return '0x'+s.bus.devices.i2c.tar.toString(16);
+  if(key==='i2cAbort')return o.i2cAbort?'Yes':'No';
+  if(key==='booleanResult')return o.result===1?'Accepted':o.result===0?'Rejected':'Other return value';
+  if(key==='dmaRemaining')return String(s.bus.advanced.dma.count);
+  if(key==='pioSteps')return String(s.bus.advanced.pio.steps);
+  if(key==='pioTransitions')return String(s.bus.advanced.pio.transitions);
+  if(key==='pioTxLevel')return String(s.bus.advanced.pio.tx.length);
+  if(key==='pioRxLevel')return String(s.bus.advanced.pio.rx.length);
+  if(key==='core1Steps')return String(s.core1Steps);
   if(key==='steps')return String(s.steps);
   if(key==='trapCause')return s.traps?.length?hex(s.traps.at(-1).cause):'None';
   if(key==='timerTrace'){
