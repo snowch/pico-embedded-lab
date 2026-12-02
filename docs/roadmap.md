@@ -1,0 +1,61 @@
+# Course and emulator roadmap
+
+## Learning outcomes
+
+Learners should be able to:
+- Trace a complete embedded program from source, compiler/assembler, linker and startup through machine instructions to physical hardware.
+- Configure and inspect memory-mapped peripherals; explain GPIO mux, pads, direction, output, input, interrupts and bus transactions.
+- Choose between bare-metal C, SDK C, CPU assembly and PIO assembly based on clarity, timing, performance and maintenance.
+- Use ARM Cortex-M33 and Hazard3 RISC-V on the same RP2350, comparing selected equivalent programs, ABIs, code size and measured behaviour.
+- Design state machines, bounded buffers, event-driven firmware, DMA pipelines, concurrent and real-time systems.
+- Work with sensors, actuators, displays, wired serial interfaces, GNSS and cellular modems; handle errors and intermittent connectivity.
+- Measure and distinguish functional observations, simulated time and actual hardware timing/power. Debug using actual registers, memory and disassembly.
+- Build, flash, validate and independently extend complete embedded applications.
+
+Prerequisites: basic C and reading simple assembly; link to C Foundry and RISC-V/ARM assembly courses rather than reteaching them. Provide short bridging explanations where necessary.
+
+## Curriculum (target 50–70 labs, expand by learning objective rather than quota)
+
+| Module | Projects | Language emphasis |
+|---|---|---|
+| 1. Source to silicon | Hello world, LED, boot and flash | RV32 assembly, C comparison |
+| 2. Digital I/O | Button, binary counter, traffic light | Both for basic operations; C state machine |
+| 3. Time and events | Stopwatch, reaction timer, debounce | Both, interrupts |
+| 4. Analogue inputs | Thermometer, light meter | C, fixed-point comparison |
+| 5. Output | Dimming, servo, audio tone | C and register-level assembly |
+| 6. Wired buses | UART terminal, I²C sensor/OLED, SPI display | C, selected assembly |
+| 7. Memory and storage | Ring buffer and environmental logger | C, layouts, flash |
+| 8. DMA | Waveform capture and streaming | C, CPU overhead comparison |
+| 9. PIO | Addressable LEDs, logic analyser | C host plus PIO assembly |
+| 10. Multicore | Producer/consumer and signal processing | C, targeted atomics |
+| 11. Runtime | Cooperative scheduler, deadlines | C and assembly context switching |
+| 12. Performance | Audio synth and fixed-point DSP | C/compiler output, selected assembly |
+| 13. GNSS | Parse NMEA, fix validity, UTC/time, position display | C, UART, checksums, buffering |
+| 14. Cellular and telemetry | Modem serial state machine, registration, reconnect, authenticated telemetry to a practice endpoint | C; virtual modem then optional regional LTE-M/NB-IoT-capable module and SIM |
+| 15. Systems integration | Scope, environmental station with GNSS and cellular uploads | Mixed languages |
+| 16. Embedded AI | Sensor classification and quantised inference | C and targeted kernels |
+
+GNSS is receive-only in the proposed exercises; external modules are not built into Pico 2. Use synthetic coordinates in the virtual exercises and avoid recording personal location without consent. Cellular labs should teach network compatibility, SIM provisioning, authentication, encrypted transport, retry/backoff, offline buffering, and modem power-supply requirements; no real SIM or network required for browser exercises. Physical module selection must check UK network/module compatibility. The advanced integrated project should be a location-aware environmental monitoring station using synthetic or consented test locations.
+
+## Technical milestones and acceptance gates
+
+1. **Current:** real RV32I assembler/linker in WebAssembly, SRAM ELF load, actual integer execution, SIO outputs and input model, bounded step/run, trace and LED. This is a functional post-setup slice, not full hardware.
+2. Pin and validate the shared build worker and toolchain; reuse editor/runner conventions, mobile layout, independent browser tests and source provenance from RISC-V Assembly Lab.
+3. Implement real RP2350 peripheral register map for resets, clock tree, IO_BANK0, PADS_BANK0, SIO and timers, with reset values and deterministic virtual inputs. Add explicit unimplemented-register failures. Differential tests against SDK and physical board.
+4. Reuse the existing RV32 SDK runtime/linker/UF2 pipeline; validate actual UF2 loading on a Pico 2 and separate simulator-vs-hardware qualification. Add supported startup execution and flash semantics; do not call a model-only ELF flashable.
+5. Evaluate and pin an RV32 C WASM compiler (existing TinyCC is RV64); compile and link actual source and disassemble instructions. Cross-check with native Pico SDK builds. No server dependency.
+6. Add RV32 M/A/C and required privileged functionality, IRQs, exception/CSR behaviour; qualify with ISA tests, then ARM Cortex-M33/Thumb-2 emulator and toolchain (reuse sister course where possible). Evaluate existing permissively licensed emulator cores before extending instruction sets. Model only selected architecture at a time, consistent with RP2350.
+7. Expand UART, PWM, ADC, SPI, I²C, then DMA, PIO, multicore support based on curriculum needs. Add virtual sensors/displays and serial GNSS/modem fixtures. Explicit per-device coverage and deterministic simulation; no unsupported timing claims.
+8. Establish offline, worker isolation, memory-reclamation, editor project persistence and source exports for mobile and desktop. Keep tool downloads lazy and self-hosted.
+9. Add independent physical-board test protocol and hardware-in-loop evidence for selected labs; track simulator/board status separately. Only then expand course material in batches.
+
+## Lesson contract
+
+One complete runnable program and a meaningful edit, question, observed result and explanation. Pair code with a compact hardware diagram. Show actual source and machine data, no fabricated outputs. Use language comparisons only when they teach something. Keep run controls by the editor, labels explicit, no hidden prerequisites and mobile-first layouts. No Mermaid for lesson outcomes. Every lesson must have reproducible checks, and clearly distinguish supported simulation, physical hardware and unverified functionality.
+
+## References
+
+- RP2350 datasheet: https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf
+- Pico SDK: https://github.com/raspberrypi/pico-sdk
+- RISC-V Assembly Lab: https://github.com/snowch/riscv-assembly-lab
+- Pico 2 existing browser firmware builder: https://github.com/snowch/riscv-assembly-lab/tree/main/site/pico2

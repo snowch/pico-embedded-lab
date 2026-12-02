@@ -1,1 +1,24 @@
-# pico-embedded-lab
+# Pico Embedded Systems Lab
+
+**From CPU instructions to real-world embedded applications.**
+
+[Open the lab](https://snowch.github.io/pico-embedded-lab/) · [Curriculum and technical roadmap](docs/roadmap.md)
+
+A project-led embedded systems course for Raspberry Pi Pico 2 (RP2350), blending C, ARM and RISC-V assembly, and PIO. The intended browser-first workflow compiles locally on mobile and desktop, runs on a functional virtual board where supported, and ultimately exports hardware-ready UF2 firmware.
+
+## Current implementation: first functional slice
+
+The first lab uses the actual GNU assembler and linker compiled to WebAssembly, generating a real RV32I ELF in the browser. A single-core instruction emulator loads ELF segments in SRAM and executes machine code with observed registers and SIO GPIO0–31 register effects. The LED indicator is driven by those effects, not source matching or scripted results. Learners can change the program, run it or single-step it.
+
+**Not a full RP2350 emulator:** the model starts at the linked program entry with SIO pin mux/pads assumed configured, not at reset. It has no boot ROM, flash execution, ARM, interrupts, physical timing, DMA, PIO, USB or other peripherals. The virtual ELF cannot be flashed. Physical builds, C and ARM toolchains are separate planned milestones. No hardware-validation claim is made.
+
+## Develop
+
+```sh
+npm run prepare:tools
+npm test
+npm run serve
+# http://localhost:8000
+```
+
+The prepared toolchain is pinned to the RISC-V Assembly Lab source revision and copied into the static site alongside its corresponding sources and notices. GitHub Actions tests the real compiler and model before deploying to Pages. See [provenance](site/NOTICE.md).

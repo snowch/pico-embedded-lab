@@ -1,0 +1,10 @@
+# Toolchain provenance
+
+GNU binutils 2.46.0.20260210, compiled to WebAssembly, is reused from [RISC-V Assembly Lab, pinned revision](https://github.com/snowch/riscv-assembly-lab/tree/8e2877d5c5b91df478caf90541fe6faf018663e1), originally from [riscv-online-asm](https://github.com/racerxdl/riscv-online-asm/tree/0bc309eb8da8c2573e8f122067c52b815f13090c).
+
+- [GPL-3.0-or-later licence](vendor/binutils/COPYING3).
+- [MIT wrapper notice](vendor/binutils/LICENSE-riscv-online-asm).
+- [Complete corresponding GNU source](sources/binutils-2.46.0.tar.xz).
+- [Upstream build script](sources/build-binutils.sh).
+
+The lab's model supports only its explicitly documented RV32I/SIO subset and does not claim complete RP2350 emulation.
