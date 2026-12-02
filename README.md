@@ -19,6 +19,7 @@ npm run prepare:tools
 npm run prepare:reference
 npm ci
 npm run prepare:board
+npm run prepare:firmware
 npm test
 npx playwright install --with-deps chromium
 npm run test:browser
@@ -31,3 +32,5 @@ The prepared toolchain is pinned to the RISC-V Assembly Lab source revision and 
 See [foundation qualification, coverage and reuse plan](docs/foundation-qualification.md) for the independent instruction vectors, SDK register checks, browser matrix and hardware limitations.
 
 The optional first virtual-board profile reuses a pinned Hazard3 CPU and a qualified reset/GPIO/timer subset. See [the virtual-board coverage and evidence plan](docs/virtual-board.md). Select the GPIO or timer programs in the lab; the reference SIO-only demo remains separately available. All builds still target the virtual program-entry harness, not a hardware firmware image.
+
+The [physical firmware builder](https://snowch.github.io/pico-embedded-lab/firmware/) is implemented separately from the virtual board (available after the corresponding Pages deployment). See [software qualification, native comparator and physical evidence protocol](docs/physical-firmware.md). Physical execution remains unverified.

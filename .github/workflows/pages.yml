@@ -18,6 +18,7 @@ jobs:
       - run: npm run prepare:reference
       - run: npm ci
       - run: npm run prepare:board
+      - run: npm run prepare:firmware
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run test:browser
@@ -35,7 +36,7 @@ jobs:
           path: site
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: test
+    needs: [test, native-firmware]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -46,3 +47,27 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+  native-firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run prepare:tools
+      - run: npm run prepare:reference
+      - run: npm run prepare:firmware
+      - run: bash tools/prepare-native-tools.sh
+      - run: bash tools/check-native-firmware.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firmware-evidence
+          path: |
+            firmware-evidence/*.elf
+            firmware-evidence/*.uf2
+            firmware-evidence/*.o
+            firmware-evidence/*.txt
+            firmware-evidence/*.S
+            firmware-evidence/SHA256SUMS
+          if-no-files-found: warn

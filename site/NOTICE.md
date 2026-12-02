@@ -16,3 +16,12 @@ dependencies are bundled; boot ROM, server, CLI, and upstream chip/peripheral
 implementations are not included. Build with `npm run prepare:board`.
 One local source patch (`tools/patches/rp2350js-sltiu.patch`) corrects SLTIU
 negative-immediate sign extension, identified by upstream RV32UI test 8.
+
+The separate physical-target firmware builder reuses the sister lab's
+`build.js`, `uf2.js`, Pico SDK 2.3.1 runtime object and linker script, and
+GNU objdump from the same pinned revision.
+[Integration licence](vendor/pico2/LICENSE) ·
+[SDK/runtime third-party notices and source references](vendor/pico2/THIRD-PARTY-NOTICES.txt) ·
+[Runtime regeneration script](vendor/pico2/prepare-pico2-runtime.py) ·
+[Native reference project](vendor/pico2/CMakeLists.txt) /
+[source](vendor/pico2/trip.S).

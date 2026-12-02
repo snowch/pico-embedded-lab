@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
+test('physical builder creates real downloadable artifacts and invalidates edits',async({page},info)=>{
+  await page.goto('/firmware/');
+  await expect(page.getByRole('status')).toHaveText('Ready to build locally.');
+  const src=page.getByLabel('Physical-target RV32 assembly'),original=await src.inputValue();
+  const build=page.getByRole('button',{name:'Build firmware'}),status=page.getByRole('status');
+  const objdump=page.waitForResponse(r=>r.url().endsWith('/objdump.wasm')&&r.ok());
+  await build.click();expect((await (await objdump).body()).subarray(0,4)).toEqual(Buffer.from([0,97,115,109]));
+  await expect(status).toContainText('Board execution unverified');
+  await expect(page.locator('#inspection')).toContainText('<main>:');
+  await expect(page.locator('#inspection')).toContainText('gpio_init');
+  await expect(page.locator('#inspection')).toContainText('elf32-littleriscv');
+  await page.screenshot({path:info.outputPath('physical-artifacts.png'),fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)).toBe(false);
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+  async function get(name){
+    const downloaded=page.waitForEvent('download');
+    await page.getByRole('link',{name}).click();
+    const d=await downloaded;
+    return readFile(await d.path());
+  }
+  const uf2=await get('Download candidate UF2');
+  expect(uf2.readUInt32LE(0)).toBe(0x0a324655);
+  expect(uf2.readUInt32LE(28)).toBe(0xe48bff57);
+  expect(uf2.readUInt32LE(512+28)).toBe(0xe48bff5a);
+  const elf=await get('Download physical ELF');
+  expect(elf.subarray(0,4)).toEqual(Buffer.from([127,69,76,70]));
+  expect(elf.readUInt32LE(24)).toBeGreaterThanOrEqual(0x10000000);
+  const object=await get('Download assembled object');expect(object.readUInt16LE(16)).toBe(1);
+  const source=await get('Download the built source');expect(source.toString()).toBe(original);
+  await src.fill(original.replace('li a0, 500','li a0, 250'));
+  await expect(page.locator('#artifacts')).toBeHidden();
+  await build.click();await expect(status).toContainText('Board execution unverified');
+  expect(await get('Download candidate UF2')).not.toEqual(uf2);
+  await expect(page.locator('#inspection')).toContainText('250');
+  await src.fill('not a valid instruction');await build.click();
+  await expect(status).toHaveText('Build failed.');await expect(page.locator('#artifacts')).toBeHidden();
+  await expect(page.locator('#diagnostics')).toContainText(/Error/i);
+  await page.getByRole('button',{name:'Restore starter'}).click();
+  await build.click();await expect(status).toContainText('Board execution unverified');
+});

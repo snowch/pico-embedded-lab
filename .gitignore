@@ -7,3 +7,5 @@ playwright-report/
 test-results/
 .reference-sdk/
 .rp2350js/
+.native-tools/
+firmware-evidence/
