@@ -8,3 +8,11 @@ GNU binutils 2.46.0.20260210, compiled to WebAssembly, is reused from [RISC-V As
 - [Upstream build script](sources/build-binutils.sh).
 
 The lab's model supports only its explicitly documented RV32I/SIO subset and does not claim complete RP2350 emulation.
+
+The separately selectable program-entry board profile reuses the pinned
+Hazard3 CPU source from [rp2350js b0d4cd44](https://github.com/c1570/rp2350js/tree/b0d4cd4494bf80ee5497934113276da66e73f954).
+[MIT license](vendor/rp2350js/LICENSE). Only the CPU entrypoint and its
+dependencies are bundled; boot ROM, server, CLI, and upstream chip/peripheral
+implementations are not included. Build with `npm run prepare:board`.
+One local source patch (`tools/patches/rp2350js-sltiu.patch`) corrects SLTIU
+negative-immediate sign extension, identified by upstream RV32UI test 8.

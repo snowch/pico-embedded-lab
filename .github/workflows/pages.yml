@@ -17,6 +17,7 @@ jobs:
       - run: npm run prepare:tools
       - run: npm run prepare:reference
       - run: npm ci
+      - run: npm run prepare:board
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run test:browser

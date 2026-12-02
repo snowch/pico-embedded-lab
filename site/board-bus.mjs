@@ -1,0 +1,105 @@
+import {loadElf} from './elf.mjs';
+export const RAM=0x20000000, SIZE=520*1024, SIO=0xd0000000;
+export const RESETS=0x40020000, IO_BANK0=0x40028000, PADS_BANK0=0x40038000, TIMER0=0x400b0000;
+export const IO_RESET=0x40, PADS_RESET=0x200, TIMER_RESET=0x800000;
+const RESET_MASK=0x1fffffff, SUPPORTED_RESETS=IO_RESET|PADS_RESET|TIMER_RESET;
+const U=v=>v>>>0;
+const hex=v=>'0x'+U(v).toString(16).padStart(8,'0');
+const bit=(v,p)=>!!(v&(1<<p));
+const outOps=new Map([[0x10,['out',0]],[0x18,['out',2]],[0x20,['out',3]],[0x28,['out',1]],
+  [0x30,['oe',0]],[0x38,['oe',2]],[0x40,['oe',3]],[0x48,['oe',1]]]);
+const update=(old,value,op)=>U(op===1?old^value:op===2?old|value:op===3?old&~value:value);
+
+// Qualified program-entry profile: selected APB reset, mux, pad, SIO and raw timer registers.
+// Unsupported MMIO faults rather than borrowing permissive behavior from an upstream chip model.
+export class BoardBus {
+  constructor(elf){
+    this.mem=new Uint8Array(SIZE);
+    this.dv=new DataView(this.mem.buffer);
+    this.entry=loadElf(elf,RAM,this.mem);
+    this.ctrl=new Uint32Array(32).fill(0x1f);
+    this.pads=new Uint32Array(32).fill(0x116);
+    this.external=new Int8Array(32).fill(-1); // -1 = floating; otherwise ideal digital drive
+    this.reset=RESET_MASK;
+    this.out=0;this.oe=0;this.ticks=0n;this.paused=false;
+    this.trace=[];this.pc=this.entry;
+  }
+  get resetDone(){return U(~this.reset&RESET_MASK);}
+  available(mask){return !(this.reset&mask);}
+  pin(pin){
+    const pad=this.pads[pin],mux=this.ctrl[pin]&31;
+    const connected=this.available(IO_RESET)&&this.available(PADS_RESET)&&!(pad&0x100);
+    const output=connected&&mux===5&&!(pad&0x80)&&bit(this.oe,pin);
+    const high=output&&bit(this.out,pin);
+    // Ideal digital pin; no contention, thresholds, hysteresis or electrical timing.
+    const external=this.external[pin];
+    const level=output?high:external>=0?!!external:!!(pad&8)&&!(pad&4);
+    return {mux,pad,output,high,input:connected&&!!(pad&0x40)&&level};
+  }
+  get led(){return this.pin(25).high;}
+  get input(){let v=0;for(let p=0;p<32;p++)if(this.pin(p).input)v|=1<<p;return U(v);}
+  setInput(pin,level){
+    if(!Number.isInteger(pin)||pin<0||pin>31||![null,false,true].includes(level))throw Error('Invalid GPIO input');
+    this.external[pin]=level===null?-1:+level;
+  }
+  tick(){if(this.available(TIMER_RESET)&&!this.paused)this.ticks=BigInt.asUintN(64,this.ticks+1n);}
+  setReset(value){
+    const next=U(value)&RESET_MASK;
+    if((next^this.reset)&~SUPPORTED_RESETS)throw Error('Unsupported reset block change');
+    this.reset=next;
+    if(next&IO_RESET)this.ctrl.fill(0x1f);
+    if(next&PADS_RESET)this.pads.fill(0x116);
+    if(next&TIMER_RESET){this.ticks=0n;this.paused=false;}
+  }
+  access(a,n,write=false,value=0){
+    if(!Number.isInteger(a)||a<0||a>0xffffffff||![1,2,4].includes(n))throw Error('Invalid bus access');
+    if(a%n)throw Error('Misaligned access at '+hex(a));
+    if(a>=RAM&&a+n<=RAM+SIZE){
+      const p=a-RAM;
+      if(write){if(n===1)this.dv.setUint8(p,value);else if(n===2)this.dv.setUint16(p,value,true);else this.dv.setUint32(p,value,true);return;}
+      return n===1?this.dv.getUint8(p):n===2?this.dv.getUint16(p,true):this.dv.getUint32(p,true);
+    }
+    if(n!==4)throw Error('Unsupported MMIO width at '+hex(a));
+    if(a>=SIO&&a<SIO+0x1000){
+      const off=a-SIO;
+      if(!write){if(off===0)return 0;if(off===4)return this.input;if(off===0x10)return this.out;if(off===0x30)return this.oe;}
+      else if(outOps.has(off)){
+        const [field,op]=outOps.get(off);this[field]=update(this[field],value,op);
+        this.record(a,value,field,this[field]);return;
+      }
+      throw Error('Unimplemented SIO access at '+hex(a));
+    }
+    const base=a&0xffffc000,off=a&0xfff,op=(a>>>12)&3;
+    if(op&&!write)throw Error('Unsupported alias read at '+hex(a));
+    if(base===RESETS){
+      if(off===0){if(!write)return this.reset;this.setReset(update(this.reset,value,op));this.record(a,value,'reset',this.reset);return;}
+      if(off===8&&!write)return this.resetDone;
+    }
+    if(base===IO_BANK0&&off<32*8&&off%8===4){
+      if(!this.available(IO_RESET))throw Error('IO_BANK0 held in reset');
+      const p=off>>>3;
+      if(!write)return this.ctrl[p];
+      const next=update(this.ctrl[p],value,op)&0x3003f01f;
+      if(next!==5&&next!==31)throw Error('Unsupported GPIO function or override');
+      this.ctrl[p]=next;this.record(a,value,'gpio'+p+'_ctrl',next);return;
+    }
+    if(base===PADS_BANK0&&off>=4&&off<=32*4){
+      if(!this.available(PADS_RESET))throw Error('PADS_BANK0 held in reset');
+      const p=(off-4)>>>2;
+      if(!write)return this.pads[p];
+      this.pads[p]=update(this.pads[p],value,op)&0x1ff;
+      this.record(a,value,'gpio'+p+'_pad',this.pads[p]);return;
+    }
+    if(base===TIMER0){
+      if(!this.available(TIMER_RESET))throw Error('TIMER0 held in reset');
+      if(!write&&off===0x24)return Number(this.ticks>>32n);
+      if(!write&&off===0x28)return Number(this.ticks&0xffffffffn);
+      if(off===0x30){if(!write)return +this.paused;this.paused=!!(update(+this.paused,value,op)&1);this.record(a,value,'timer_pause',+this.paused);return;}
+    }
+    throw Error('Unimplemented address '+hex(a));
+  }
+  record(address,value,field,result){
+    this.trace.push({pc:this.pc,address,value:U(value),field,op:'write',result:U(result),led:this.led});
+    if(this.trace.length>32)this.trace.shift();
+  }
+}

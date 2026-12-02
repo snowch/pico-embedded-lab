@@ -18,6 +18,7 @@ The first lab uses the actual GNU assembler and linker compiled to WebAssembly, 
 npm run prepare:tools
 npm run prepare:reference
 npm ci
+npm run prepare:board
 npm test
 npx playwright install --with-deps chromium
 npm run test:browser
@@ -28,3 +29,5 @@ npm run serve
 The prepared toolchain is pinned to the RISC-V Assembly Lab source revision and copied into the static site alongside its corresponding sources and notices. GitHub Actions tests the real compiler and model before deploying to Pages. See [provenance](site/NOTICE.md).
 
 See [foundation qualification, coverage and reuse plan](docs/foundation-qualification.md) for the independent instruction vectors, SDK register checks, browser matrix and hardware limitations.
+
+The optional first virtual-board profile reuses a pinned Hazard3 CPU and a qualified reset/GPIO/timer subset. See [the virtual-board coverage and evidence plan](docs/virtual-board.md). Select the GPIO or timer programs in the lab; the reference SIO-only demo remains separately available. All builds still target the virtual program-entry harness, not a hardware firmware image.
