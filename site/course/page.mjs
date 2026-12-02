@@ -16,7 +16,7 @@ function clearArtifacts(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('art
 function clear(){generation++;stop();runner?.terminate();clearTimeout(runTimeout);runner=null;busy=false;machine=null;fault=false;clearArtifacts();$('diagnostics').hidden=true;$('diagnostics').textContent='';$('feedback').textContent='';render();}
 function render(){
   const m=machine,o=m?.observed;
-  renderReferenceResult($('reference-results'),$('reference-why'),reference,m);
+  renderReferenceResult($('reference-results'),$('reference-why'),reference,m,{phase:fault?'fault':worker?'building':busy?'executing':'paused'});
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=o?hex(o.out):'—';
   $('oe').textContent=o?'SIO OE '+hex(o.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
@@ -66,7 +66,7 @@ function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{typ
 function start(run,physical=false){
   clear();const revision=generation, text=source.value, asm=assembly.value,pioSource=pio.value;
   status(physical?'Building SDK-backed candidate UF2 in WebAssembly…':'Compiling C with TinyCC and GNU tools in WebAssembly…');
-  const w=new Worker('./build-worker.js');worker=w;$('cancel').disabled=false;
+  const w=new Worker('./build-worker.js');worker=w;$('cancel').disabled=false;render();
   const failure=msg=>{if(worker!==w)return;stop();status('Build failed.');$('diagnostics').textContent=msg;$('diagnostics').hidden=false;render();};
   timeout=setTimeout(()=>failure('Build timed out.'),30000);
   w.onerror=e=>failure(e.message);
