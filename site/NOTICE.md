@@ -8,3 +8,45 @@ GNU binutils 2.46.0.20260210, compiled to WebAssembly, is reused from [RISC-V As
 - [Upstream build script](sources/build-binutils.sh).
 
 The lab's model supports only its explicitly documented RV32I/SIO subset and does not claim complete RP2350 emulation.
+
+The separately selectable program-entry board profile reuses the pinned
+Hazard3 CPU source from [rp2350js b0d4cd44](https://github.com/c1570/rp2350js/tree/b0d4cd4494bf80ee5497934113276da66e73f954).
+[MIT license](vendor/rp2350js/LICENSE). Only the CPU entrypoint and its
+dependencies are bundled; boot ROM, server, CLI, and upstream chip/peripheral
+implementations are not included. Build with `npm run prepare:board`.
+The first local source patch (`tools/patches/rp2350js-sltiu.patch`) corrects SLTIU
+negative-immediate sign extension, identified by upstream RV32UI test 8.
+A second reproducible patch (`tools/patches/rp2350js-zero-transfer.patch`)
+separates pending control transfers from their numeric destination; PC zero
+is a valid target, not a fallthrough sentinel (#14).
+
+The separate physical-target firmware builder reuses the sister lab's
+`build.js`, `uf2.js`, Pico SDK 2.3.1 runtime object and linker script, and
+GNU objdump from the same pinned revision.
+[Integration licence](vendor/pico2/LICENSE) ·
+[SDK/runtime third-party notices and source references](vendor/pico2/THIRD-PARTY-NOTICES.txt) ·
+[Runtime regeneration script](vendor/pico2/prepare-pico2-runtime.py) ·
+[Native reference project](vendor/pico2/CMakeLists.txt) /
+[source](vendor/pico2/trip.S).
+
+Freestanding RV32 C labs use [TinyCC RV32 port de6f179](https://github.com/sellicott/tcc-riscv32/tree/de6f179e17d804541d6984bb9f3237c7ec9a6b78),
+built to WebAssembly with Emscripten 4.0.21. [LGPL licence](vendor/compiler/COPYING),
+[corresponding upstream source archive](sources/tcc-rv32-source.tar.gz),
+[local correctness patch](sources/tcc-rv32-correctness.patch),
+[rebuild script](sources/build-rv32-compiler.sh). This is a distinct RV32
+compiler, not the sister course's RV64 TinyCC. It is qualified for the
+tested freestanding integer cases only; no floating point, full libc,
+SDK C, or physical equivalence claim.
+
+PIO labs use the genuine [Pico SDK 2.3.1 pioasm](https://github.com/raspberrypi/pico-sdk/tree/079c6f39023649b154152db30f1d781e884879bc/tools/pioasm)
+built with Emscripten 4.0.21. [BSD licence](vendor/pioasm/LICENSE),
+[pinned source archive](sources/pioasm-source.tar.gz), [rebuild script](sources/build-pioasm.sh).
+The PIO assembler JSON yields actual instruction words and wrap metadata; the
+model executes only its listed PIO0 state machine 0 subset.
+
+ARM comparisons use GNU binutils from the same complete binutils 2.46.0
+source distribution, rebuilt with Emscripten 4.0.21 targeting arm-none-eabi.
+[GPL licence](vendor/arm/COPYING3), [corresponding source](sources/binutils-2.46.0.tar.xz),
+[rebuild script](sources/build-arm-binutils.sh). The separate Cortex-M33 CPU
+entrypoint is bundled from the same pinned MIT-licensed rp2350js revision;
+the course explicitly gates Thumb encoding classes and does not emulate ARM reset.

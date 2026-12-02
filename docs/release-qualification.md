@@ -1,0 +1,49 @@
+# Consolidated release qualification / open gates
+
+This is a software implementation review, not acceptance of the complete physical course. See epic [#1](https://github.com/snowch/pico-embedded-lab/issues/1), mandatory offline dual target [#16](https://github.com/snowch/pico-embedded-lab/issues/16), hardware setup contract [#17](https://github.com/snowch/pico-embedded-lab/issues/17). The learner-facing [qualification matrix](../site/coverage/index.html) derives every row from canonical lesson metadata. It marks every connected board result **not tested**.
+
+## Delivery and dependencies
+
+| Milestone | PR | Qualification evidence / open boundary |
+|---|---|---|
+| M1 foundation | [#11](https://github.com/snowch/pico-embedded-lab/pull/11) | [Hosted CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46926332273), reference RV32I tests, actual GNU WASM and browser smoke |
+| M2 board | [#12](https://github.com/snowch/pico-embedded-lab/pull/12) | [CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46926334399), reused Hazard3 CPU, documented GPIO/reset modeled timer; no complete clock tree or physical conformance |
+| M3 UF2 | [#13](https://github.com/snowch/pico-embedded-lab/pull/13) | [CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46926291723), independent SDK-native build and exact picotool packaging, no observed flash/LED/serial |
+| M4 C and ISA | [#18](https://github.com/snowch/pico-embedded-lab/pull/18) | [CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46932343161), actual TinyCC RV32 ELF, 19 RV32M/A/C tests and native GCC comparison |
+| M5 peripherals | [#19](https://github.com/snowch/pico-embedded-lab/pull/19) | [CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46933434833), ADC, PWM, ideal UART, I²C, SPI subsets; synthetic external devices and no electrical timing |
+| M6 advanced | [#20](https://github.com/snowch/pico-embedded-lab/pull/20) | [CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46933438257), DMA SRAM, real pioasm, PIO0 SM0, deterministic dual-hart and machine timer trap |
+| M8 communications | [#21](https://github.com/snowch/pico-embedded-lab/pull/21) | [CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46933849752), synthetic chunked NMEA, modem, systems/AI; no real network or encrypted transport |
+| M7 ARM | [#22](https://github.com/snowch/pico-embedded-lab/pull/22) | [CI](https://github.com/snowch/pico-embedded-lab/actions/runs/46934113481), real GNU ARM WASM and separate Cortex-M33 core, ten native ARM cases; no ARM bootable SDK image |
+| M9 product/quality | Consolidated main-target PR | No intermediate merge required. Review the entire stack in one diff and exact-head hosted CI. |
+
+## Runtime and offline lifecycle
+
+After preparing the pinned assets, `npm run prepare:offline` creates a release manifest of runtime, course content and tools, keyed by SHA-256. No WASM download is triggered until a build or explicit offline preparation. The service worker verifies every fetched runtime asset by integrity before caching; failed installation deletes that incomplete release, keeping any active prior version. A new release waits until the previous one is no longer in use. Failed initial preparation is retryable while online. Browser storage can be evicted; reconnect and prepare again if resources are unavailable. Large corresponding GNU/TCC/PIO source archives are online provenance downloads, not needed for the offline learner workflow. No remote compiler, CDN or runtime API.
+
+The freestanding RV32 course has distinct cancellable build and bounded execution workers; state snapshots contain observed registers, traces, virtual peripheral views, not source-derived result guesses. Workers are terminated after build, edit, cancellation, timeout, switching lessons, or leaving the page; the execution worker persists only for a paused program. The baseline and ARM models run small fixed budgets on the page thread; their toolchains compile in disposable workers. No memory footprint or actual mobile device performance measurement is claimed.
+
+Drafts persist locally, and the course exports/imports a versioned bounded JSON source project with C, assembly, PIO and virtual inputs. No external data is uploaded. On browser profiles lacking persistent storage, drafts may be lost; export before clearing site data. Chromium desktop/light-dark and 360/390px mobile viewport tests exercise real tools, screenshots, accessibility checks, source changes, diagnostics, downloads, cancellation, and offline fresh workers. Real Android/iOS browsers, file transfer and performance remain unverified.
+
+## Candidate physical profiles (not hardware qualification)
+
+51 of 62 RV32 course labs have candidate builds. Their actual source is compiled with TinyCC RV32 WASM; GNU ld links with the same pinned Pico SDK runtime as M3, and the sister-course UF2 packager generates the physical image from the physical ELF. The physical wrapper invokes the edited program once, then reports its actual return register as hex over SDK USB serial. Download the full physical C including wrapper, companion assembly where applicable, object, ELF and UF2. PIO uses the editable source and actual pioasm-generated header; never use a model ELF for flashing. The 102 candidate starter/edit UF2 files are compared byte-for-byte with official native picotool on the identical physical ELF, not a hardware run.
+
+- `shared`: CPU/SRAM, GPIO, timer polling, DMA SRAM, PWM, PIO and related algorithm labs with source shared between the profiles. Timing differences remain unqualified. No servo or speaker attached; waveform examples exercise the GPIO25 onboard LED output, not real audio.
+- `analog`: actual ADC setup with physical analogue inputs (3.3 V potentiometers, or onboard temperature sensor); real values differ from fixed virtual fixtures. ADC3 on Pico 2 is VSYS/3. Do not claim the illustrative temperature formula is calibrated. A scope buffer is not an acquisition-rate measurement.
+- `replay`: UART digit parsing, GNSS and practice modem algorithms use board-side synthetic C fixtures offline; local chunk gaps count polls, not physical serial timing. The learner algorithm is shared; this does not exercise external UART, GNSS, radio, authentication or network. Starter and challenge of each replay body separately execute with the real C compiler in the virtual CPU to verify expected return values (not physical transport).
+
+**Not implemented** matching physical profile: machine timer IRQ, UART terminal, I²C sensor/NACK, SPI storage/read, all three multicore labs, station-sensor, station-storage, all five ARM comparisons. Do not flash their SRAM ELFs or connect a device based on assumed virtual fixture addresses. Real external module selection, protocol/electrical qualification, physical multicore startup/IRQ, and ARM boot-image support are follow-up engineering work. SDK C support is currently a small pinned-runtime wrapper with freestanding code, not a general browser Pico SDK C project compiler.
+
+## Hardware setup
+
+Every canonical course and ARM lab and baseline model has explicit visible virtual and physical setup metadata. Qualified pin assignments for the *candidate wiring instructions* were checked against the official [Pico 2 pinout](https://datasheets.raspberrypi.com/pico/Pico-2-Pinout.pdf) and [Pico 2 datasheet](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf), section 2: GPIO25 onboard LED; GPIO0/1/2/3 header pins 1/2/4/5, GND 3, 3V3(OUT) 36, ADC0/1/2 GPIO26/27/28 header pins 31/32/34 and AGND 33. Button and LED/potentiometer wiring is given as a table and diagram. ADC digital receiver/pull disable matches `adc_gpio_init` in SDK 2.3.1. Use the non-W Pico 2 only; never 5 V on GPIO. Actual physical circuit assembly remains untested. External devices without verified physical profiles are explicitly unavailable rather than assigned guessed BOMs.
+
+## Connected-board acceptance: pending
+
+The physical firmware evidence protocol in [physical-firmware.md](physical-firmware.md) is the procedure. For each candidate, log the exact head and source, ELF and UF2 SHA-256, SDK/toolchain, board variant/revision, host/browser/OS, wiring and supply, offline transfer method, actual serial transcript or independently observed LED/device output, separate timing/power instrumentation if required, and result. Successful transfer or expected output is not proof of execution. Test desktop and at least a supported phone workflow where feasible, with preinstalled OS mass storage and serial tools. No WebUSB/Web Serial support is claimed. Use the template below for each starter and challenge:
+
+| Lab/profile | Commit and SHA256s | Board/OS/browser | Offline transfer | Actual observed result | Physical status |
+|---|---|---|---|---|---|
+| Example (unexecuted) | pending | pending | pending | none | NOT TESTED |
+
+This release does not close #16 or #17: 67 virtual labs are implemented, 51 physical candidates exist, 16 matching candidate profiles are missing, and **zero actual board tests** are recorded. The remaining setup/physical tests, broader emulator capabilities, independent exact-head review, and post-review Pages deployment are explicit gates.

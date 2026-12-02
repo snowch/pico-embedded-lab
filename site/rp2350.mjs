@@ -44,9 +44,14 @@ export class RP2350 {
     if(this.trace.length>32)this.trace.shift();
   }
   step(){
-    const pc=this.pc,r=this.reg;
+    const pc=this.pc;
     if(pc%4||pc<RAM||pc+4>RAM+SIZE)throw Error('Invalid instruction fetch '+hex(pc));
-    const x=this.memory(pc,4),op=x&127,rd=(x>>>7)&31,f=(x>>>12)&7,s1=(x>>>15)&31,s2=(x>>>20)&31,f7=x>>>25;
+    return this.executeWord(this.memory(pc,4));
+  }
+  // Isolate instruction semantics from the SRAM-only fetch policy.
+  executeWord(x){
+    const pc=this.pc,r=this.reg;
+    const op=x&127,rd=(x>>>7)&31,f=(x>>>12)&7,s1=(x>>>15)&31,s2=(x>>>20)&31,f7=x>>>25;
     const a=r[s1],b=r[s2],imm=sx(x>>>20,12);
     let next=u(pc+4),v,kind='';
     const bad=()=>{throw Error('Unsupported or illegal instruction '+hex(x)+' at '+hex(pc));};

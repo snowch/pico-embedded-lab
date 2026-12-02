@@ -1,0 +1,5 @@
+f90810e87d4fd4f261a4ed36b8d25e911e7c41d98e6ea7171f01aef51525ec77  site/vendor/pioasm/pioasm.mjs
+44e01bf8cf10bd7aaf63d94239262c41d240f3945f74397b745b6f4d67d345d9  site/vendor/pioasm/pioasm.wasm
+483f865953435b66c443dee7558debe3cc3cf8fcbb6a112fd9fc6a795d53f1f6  site/vendor/pioasm/LICENSE
+2c06279a4f10390ce17d0a968b2317ce9ba16c506b4c1c500abc83282427ff34  site/sources/pioasm-source.tar.gz
+533341c5f97ca4e17bd9bdf6fa4f9ac9330085d69abfbf5e38eb39c54403045b  site/sources/build-pioasm.sh

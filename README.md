@@ -2,15 +2,19 @@
 
 **From CPU instructions to real-world embedded applications.**
 
-[Open the lab](https://snowch.github.io/pico-embedded-lab/) · [Curriculum and technical roadmap](docs/roadmap.md)
+[Open the lab](https://snowch.github.io/pico-embedded-lab/) · [Curriculum and technical roadmap](docs/roadmap.md) · [All labs](https://snowch.github.io/labs)
 
 A project-led embedded systems course for Raspberry Pi Pico 2 (RP2350), blending C, ARM and RISC-V assembly, and PIO. The intended browser-first workflow compiles locally on mobile and desktop, runs on a functional virtual board where supported, and ultimately exports hardware-ready UF2 firmware.
 
-## Current implementation: first functional slice
+## Current implementation and qualification
 
-The first lab uses the actual GNU assembler and linker compiled to WebAssembly, generating a real RV32I ELF in the browser. A single-core instruction emulator loads ELF segments in SRAM and executes machine code with observed registers and SIO GPIO0–31 register effects. The LED indicator is driven by those effects, not source matching or scripted results. Learners can change the program, run it or single-step it.
+- [Course](https://snowch.github.io/pico-embedded-lab/course/): 62 canonical executable RV32 C, assembly and PIO labs across all 16 modules; [ARM comparisons](https://snowch.github.io/pico-embedded-lab/arm/): five selected Cortex-M33/Thumb exercises.
+- Genuine self-hosted WASM TinyCC RV32, GNU RV32/RV32IMAC and ARM assemblers/linkers/disassemblers, and SDK pioasm. Edited source produces real object/ELF bytes and real machine instructions execute on explicitly bounded functional models.
+- 51 RV32 course labs have separately SDK-linked physical-target candidate UF2 builds (shared source or explicitly designated physical serial replay/analogue setup). The original firmware page remains an independent SDK-backed assembly builder.
+- Obtain the complete learning runtime with **Prepare offline use**, then compile and run without a server or network. The canonical project JSON preserves C, assembly, PIO and virtual inputs.
+- Each lab has visible hardware requirements and a [qualification matrix](site/coverage/). See [release qualification and outstanding gates](docs/release-qualification.md).
 
-**Not a full RP2350 emulator:** the model starts at the linked program entry with SIO pin mux/pads assumed configured, not at reset. It has no boot ROM, flash execution, ARM, interrupts, physical timing, DMA, PIO, USB or other peripherals. The virtual ELF cannot be flashed. Physical builds, C and ARM toolchains are separate planned milestones. No hardware-validation claim is made.
+**Not a full RP2350 emulator or verified physical course.** Physical execution, real USB transfer, timing, power and external devices have not been independently observed. A model-entry ELF is not flashable. Eleven RV32 and all five ARM comparison labs still lack matched physical candidate profiles; all 67 connected-board acceptance rows remain open. The broader boot ROM, flash execution, clocks, interrupt controller, security and electrical/timing behaviors remain outside qualified model scope. The implementation is submitted for consolidated review, not described as complete against the mandatory dual-target gate.
 
 ## Develop
 
@@ -18,6 +22,12 @@ The first lab uses the actual GNU assembler and linker compiled to WebAssembly, 
 npm run prepare:tools
 npm run prepare:reference
 npm ci
+npm run prepare:board
+npm run prepare:arm
+npm run prepare:firmware
+npm run prepare:compiler
+npm run prepare:pioasm
+npm run prepare:offline
 npm test
 npx playwright install --with-deps chromium
 npm run test:browser
@@ -28,3 +38,17 @@ npm run serve
 The prepared toolchain is pinned to the RISC-V Assembly Lab source revision and copied into the static site alongside its corresponding sources and notices. GitHub Actions tests the real compiler and model before deploying to Pages. See [provenance](site/NOTICE.md).
 
 See [foundation qualification, coverage and reuse plan](docs/foundation-qualification.md) for the independent instruction vectors, SDK register checks, browser matrix and hardware limitations.
+
+The optional first virtual-board profile reuses a pinned Hazard3 CPU and a qualified reset/GPIO/timer subset. See [the virtual-board coverage and evidence plan](docs/virtual-board.md). Select the GPIO or timer programs in the lab; the reference SIO-only demo remains separately available. All builds still target the virtual program-entry harness, not a hardware firmware image.
+
+The [physical firmware builder](https://snowch.github.io/pico-embedded-lab/firmware/) is implemented separately from the virtual board (available after the corresponding Pages deployment). See [software qualification, native comparator and physical evidence protocol](docs/physical-firmware.md). Physical execution remains unverified.
+
+The [freestanding C course](site/course/) uses a separately qualified RV32 TinyCC WebAssembly build and real GNU linking/disassembly, with an explicit model-entry support stub. See [RV32 C and ISA qualification](docs/rv32-c.md).
+
+[Peripheral model coverage](docs/peripherals.md) describes the tested ADC, PWM, UART0, I²C0 and SPI0 subsets, deterministic fixtures and limitations for the course's analogue, output, interface and storage labs.
+
+[Advanced architecture coverage](docs/advanced-architecture.md) records the qualified DMA, PIO (including actual SDK pioasm WASM), two-hart model and machine-timer trap profiles.
+
+[Communications and capstone coverage](docs/communications.md) records synthetic GNSS and modem transactions and integrated projects.
+
+[ARM comparisons](site/arm/) use real GNU ARM assembler/linker/disassembler WASM and the pinned Cortex-M33 core for a narrow SRAM Thumb profile. See [qualification](docs/arm.md).

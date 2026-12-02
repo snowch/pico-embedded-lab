@@ -1,0 +1,13 @@
+diff --git a/src/riscv/cpu.ts b/src/riscv/cpu.ts
+index 0b14e42..9360a6d 100644
+--- a/src/riscv/cpu.ts
++++ b/src/riscv/cpu.ts
+@@ -697,7 +697,7 @@ export class CPU implements ICpuCore {
+         this.setRegister(r, this.getRegister(s1) < imm ? 1 : 0);
+         break;
+       case T_SLTIU:
+-        this.setRegister(r, this.getRegisterU(s1) < (imm & 0xfff) ? 1 : 0);
++        this.setRegister(r, this.getRegisterU(s1) < (imm >>> 0) ? 1 : 0);
+         break;
+       case T_XORI:
+         this.setRegister(r, this.getRegister(s1) ^ imm);

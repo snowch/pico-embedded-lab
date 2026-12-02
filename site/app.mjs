@@ -1,26 +1,39 @@
+import {assemblyHardware,renderHardware} from './course/hardware.mjs';
 import {RP2350,hex} from './rp2350.mjs';
 import {demo} from './demo.mjs';
+import {boardLessons} from './board-lessons.mjs';
 const $=id=>document.getElementById(id);
-const src=$('source');src.value=demo;
+const src=$('source');src.value=demo;try{src.value=localStorage.getItem('pico-assembly:baseline')??demo;}catch{}
+const profiles=$('profile'), drafts=new Map([['baseline',src.value]]);
+let profile='baseline', generation=0;
 let machine=null,worker=null,timeout=null,faulted=false;
 function state(text){$('status').textContent=text;}
 function render(){
   const m=machine;
   $('cpu').textContent=m?.last?.kind||'Not executed';
   $('out').textContent=hex(m?.out||0);
-  $('oe').textContent=m&&(m.oe&(1<<25))?'GPIO 25 output enabled':'GPIO 25 output disabled';
+  $('oe').textContent=m&&(m.oe&(1<<25))?'GPIO 25 SIO OE set':'GPIO 25 SIO OE clear';
   $('led').classList.toggle('on',!!m?.led);
   $('led').setAttribute('aria-label',m?.led?'LED on':'LED off');
   $('led-label').textContent=m?.led?'ON':'OFF';
   $('registers').textContent=m?['PC '+hex(m.pc),'Instructions '+m.steps,...[0,2,5,6,7,10,11].map(i=>'x'+i+'  '+hex(m.reg[i]))].join('\n'):'Not built';
-  $('trace').textContent=m?.trace.length?m.trace.map(t=>hex(t.address)+'  '+t.op+' '+hex(t.value)+'\n  '+t.field+' = '+hex(t.result)).join('\n'):'No writes yet';
+  $('trace').textContent=m?.trace.length?m.trace.map(t=>(t.tick!==undefined?'tick '+t.tick+' · ':'')+hex(t.address)+'  '+t.op+' '+hex(t.value)+'\n  '+t.field+' = '+hex(t.result)).join('\n'):'No writes yet';
   $('step').disabled=$('run').disabled=!m||!!worker||faulted;
   $('stop').disabled=!worker;
+  const b=m?.bus;
+  $('pin-details').hidden=profile==='baseline';
+  $('pin-details').textContent=b?'GPIO25 mux '+b.pin(25).mux+' · pad '+hex(b.pin(25).pad)+' · drive '+(b.pin(25).output?'enabled':'disabled')+' · timer ticks '+b.ticks:'Build to inspect GPIO configuration.';
+  const timeline=b?.ledTimeline;
+  $('timer-observation').hidden=profile!=='timer';
+  $('timer-transition-count').textContent=String(timeline?.count??0);
+  $('timer-last-interval').textContent=timeline?.lastInterval===null||!timeline?'—':String(timeline.lastInterval);
+  $('timer-recent').textContent=timeline?.recent.length?timeline.recent.map(e=>'tick '+e.tick+' · LED '+(e.level?'ON':'OFF')+' · Δ '+(e.delta===null?'—':e.delta)).join('\n'):'No LED transitions yet.';
+  $('switch').disabled=!b||faulted;
 }
 function execute(count){if(!machine||faulted)return;try{machine.run(count);state('Paused after '+machine.steps+' instructions. Run more or single-step.');}catch(e){state('Execution stopped: '+e.message);faulted=true;render();return;}render();}
 function clearWorker(){worker?.terminate();worker=null;clearTimeout(timeout);}
 function start(run){
-  clearWorker();machine=null;faulted=false;render();$('diagnostics').hidden=true;$('diagnostics').textContent='';
+  const revision=++generation;clearWorker();machine=null;faulted=false;render();$('diagnostics').hidden=true;$('diagnostics').textContent='';
   state('Compiling with GNU assembler and linker in WebAssembly…');
   let w;
   try{w=new Worker('./build-worker.js');}catch(e){state('Could not start build worker: '+e.message);return;}
@@ -28,16 +41,33 @@ function start(run){
   const fail=msg=>{if(worker!==w)return;clearWorker();state(msg);render();};
   w.onerror=e=>fail('Build worker failed: '+e.message);
   timeout=setTimeout(()=>fail('Build timed out. Try again.'),30000);
-  w.onmessage=({data})=>{
+  w.onmessage=async({data})=>{
     if(worker!==w)return;clearWorker();
     if(data.error){state('Build failed.');$('diagnostics').textContent=data.error;$('diagnostics').hidden=false;render();return;}
-    try{machine=new RP2350(data.elf);if(data.diagnostics?.trim()){$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=false;}state('Built actual ELF32. Paused at entry.');if(run)execute(2000);else render();}
-    catch(e){state(e.message);machine=null;render();}
+    try{const Machine=profile==='baseline'?RP2350:(await import('./board-machine.mjs')).BoardMachine;
+      if(revision!==generation)return;
+      machine=new Machine(data.elf);
+      if(machine.bus)machine.setInput(3,$('switch').value==='high');if(data.diagnostics?.trim()){$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=false;}state('Built actual ELF32. Paused at entry.');if(run)execute(2000);else render();}
+    catch(e){if(revision!==generation)return;state(e.message);machine=null;render();}
   };
   w.postMessage(src.value);
 }
 $('build').onclick=()=>start(true);$('start').onclick=()=>start(false);
-$('stop').onclick=()=>{clearWorker();machine=null;render();state('Build cancelled. Build again to continue.');};
+$('stop').onclick=()=>{generation++;clearWorker();machine=null;render();state('Build cancelled. Build again to continue.');};
 $('step').onclick=()=>execute(1);$('run').onclick=()=>execute(2000);
-src.addEventListener('input',()=>{clearWorker();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
-render();
+src.addEventListener('input',()=>{generation++;drafts.set(profile,src.value);try{localStorage.setItem('pico-assembly:'+profile,src.value);}catch{}clearWorker();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
+render();renderHardware($('hardware'),assemblyHardware(profile));
+
+profiles.addEventListener('change',()=>{
+  drafts.set(profile,src.value);profile=profiles.value;renderHardware($('hardware'),assemblyHardware(profile));
+  const lesson=boardLessons[profile];
+  let saved;try{saved=localStorage.getItem('pico-assembly:'+profile);}catch{}src.value=drafts.get(profile)??saved??lesson?.source??demo;
+  $('lesson-title').textContent=lesson?.title??'Light an LED using CPU instructions';
+  $('experiment').textContent=lesson?.experiment??'Predict what happens if you change the offset of the second store from 0x18 (set) to 0x20 (clear), then build again.';
+  $('explanation').textContent=lesson?.explanation??'The first store enables output on pin 25. The second store sets the output latch high. Both are writes to the SIO register bank, not ordinary SRAM. The final jump keeps the processor in a loop; the LED stays on.';
+  $('baseline-extra').hidden=!!lesson;
+  $('switch-panel').hidden=profile!=='input';
+  $('profile-notice').textContent=lesson?'Hazard3 CPU adapter, explicit GPIO/reset subset, and deterministic instruction ticks. Starts at linked program entry with clocks assumed. No real boot, physical timing or flashable firmware.':'Virtual board preview. The RV32I reference model assumes pin mux and pads configured. No boot ROM, physical timing or flashable firmware.';
+  src.dispatchEvent(new Event('input'));
+});
+$('switch').addEventListener('change',()=>{if(machine?.bus){machine.setInput(3,$('switch').value==='high');state('GPIO3 input changed. Step or run to observe the firmware response.');render();}});

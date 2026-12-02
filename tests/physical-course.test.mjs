@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {factories,bytes,tool} from './build-fixture.mjs';
+import createPio from '../site/vendor/pioasm/pioasm.mjs';
+import createTcc from '../site/vendor/compiler/tcc-rv32.mjs';
+import {buildPhysicalC,physicalSource} from '../site/course/build-physical.mjs';
+import {lessons} from '../site/course/lessons.mjs';
+const tools={...factories,c:createTcc,pio:createPio,objdump:await tool('objdump')};
+const read=n=>readFile(new URL('../site/vendor/'+n,import.meta.url));
+const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString()};
+for(const l of lessons.filter(x=>x.hardware.profile!=='none'))test('actual physical C candidate '+l.id,async()=>{
+  for(const edited of [false,true]){
+    const source=edited&&l.challenge.target!=='pio'?l.source.replace(l.challenge.from,l.challenge.to):l.source;
+    const pioSource=edited&&l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio;
+    const x=await buildPhysicalC({id:l.id,source,assembly:l.assembly,pioSource},tools,assets);
+    const d=new DataView(x.elf.buffer,x.elf.byteOffset,x.elf.byteLength);
+    assert.equal(d.getUint16(18,true),243);assert.ok(d.getUint32(24,true)>=0x10000000&&d.getUint32(24,true)<0x10400000);
+    assert.match(x.inspection,/<lab_main>:/);
+    const u=new DataView(x.firmware.buffer,x.firmware.byteOffset,x.firmware.byteLength);
+    assert.equal(u.getUint32(0,true),0x0a324655);assert.equal(x.firmware.length%512,0);
+    assert.match(x.fullSource,/unsigned result=\(unsigned\)lab_main\(\)/);
+  }
+});
+test('unsupported physical target and modified replay helper fail explicitly',()=>{
+  assert.throws(()=>physicalSource('multicore-mailbox','int main(){return 0;}'),/unavailable/);
+  assert.throws(()=>physicalSource('gnss-utc','int main(){return 0;}'),/unmodified UART/);
+});
+import {physicalBody} from '../site/course/build-physical.mjs';
+import {buildCourse} from './c-fixture.mjs';
+for(const l of lessons.filter(x=>x.hardware.profile==='replay'))test('physical offline replay algorithm '+l.id,async()=>{
+  for(const [source,expected] of [[l.source,l.expect],[l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect]]){
+    const {machine}=await buildCourse(physicalBody(l.id,source));
+    machine.run(Math.min(100000,Math.max(30000,l.budget??0)*2));
+    assert.equal(machine.reg[10]>>>0,expected.result>>>0);
+    assert.equal(machine.pc,0x20000008);
+  }
+});
