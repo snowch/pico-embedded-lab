@@ -1,0 +1,41 @@
+// Program-entry harness only: ELF32 little-endian RV32I executables in SRAM.
+// No flash, boot ROM, dynamic linking, relocation, or ELF permission enforcement.
+export function loadElf(elf, ramBase, memory) {
+  if (!(elf instanceof Uint8Array)) throw Error('Expected ELF bytes.');
+  const d = new DataView(elf.buffer, elf.byteOffset, elf.byteLength);
+  const h = (p) => d.getUint16(p, true);
+  const w = (p) => d.getUint32(p, true);
+  if (d.byteLength < 52 || w(0) !== 0x464c457f ||
+      d.getUint8(4) !== 1 || d.getUint8(5) !== 1 || d.getUint8(6) !== 1 ||
+      h(16) !== 2 || h(18) !== 243 || w(20) !== 1 || h(40) !== 52)
+    throw Error('Expected little-endian executable RISC-V ELF32.');
+  // The current CPU implements only the base integer ISA and ILP32 ABI.
+  if (w(36) !== 0) throw Error('Unsupported RISC-V ELF flags (RV32I/ILP32 only).');
+  const ph = w(28), n = h(44), sz = h(42), pc = w(24);
+  if (!n || sz !== 32 || ph < 52 || ph + n * sz > d.byteLength)
+    throw Error('Invalid ELF header table.');
+  const segments = [];
+  let entry = false;
+  for (let i = 0; i < n; i++) {
+    const p = ph + i * sz;
+    if (w(p) !== 1) continue;
+    const off = w(p + 4), addr = w(p + 8), physical = w(p + 12);
+    const files = w(p + 16), size = w(p + 20), flags = w(p + 24), align = w(p + 28);
+    if (files > size || off + files > d.byteLength || addr !== physical ||
+        addr < ramBase || addr + size > ramBase + memory.length)
+      throw Error('ELF segment is outside model SRAM or has invalid file bounds.');
+    if (align > 1 && ((align & (align - 1)) !== 0 || addr % align !== off % align))
+      throw Error('Invalid ELF segment alignment.');
+    if (!size) continue;
+    if (segments.some(s => addr < s.addr + s.size && s.addr < addr + size))
+      throw Error('Overlapping ELF load segments.');
+    segments.push({off, addr, files, size});
+    if ((flags & 1) && pc >= addr && pc + 4 <= addr + files) entry = true;
+  }
+  if (!entry || pc % 4) throw Error('ELF entry is not an aligned executable instruction.');
+  // Validate all segments before mutating the memory; zero-fill BSS.
+  memory.fill(0);
+  for (const {off, addr, files} of segments)
+    memory.set(elf.subarray(off, off + files), addr - ramBase);
+  return pc;
+}

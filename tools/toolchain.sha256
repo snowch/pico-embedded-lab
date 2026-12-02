@@ -1,0 +1,8 @@
+3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  site/vendor/binutils/COPYING3
+cdb0dfebeaec18c75390cfe4d44a45988d9f42c9e69cdcdde1fe6915d16df90d  site/vendor/binutils/LICENSE-riscv-online-asm
+42153e6788cfb8bd93353bd3d86a18ad7e7a9565e259784f42949a321963a2fb  site/vendor/binutils/as-new.wasm
+6f6931033fdbb4d4c19274e138d88fa7b89a3f65f5febd9e4597037385dc20fc  site/vendor/binutils/ld-new.wasm
+4802227f1e3e53f9500f4fbc4d49ee5cafeef3bf7423bf8caea4b098bb8f5804  site/vendor/binutils/riscv64-linux-gnu-as.js
+d7f070c408969f00e5ea2627c75cfc80942b6a74050737e69da2542795217e9f  site/vendor/binutils/riscv64-linux-gnu-ld.js
+d75a94f4d73e7a4086f7513e67e439e8fcdcbb726ffe63f4661744e6256b2cf2  site/sources/binutils-2.46.0.tar.xz
+a1c0e63c70ed7820b76bc77b34b8a52f49869d0b6437857f440418ff4594023c  site/sources/build-binutils.sh
