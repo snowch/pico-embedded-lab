@@ -31,3 +31,24 @@ test('genuine browser RV32 C compile, mixed language, challenge and drafts',asyn
   await page.getByRole('button',{name:'Restore starter'}).click();await build.click();
   await expect(result).toHaveText('0x0000002a');
 });
+test('modeled ADC, PWM and serial protocols are driven by real compiled writes',async({page},info)=>{
+  await page.goto('/course/?lab=adc-one-shot');
+  const lesson=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),result=page.locator('#result'),status=page.locator('#status');
+  await build.click();await expect(result).toHaveText('0x00000800');
+  await page.locator('#adc-input').fill('4095');
+  await build.click();await expect(result).toHaveText('0x00000fff');
+  await lesson.selectOption('pwm-dimmer');await build.click();
+  await expect(page.locator('#device-detail')).toContainText('PWM programmed duty 25%');
+  await expect(page.locator('#pwm-wave')).toBeVisible();
+  const src=page.getByLabel('Editable C program');
+  await src.fill((await src.inputValue()).replace('pwm(15,4)','pwm(15,12)'));await build.click();
+  await expect(page.locator('#device-detail')).toContainText('75%');
+  await page.screenshot({path:info.outputPath('modeled-pwm-waveform.png'),fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
+  await lesson.selectOption('uart-terminal');await build.click();await expect(page.locator('#device-detail')).toContainText('UART TX: "Pico"');
+  await lesson.selectOption('i2c-nack');await build.click();await expect(result).toHaveText('0x0000ffff');
+  await expect(page.locator('#device-detail')).toContainText('abort: true');
+  await lesson.selectOption('spi-log');await build.click();await expect(result).toHaveText('0x0000002a');
+  await expect(page.locator('#device-detail')).toContainText('SPI transactions: 2');
+  await expect(status).toContainText('Paused after');
+});

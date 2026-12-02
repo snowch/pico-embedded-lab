@@ -82,8 +82,8 @@ test('strict unsupported MMIO/ISA rejection and deterministic fresh reset',async
   const m=await make();m.run(100);
   assert.throws(()=>m.memory(0x40010000,4),/Unimplemented/);
   assert.throws(()=>m.memory(IO_BANK0+0xcc,2),/width/);
-  assert.throws(()=>m.memory(IO_BANK0+0xcc,4,true,4),/Unsupported GPIO/);
-  assert.throws(()=>m.memory(RESETS+0x3000,4,true,1),/Unsupported reset/);
+  assert.throws(()=>m.memory(IO_BANK0+0xcc,4,true,8),/Unsupported GPIO/);
+  assert.throws(()=>m.memory(RESETS+0x3000,4,true,2),/Unsupported reset/);
   assert.throws(()=>m.memory(TIMER0+0x28,4),/held in reset/);
   for(const word of [0xffffffff,0x020000b3,0x0000100f,0x00000073,0x00100073]){
     const x=await program('.text\n.globl main\nmain:\n.word '+word);

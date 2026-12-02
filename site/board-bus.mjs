@@ -1,8 +1,9 @@
 import {loadElf} from './elf.mjs';
+import {Peripherals,deviceResets,PWM_RESET} from './peripherals.mjs';
 export const RAM=0x20000000, SIZE=520*1024, SIO=0xd0000000;
 export const RESETS=0x40020000, IO_BANK0=0x40028000, PADS_BANK0=0x40038000, TIMER0=0x400b0000;
 export const IO_RESET=0x40, PADS_RESET=0x200, TIMER_RESET=0x800000;
-const RESET_MASK=0x1fffffff, SUPPORTED_RESETS=IO_RESET|PADS_RESET|TIMER_RESET;
+const RESET_MASK=0x1fffffff, SUPPORTED_RESETS=IO_RESET|PADS_RESET|TIMER_RESET|deviceResets;
 const U=v=>v>>>0;
 const hex=v=>'0x'+U(v).toString(16).padStart(8,'0');
 const bit=(v,p)=>!!(v&(1<<p));
@@ -22,27 +23,29 @@ export class BoardBus {
     this.external=new Int8Array(32).fill(-1); // -1 = floating; otherwise ideal digital drive
     this.reset=RESET_MASK;
     this.out=0;this.oe=0;this.ticks=0n;this.paused=false;
-    this.trace=[];this.pc=this.entry;
+    this.trace=[];this.pc=this.entry;this.devices=new Peripherals(this);
   }
   get resetDone(){return U(~this.reset&RESET_MASK);}
   available(mask){return !(this.reset&mask);}
   pin(pin){
     const pad=this.pads[pin],mux=this.ctrl[pin]&31;
     const connected=this.available(IO_RESET)&&this.available(PADS_RESET)&&!(pad&0x100);
-    const output=connected&&mux===5&&!(pad&0x80)&&bit(this.oe,pin);
-    const high=output&&bit(this.out,pin);
+    const pwm=mux===4&&this.available(PWM_RESET)?this.devices.pwmPin(pin):null;
+    const output=connected&&!(pad&0x80)&&(pwm?pwm.output:mux===5&&bit(this.oe,pin));
+    const high=output&&(pwm?pwm.high:bit(this.out,pin));
     // Ideal digital pin; no contention, thresholds, hysteresis or electrical timing.
     const external=this.external[pin];
     const level=output?high:external>=0?!!external:!!(pad&8)&&!(pad&4);
     return {mux,pad,output,high,input:connected&&!!(pad&0x40)&&level};
   }
+  linkPin(pin,mux,input){const pad=this.pads[pin];return this.available(IO_RESET)&&this.available(PADS_RESET)&&this.ctrl[pin]===mux&&!(pad&0x100)&&(input?!!(pad&0x40):!(pad&0x80));}
   get led(){return this.pin(25).high;}
   get input(){let v=0;for(let p=0;p<32;p++)if(this.pin(p).input)v|=1<<p;return U(v);}
   setInput(pin,level){
     if(!Number.isInteger(pin)||pin<0||pin>31||![null,false,true].includes(level))throw Error('Invalid GPIO input');
     this.external[pin]=level===null?-1:+level;
   }
-  tick(){if(this.available(TIMER_RESET)&&!this.paused)this.ticks=BigInt.asUintN(64,this.ticks+1n);}
+  tick(){if(this.available(TIMER_RESET)&&!this.paused)this.ticks=BigInt.asUintN(64,this.ticks+1n);this.devices.tick();}
   setReset(value){
     const next=U(value)&RESET_MASK;
     if((next^this.reset)&~SUPPORTED_RESETS)throw Error('Unsupported reset block change');
@@ -50,6 +53,7 @@ export class BoardBus {
     if(next&IO_RESET)this.ctrl.fill(0x1f);
     if(next&PADS_RESET)this.pads.fill(0x116);
     if(next&TIMER_RESET){this.ticks=0n;this.paused=false;}
+    this.devices.reset(next&deviceResets);
   }
   access(a,n,write=false,value=0){
     if(!Number.isInteger(a)||a<0||a>0xffffffff||![1,2,4].includes(n))throw Error('Invalid bus access');
@@ -80,7 +84,8 @@ export class BoardBus {
       const p=off>>>3;
       if(!write)return this.ctrl[p];
       const next=update(this.ctrl[p],value,op)&0x3003f01f;
-      if(next!==5&&next!==31)throw Error('Unsupported GPIO function or override');
+      const peripheral=next===4||(next===2&&[0,1].includes(p))||(next===3&&[4,5].includes(p))||(next===1&&[4,6,7].includes(p));
+      if(next!==5&&next!==31&&!peripheral)throw Error('Unsupported GPIO function or override');
       this.ctrl[p]=next;this.record(a,value,'gpio'+p+'_ctrl',next);return;
     }
     if(base===PADS_BANK0&&off>=4&&off<=32*4){
@@ -96,6 +101,8 @@ export class BoardBus {
       if(!write&&off===0x28)return Number(this.ticks&0xffffffffn);
       if(off===0x30){if(!write)return +this.paused;this.paused=!!(update(+this.paused,value,op)&1);this.record(a,value,'timer_pause',+this.paused);return;}
     }
+    const handled=this.devices.readWrite(base,off,op,write,value);
+    if(handled!==undefined)return write?undefined:handled;
     throw Error('Unimplemented address '+hex(a));
   }
   record(address,value,field,result){

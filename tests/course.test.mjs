@@ -18,7 +18,7 @@ for(const l of lessons)test('real C course: '+l.id+' starter and edited challeng
     assert.equal(d.getUint8(4),1);assert.equal(d.getUint16(16,true),1);
     assert.equal(d.getUint16(18,true),243);assert.equal(e.getUint16(16,true),2);
     assert.match(inspection,/elf32-littleriscv/);assert.match(inspection,/<main>:/);
-    machine.setInput(3,l.inputLevel??false);
+    machine.setInput(3,l.inputLevel??false);machine.bus.devices.configure(l.fixture);
     machine.run(l.budget??2000);
     const actual=observe(machine);
     assert.ok(matches(actual,expected),l.id+': '+JSON.stringify({expected,actual}));

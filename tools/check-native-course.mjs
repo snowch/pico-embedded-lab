@@ -26,7 +26,7 @@ for(const l of lessons){
     execFileSync(as,[...args,file('startup.s'),'-o',file('startup.o')]);
     execFileSync(ld,['-melf32lriscv','--no-relax','-T',file('model.ld'),file('startup.o'),file('program.o'),'-o',file('program.elf')]);
     const m=new BoardMachine(await readFile(file('program.elf')));
-    m.setInput(3,l.inputLevel??false);
+    m.setInput(3,l.inputLevel??false);m.bus.devices.configure(l.fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));
     records.push({id:l.id,case:name,actual});

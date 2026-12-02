@@ -13,6 +13,11 @@ function render(){
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=o?hex(o.out):'—';
   $('oe').textContent=o?'SIO OE '+hex(o.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
+  const d=m?.bus.devices;
+  $('device-detail').textContent=d?'ADC result '+o.adc+' · PWM programmed duty '+o.pwmDuty/10+'%\nUART TX: '+JSON.stringify(o.uartTx)+'\nI²C transactions: '+o.i2cTransactions+' · abort: '+o.i2cAbort+'\nSPI transactions: '+o.spiTransactions:'Not built';
+  const samples=d?.pwm[4].history??[];
+  $('pwm-wave').toggleAttribute('hidden',!samples.length);
+  $('pwm-line').setAttribute('points',samples.flatMap((v,i)=>[i*5+','+(v?8:42),(i+1)*5+','+(v?8:42)]).join(' '));
   $('model-detail').textContent=m?'Executed '+m.steps+' instructions · modeled timer ticks '+m.bus.ticks:'Build a program to inspect the state.';
   $('registers').textContent=m?['PC '+hex(m.pc),...Array.from(m.reg,(r,i)=>'x'+String(i).padStart(2,'0')+' '+hex(r))].join('\n'):'Not built';
   $('trace').textContent=m?.trace.length?m.trace.map(t=>hex(t.pc)+' · '+hex(t.address)+' = '+hex(t.value)+'\n  '+t.field+' → '+hex(t.result)).join('\n'):'No writes yet';
@@ -39,6 +44,8 @@ function start(run){
     try{
       const {BoardMachine}=await import('../board-machine.mjs');if(revision!==generation)return;
       machine=new BoardMachine(data.elf);machine.setInput(3,$('input').value==='high');
+      machine.bus.devices.configure(lesson.fixture);
+      if(lesson.adcInput)machine.bus.devices.fixture.adc=[+($('adc-input').value),...machine.bus.devices.fixture.adc.slice(1)];
       download('object',data.object,'application/octet-stream');download('elf',data.elf,'application/octet-stream');download('source-download',text,'text/plain');
       $('inspection').textContent=data.inspection;$('artifact-panel').hidden=false;
       $('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
@@ -55,6 +62,10 @@ function select(id,initial=false){
   source.value=typeof draft?.source==='string'?draft.source:lesson.source;
   assembly.value=typeof draft?.assembly==='string'?draft.assembly:lesson.assembly??'';
   $('assembly-panel').hidden=!lesson.assembly;$('input-panel').hidden=!lesson.input;
+  $('adc-panel').hidden=!lesson.adcInput;
+  $('adc-input').value=lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;
+  $('device-panel').hidden=lesson.module<4;
+  $('fixture-detail').textContent=lesson.fixture?'Synthetic input fixture: '+JSON.stringify(lesson.fixture):'Default deterministic device fixture; no live external hardware.';
   $('input').value=lesson.inputLevel?'high':'low';
   $('lesson').value=id;$('module').textContent='Module '+lesson.module+' · '+modules[lesson.module-1];
   $('lesson-title').textContent=lesson.title;$('outcome').textContent=lesson.outcome;
@@ -80,6 +91,7 @@ $('run').onclick=()=>execute(lesson.budget??2000);$('step').onclick=()=>execute(
 $('cancel').onclick=()=>{clear();status('Build cancelled.');};
 $('restore').onclick=()=>{source.value=lesson.source;assembly.value=lesson.assembly??'';save();clear();status('Restored starter. Build again.');};
 for(const editor of [source,assembly])editor.addEventListener('input',()=>{save();clear();status('Source changed. Build again.');});
+$('adc-input').oninput=()=>{$('adc-value').value=$('adc-input').value;if(machine?.bus.devices)machine.bus.devices.fixture.adc[0]=+($('adc-input').value);$('feedback').textContent='Synthetic ADC input changed. Rebuild to resample.';};
 $('input').onchange=()=>{machine?.setInput(3,$('input').value==='high');$('feedback').textContent='Input changed. Rebuild for programs that have already returned.';};
 $('check').onclick=()=>{
   const actual=observe(machine), expected=lesson.challenge.expect;
