@@ -19,7 +19,12 @@ self.onmessage=async({data:source})=>{
     if(source.pioSource){const module=await import('../vendor/pioasm/pioasm.mjs');pio=module.default;pb=await load('../vendor/pioasm/pioasm.wasm');}
     if(source.target==='physical'){
       const [{buildPhysicalC},runtime,script]=await Promise.all([import('./build-physical.mjs'),load('../vendor/pico2/runtime.o'),fetch('../vendor/pico2/runtime.ld').then(r=>{if(!r.ok)throw Error('SDK linker script unavailable');return r.text();})]);
-      const result=await buildPhysicalC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb,runtime,script});
+      const {requiresExtendedRuntime}=await import('./physical-peripherals.mjs');
+      let extendedRuntime,extendedScript;
+      if(requiresExtendedRuntime(source.id)){
+        [extendedRuntime,extendedScript]=await Promise.all([load('../vendor/pico2-extended/runtime.o'),fetch('../vendor/pico2-extended/runtime.ld').then(r=>{if(!r.ok)throw Error('Extended SDK linker script unavailable');return r.text();})]);
+      }
+      const result=await buildPhysicalC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb,runtime,script,extendedRuntime,extendedScript});
       postMessage(result,[result.elf.buffer,result.object.buffer,result.firmware.buffer]);return;
     }
     const result=await buildC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb});

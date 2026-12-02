@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {serialProfiles} from '../site/course/physical-peripherals.mjs';
 import {factories,bytes,tool} from './build-fixture.mjs';
 import createPio from '../site/vendor/pioasm/pioasm.mjs';
 import createTcc from '../site/vendor/compiler/tcc-rv32.mjs';
@@ -8,7 +9,7 @@ import {buildPhysicalC,physicalSource} from '../site/course/build-physical.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 const tools={...factories,c:createTcc,pio:createPio,objdump:await tool('objdump')};
 const read=n=>readFile(new URL('../site/vendor/'+n,import.meta.url));
-const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString()};
+const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString(),extendedRuntime:await read('pico2-extended/runtime.o'),extendedScript:(await read('pico2-extended/runtime.ld')).toString()};
 for(const l of lessons.filter(x=>x.hardware.profile!=='none'))test('actual physical C candidate '+l.id,async()=>{
   for(const edited of [false,true]){
     const source=edited&&l.challenge.target!=='pio'?l.source.replace(l.challenge.from,l.challenge.to):l.source;
@@ -21,6 +22,27 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))test('actual physi
     assert.equal(u.getUint32(0,true),0x0a324655);assert.equal(x.firmware.length%512,0);
     assert.match(x.fullSource,/unsigned result=\(unsigned\)lab_main\(\)/);
   }
+});
+for(const id of serialProfiles)test('physical transport source and actual changed UF2 '+id,async()=>{
+  const l=lessons.find(x=>x.id===id);
+  const args={id,assembly:l.assembly};
+  const a=await buildPhysicalC({...args,source:l.source},tools,assets);
+  const b=await buildPhysicalC({...args,source:l.source.replace(l.challenge.from,l.challenge.to)},tools,assets);
+  assert.notDeepEqual(a.firmware,b.firmware);
+  assert.equal(l.hardware.profile,'serial');
+  assert.ok(l.hardware.wiring.length>=2);
+  if(id==='uart-terminal'||id==='station-sensor'){
+    assert.match(a.fullSource,/uart_init\(\(void \*\)UART,115200\)/);
+    assert.match(a.fullSource,/int v=get\(\)/);
+    assert.match(a.fullSource,/UART RX:/);
+  }else if(id.startsWith('i2c')){
+    assert.match(a.fullSource,/i2c_write_timeout_per_char_us\(&i2c0_inst/);
+    assert.match(a.fullSource,/i2c_read_timeout_per_char_us\(&i2c0_inst,sensor_address,data,2/);
+  }else{
+    assert.match(a.fullSource,/spi_write_read_blocking\(SPI/);
+    assert.match(a.fullSource,/xfer\(3\);xfer\(0\);xfer\(/);
+  }
+  assert.throws(()=>physicalSource(id,'int main(){return 0;}'),/unmodified starter support helper/);
 });
 test('unsupported physical target and modified replay helper fail explicitly',()=>{
   assert.throws(()=>physicalSource('multicore-mailbox','int main(){return 0;}'),/unavailable/);

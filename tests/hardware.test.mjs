@@ -10,7 +10,7 @@ test('every lab states the virtual and physical requirements and measurement bou
     assert.match(h.virtual,/No physical hardware required/);
     assert.match(h.evidence,/Not tested/);
     assert.ok(h.parts.length>=3&&h.additional&&h.note&&h.setup&&h.expected);
-    assert.ok(['none','shared','replay','analog'].includes(h.profile));
+    assert.ok(['none','shared','replay','analog','serial'].includes(h.profile));
     for(const wire of h.wiring)assert.equal(wire.length,3);
   }
 });

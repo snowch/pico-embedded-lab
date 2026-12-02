@@ -1,6 +1,7 @@
 // Physical candidate: actual TinyCC RV32 object + GNU link with pinned Pico SDK
 // runtime + the sister course UF2 converter. Never packages the virtual ELF.
 import {pico2Uf2} from '../vendor/pico2/uf2.js';
+import {serialProfiles,physicalSerialBody,hasPhysicalReport,hasPhysicalAdc,requiresExtendedRuntime} from './physical-peripherals.mjs';
 import {replayHelper} from './physical-replay.mjs';
 import {assemblePio} from './build-pio.mjs';
 import {uartSetup} from './lessons/peripherals.mjs';
@@ -20,12 +21,13 @@ int main(void) {
         unsigned digit=(result>>(28-i*4))&15;
         text[9+i]=digit<10?'0'+digit:'a'+digit-10;
     }
-    for(;;){stdio_put_string(text,-1,1,1);sleep_ms(1000);}
+    for(;;){stdio_put_string(text,-1,1,1);/* PHYSICAL_REPORT */ sleep_ms(1000);}
 }
 `;
 export function physicalBody(id,source){
   const l=lessons.find(x=>x.id===id);
   if(!l||l.hardware.profile==='none')throw Error('Matching physical profile unavailable.');
+  if(serialProfiles.has(id))return physicalSerialBody(id,source);
   if(l.hardware.profile==='replay'){
     if(!source.startsWith(uartSetup))throw Error('Physical replay requires the unmodified UART support helper. Edit the parser below the helper.');
     source=replayHelper(l.fixture)+source.slice(uartSetup.length);
@@ -36,16 +38,18 @@ export function physicalSource(id,source){
   const l=lessons.find(x=>x.id===id);
   // SDK adc_gpio_init semantics: select NULL, disable digital receiver/pulls,
   // clear isolation and keep output disabled, verified against SDK headers.
-  const analog=l?.hardware.profile==='analog'&&id!=='temperature-fixed';
+  const analog=(l?.hardware.profile==='analog'&&id!=='temperature-fixed')||hasPhysicalAdc(id);
   const setup=analog?`unsigned pin;for(pin=26;pin<=28;pin++){
         *(volatile unsigned*)(0x40028000u+4+8*pin)=31;
         *(volatile unsigned*)(0x40038000u+4+4*pin)=0x92;
     }`:'';
-  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup);
+  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup).replace('/* PHYSICAL_REPORT */',hasPhysicalReport(id)?'physical_report();':'');
 }
 export async function buildPhysicalC({id,source,assembly='',pioSource=''},factories,bytes){
   if(!source.trim()||new TextEncoder().encode(source+assembly+pioSource).length>65536)throw Error('Enter between 1 and 65536 bytes of source.');
   const lesson=lessons.find(l=>l.id===id);
+  if(requiresExtendedRuntime(id)&&!bytes.extendedRuntime)throw Error('Extended physical SDK runtime required.');
+  const runtime=requiresExtendedRuntime(id)?bytes.extendedRuntime:bytes.runtime,script=requiresExtendedRuntime(id)?bytes.extendedScript:bytes.script;
   if(Boolean(lesson?.pio)!==Boolean(pioSource))throw Error('Physical PIO profile requires its editable PIO source.');
   const pio=pioSource?await assemblePio(pioSource,factories.pio,bytes.pio):null;
   const fullSource=(pio?.header??'')+physicalSource(id,source);
@@ -58,7 +62,7 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
     if(c.callMain(['-nostdinc','-c','physical.c','-o','physical.o']))throw Error('Physical C compilation failed');
     const object=Uint8Array.from(c.FS.readFile('physical.o'));
     const l=await factories.ld({...opts,wasmBinary:bytes.ld});
-    l.FS.writeFile('physical.o',object);l.FS.writeFile('runtime.o',new Uint8Array(bytes.runtime));l.FS.writeFile('runtime.ld',bytes.script);
+    l.FS.writeFile('physical.o',object);l.FS.writeFile('runtime.o',new Uint8Array(runtime));l.FS.writeFile('runtime.ld',script);
     const args=['-melf32lriscv','--gc-sections','-z','max-page-size=4096','--no-warn-rwx-segments','--require-defined=main','-T','runtime.ld','physical.o'];
     if(assembly){
       const a=await factories.as({...opts,wasmBinary:bytes.as});a.FS.writeFile('companion.s',assembly);

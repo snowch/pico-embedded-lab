@@ -61,3 +61,12 @@ sister-course UF2 packager is extended by the checked source patch
 tools/patches/pico2-uf2-arm.patch for ARM Secure family ID and EABI5 Thumb
 entry validation; RISC-V remains the default. Both targets are independently
 compared to official picotool; none is claimed to have executed on a board.
+
+The extended RV32 physical candidate runtime uses the same native Pico SDK
+2.3.1, pinned TinyUSB and RISC-V toolchain as the original runtime; it
+additionally links genuine SDK I2C, SPI and multicore libraries.
+[Notices](vendor/pico2-extended/THIRD-PARTY-NOTICES.txt),
+[native CMake reference](vendor/pico2-extended/CMakeLists.txt) and
+[runtime derivation](vendor/pico2-extended/prepare-rv32-extended-runtime.py).
+The serial candidates use real peripheral transfers, not virtual input replay;
+connected-board execution remains unverified.
