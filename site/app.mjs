@@ -1,3 +1,4 @@
+import {createLessonChrome,baselineEntries} from './shared/outline.mjs';
 import {physicalRvAssembly} from './firmware/assembly-profiles.mjs';
 import {assemblyHardware,renderHardware} from './course/hardware.mjs';
 import {RP2350,hex} from './rp2350.mjs';
@@ -39,7 +40,7 @@ function start(run,physical=false){
   const revision=++generation;clearWorker();clearArtifacts();machine=null;faulted=false;render();$('diagnostics').hidden=true;$('diagnostics').textContent='';
   state(physical?'Building SDK-backed physical candidate in WebAssembly…':'Compiling with GNU assembler and linker in WebAssembly…');
   let w,fullSource;
-  try{if(physical)fullSource=physicalRvAssembly(profile,src.value);w=new Worker(physical?'./firmware/build-worker.js':'./build-worker.js');}catch(e){state('Could not start build worker: '+e.message);return;}
+  try{if(physical)fullSource=physicalRvAssembly(profile,src.value);w=new Worker(new URL(physical?'./firmware/build-worker.js':'./build-worker.js',import.meta.url));}catch(e){state('Could not start build worker: '+e.message);return;}
   worker=w;render();
   const fail=msg=>{if(worker!==w)return;clearWorker();state(msg);render();};
   w.onerror=e=>fail('Build worker failed: '+e.message);
@@ -82,6 +83,8 @@ profiles.addEventListener('change',()=>{
 });
 $('switch').addEventListener('change',()=>{if(machine?.bus){machine.setInput(3,$('switch').value==='high');state('GPIO3 input changed. Step or run to observe the firmware response.');render();}});
 
+const chrome=createLessonChrome({list:baselineEntries,current:profile,onSelect:id=>{profiles.value=id;profiles.dispatchEvent(new Event('change'));},host:document.querySelector('main .eyebrow'),before:document.querySelector('label[for=source]'),footer:document.querySelector('footer'),select:profiles});
+profiles.addEventListener('change',()=>{chrome.refresh(profile);chrome.close();history.replaceState(null,'','?profile='+profile);});
 const requestedProfile=new URLSearchParams(location.search).get('profile');
 if(['baseline','led','input','timer'].includes(requestedProfile)){profiles.value=requestedProfile;profiles.dispatchEvent(new Event('change'));}
 window.addEventListener('pagehide',()=>{clearWorker();clearArtifacts();});

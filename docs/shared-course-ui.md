@@ -1,0 +1,45 @@
+# Pico course UI: shared migration preview (#29)
+
+Authoritative design: [canonical shared course design guide](https://github.com/snowch/cuda-python-lab/blob/main/docs/course-design-guide.md)
+and [RISC-V Assembly Lab course style](https://github.com/snowch/riscv-assembly-lab/blob/main/docs/course-style.md).
+The first migration batch follows the owner's priority update: shared home,
+navigation, header, theme, local fonts/icons and actual CodeMirror workbench
+across RV32, ARM and assembly experiments, including the oscilloscope.
+The separate physical builder and qualification matrix receive the same header.
+Do not copy RV64/xv6 execution or confuse it with RP2350.
+
+- Bare root is the course overview. All previous direct root `?profile=...`
+  links redirect to `assembly/?profile=...`. Course and ARM direct links
+  retain their existing IDs and draft keys.
+- Every page loads the bundled local IBM Plex fonts, a native theme preference
+  and the sister course's header control/icon implementation. The real offline
+  service-worker verification drives the saved badge. Opening dialogs does
+  not run code or download. The existing explicit download/update action,
+  release hashes and failure behavior remain intact.
+- Label, editor content and underlying textarea value are one source contract.
+  The visible CodeMirror document uses local C/C++ or assembly highlighting,
+  not a compiler substitute. Source modification triggers the existing build
+  invalidation/draft pipeline. Programmatic restores and project imports
+  synchronize the editor. The physical and virtual worker/toolchain calls
+  remain unchanged.
+- The inline outline, breadcrumbs, prediction and reversible completion
+  are independent of execution and physical qualification. Progress counts
+  all 69 canonical labs and four assembly experiments; completion is learner
+  owned, not a test or board pass. Open/close outline without resetting code.
+- All hardware requirements, safe wiring, qualification boundary, actual
+  observations, physical build buttons and downloadable artifacts stay visible.
+  Focused per-lesson diagrams and observation/reading-order refinement are the
+  next coherent batch, not claimed complete by this shared shell change.
+
+## Provenance and tests
+
+Exact shared assets come from sister RISC-V commit
+`4a3161f8298bdfd2c11708f66b206f404c7e2923`; copied notices and
+`tools/shared-ui.sha256` pin the bundle, fonts, and header. See site NOTICE.
+The authoring contract for new lessons is the existing metadata, hardware
+requirements, valid challenge and stable IDs. New entries appear in both
+outlines; maintain a complete editable program and honest result labels.
+The shared browser regression validates home and links, actual edits/build,
+open outline preserving state, progress/prediction/draft retention, theme and
+dialogs, and screenshots at 320/390/820/1440 in both schemes. Broader
+lesson-specific visual audit and actual board acceptance remain on main.

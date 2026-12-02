@@ -70,3 +70,15 @@ additionally links genuine SDK I2C, SPI and multicore libraries.
 [runtime derivation](vendor/pico2-extended/prepare-rv32-extended-runtime.py).
 The serial candidates use real peripheral transfers, not virtual input replay;
 connected-board execution remains unverified.
+
+## Shared course interface
+
+The shared header controls, official Material Symbols Rounded SVG geometry,
+IBM Plex Sans/Mono WOFF2 files and CodeMirror bundle are reused from
+[RISC-V Assembly Lab at `4a3161f8298bdfd2c11708f66b206f404c7e2923`](https://github.com/snowch/riscv-assembly-lab/tree/4a3161f8298bdfd2c11708f66b206f404c7e2923).
+See [font notices](fonts/README.txt), [icon and header licence](shared/header-controls.LICENSE.txt),
+[CodeMirror bundle licences](shared/editor/LICENSES.txt) and the sibling
+repository's pinned lockfile and `npm run build:editor` instructions.
+No third-party network or RV64 runtime is included; all assets are part of
+the verified offline release. See the
+[canonical shared course design guide](https://github.com/snowch/cuda-python-lab/blob/main/docs/course-design-guide.md).

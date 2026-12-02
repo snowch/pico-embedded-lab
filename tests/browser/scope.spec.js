@@ -1,3 +1,4 @@
+import {editorValue} from './editors.mjs';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 test('scope trace from compiled firmware, edits, alternate input and serial import',async({page},info)=>{
@@ -11,14 +12,14 @@ test('scope trace from compiled firmware, edits, alternate input and serial impo
   await expect(model.locator('polyline')).toBeVisible();
   const points=await model.locator('polyline').getAttribute('points');
   const src=page.getByLabel('Editable C program');
-  await src.fill((await src.inputValue()).replace('INTERVAL 250','INTERVAL 500'));
+  await src.fill((await editorValue(page)).replace('INTERVAL 250','INTERVAL 500'));
   await build.click();await expect(model).toContainText('programmed interval 500 model ticks');
   expect(await model.locator('polyline').getAttribute('points')).not.toBe(points);
   await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
   await page.getByLabel('Choose a lab').selectOption('scope-dma');await build.click();
   await expect(model).toContainText('ADC FIFO → DMA');
   await expect(model).toContainText('trigger at 2000 counts: sample');
-  await src.fill((await src.inputValue()).replace('THRESHOLD 2000','THRESHOLD 3900'));
+  await src.fill((await editorValue(page)).replace('THRESHOLD 2000','THRESHOLD 3900'));
   await build.click();await expect(model).toContainText('no crossing found');
   await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
   await page.getByLabel('Synthetic time-varying input').selectOption('dc');await build.click();

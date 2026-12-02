@@ -1,8 +1,9 @@
+import {createLessonChrome,armEntries} from '../shared/outline.mjs';
 import {armHardware,renderHardware} from '../course/hardware.mjs';
 import {armLessons,observeArm} from './lessons.mjs';
 const $=id=>document.getElementById(id),source=$('source');
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
-let lesson=armLessons[0],machine=null,worker=null,timeout,revision=0,urls=[],fault=false;
+let chrome;let lesson=armLessons[0],machine=null,worker=null,timeout,revision=0,urls=[],fault=false;
 const status=t=>$('status').textContent=t;
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
 function reset(){revision++;stop();machine=null;fault=false;for(const u of urls)URL.revokeObjectURL(u);urls=[];$('artifact').hidden=true;$('physical-artifact').hidden=true;$('diagnostics').hidden=true;$('feedback').textContent='';render();}
@@ -37,9 +38,9 @@ function build(run,physical=false){
 }
 function save(){try{localStorage.setItem('pico-arm:'+lesson.id,source.value);}catch{}}
 function select(id){const next=armLessons.find(l=>l.id===id);if(!next)return;reset();lesson=next;let draft;try{draft=localStorage.getItem('pico-arm:'+id);}catch{}source.value=draft??lesson.source;$('lesson').value=id;
-  $('title').textContent=lesson.title;renderHardware($('hardware'),armHardware(lesson));$('outcome').textContent=lesson.outcome;$('challenge').textContent='Try it: '+lesson.challenge.task;$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');}
+  $('title').textContent=lesson.title;renderHardware($('hardware'),armHardware(lesson));$('outcome').textContent=lesson.outcome;$('challenge').textContent='Try it: '+lesson.challenge.task;$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');chrome?.refresh(id);chrome?.close();}
 for(const l of armLessons)$('lesson').append(new Option(l.title,l.id));
 $('lesson').onchange=()=>{save();select($('lesson').value);};$('build').onclick=()=>build(true);$('physical-build').onclick=()=>build(false,true);$('start').onclick=()=>build(false);$('step').onclick=()=>execute(1);$('run').onclick=()=>execute(200);$('cancel').onclick=()=>{reset();status('Cancelled.');};
 $('restore').onclick=()=>{source.value=lesson.source;save();reset();status('Restored starter.');};source.oninput=()=>{save();reset();status('Source changed. Build again.');};
 $('check').onclick=()=>{if(machine.bus.access(machine.pc,2)!==0xe7fe){$('feedback').textContent='Run to the hold loop before checking.';return;}const expected=lesson.challenge.expect,o=observeArm(machine);$('feedback').textContent=Object.entries(expected).every(([k,v])=>o[k]===v)?'Challenge passed: actual model observation matches.':'Not yet. Observed '+JSON.stringify(o);};
-window.addEventListener('pagehide',()=>{save();stop();});select(armLessons.find(l=>l.id===new URLSearchParams(location.search).get('lab'))?.id??armLessons[0].id);
+window.addEventListener('pagehide',()=>{save();stop();});chrome=createLessonChrome({list:armEntries,current:lesson.id,onSelect:id=>{save();select(id);},host:document.querySelector('main .eyebrow'),before:document.querySelector('label[for=source]'),footer:document.querySelector('footer'),select:$('lesson')});select(armLessons.find(l=>l.id===new URLSearchParams(location.search).get('lab'))?.id??armLessons[0].id);

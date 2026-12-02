@@ -1,3 +1,4 @@
+import {createLessonChrome,rvEntries} from '../shared/outline.mjs';
 import {renderScope} from './scope-view.mjs';
 import {parseSerialCapture} from './scope-data.mjs';
 import {lessons,modules,matches} from './lessons.mjs';
@@ -6,7 +7,7 @@ import {parseProject,serializeProject} from './project.mjs';
 import {startup} from './build-c.mjs';
 const $=id=>document.getElementById(id),source=$('source'),assembly=$('assembly'),pio=$('pio');
 let lesson=lessons[0],machine=null,worker=null,runner=null,busy=false,timeout=null,runTimeout=null,generation=0,fault=false,urls=[];
-const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
+let chrome;const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
 const status=t=>{$('status').textContent=t;};
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
@@ -117,7 +118,7 @@ function select(id,initial=false){
   $('lesson-title').textContent=lesson.title;renderHardware($('hardware'),lesson.hardware);$('physical-build').hidden=lesson.hardware.profile==='none';$('outcome').textContent=lesson.outcome;
   $('explanation').textContent=lesson.explanation;$('challenge').textContent='Try it: '+lesson.challenge.task;
   $('prev').disabled=lessons.indexOf(lesson)===0;$('next').disabled=lessons.indexOf(lesson)===lessons.length-1;
-  for(const a of $('module-nav').querySelectorAll('a')){if(a.dataset.lesson===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+  chrome?.refresh(id);chrome?.close();
   try{history.replaceState(null,'','?lab='+encodeURIComponent(id));}catch{}
   status('Ready to compile locally.');
 }
@@ -125,9 +126,7 @@ for(let i=0;i<modules.length;i++){
   const group=lessons.filter(l=>l.module===i+1);
   if(!group.length)continue;
   const optgroup=document.createElement('optgroup');optgroup.label=(i+1)+'. '+modules[i];$('lesson').append(optgroup);
-  const heading=document.createElement('p');heading.className='module-heading';heading.textContent=optgroup.label;$('module-nav').append(heading);
-  const ul=document.createElement('ul');ul.className='module-links';$('module-nav').append(ul);
-  for(const l of group){const option=new Option(l.title,l.id);optgroup.append(option);const li=document.createElement('li'),a=document.createElement('a');a.href='?lab='+encodeURIComponent(l.id);a.dataset.lesson=l.id;a.textContent=l.title;a.onclick=e=>{e.preventDefault();select(l.id);};li.append(a);ul.append(li);}
+  for(const l of group)optgroup.append(new Option(l.title,l.id));
 }
 $('lesson').onchange=()=>select($('lesson').value);
 $('prev').onclick=()=>select(lessons[lessons.indexOf(lesson)-1]?.id);
@@ -172,5 +171,7 @@ $('import-project').onchange=async()=>{
   finally{$('import-project').value='';}
 };
 $('startup').textContent=startup;
+chrome=createLessonChrome({list:rvEntries,current:lesson.id,onSelect:select,host:document.querySelector('main .eyebrow'),before:document.querySelector('label[for=source]'),footer:document.querySelector('footer'),select:$('lesson')});
+
 window.addEventListener('pagehide',()=>{save();stop();runner?.terminate();clearArtifacts();});
 const requested=new URLSearchParams(location.search).get('lab');select(lessons.some(l=>l.id===requested)?requested:lessons[0].id,true);

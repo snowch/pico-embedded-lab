@@ -1,9 +1,15 @@
 import {test,expect} from '@playwright/test';
+async function prepare(page){
+  if(!await page.locator('#offline-dialog').isVisible())await page.getByRole('button',{name:'App status and offline access'}).click();
+  await page.getByRole('button',{name:'Prepare offline use'}).click();
+}
+async function closeStatus(page){if(await page.locator('#offline-dialog').isVisible())await page.locator('#offline-dialog').getByRole('button',{name:'Close'}).click();}
+
 test('explicit release cache supports genuine fresh offline C, PIO, ARM and UF2 builds',async({page,context})=>{
   await page.goto('/course/?lab=c-return');
-  await page.getByRole('button',{name:'Prepare offline use'}).click();
+  await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);
   await context.setOffline(true);
   // Cold navigations and fresh workers while physically disconnected from the test server.
   await page.reload();
@@ -39,9 +45,9 @@ test('all canonical starters and physical candidate builds operate after a cold 
   test.skip(info.project.name!=='desktop-light','Full-course offline matrix runs once; representative test runs every viewport/theme.');
   test.setTimeout(300000);
   await page.goto('/course/');
-  await page.getByRole('button',{name:'Prepare offline use'}).click();
+  await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.reload();
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);await context.setOffline(true);await page.reload();
   const result=page.locator('#result'),status=page.locator('#status'),select=page.getByLabel('Choose a lab');
   const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
   for(const l of lessons){
@@ -91,7 +97,7 @@ test('all canonical starters and physical candidate builds operate after a cold 
     const src=page.getByLabel('Editable Thumb assembly'),starter=await candidate(0xe48bff59);
     await src.fill(l.source.replace(l.from,l.to));expect(await candidate(0xe48bff59)).not.toBe(starter);
   }
-  await page.goto('/');
+  await page.goto('/assembly/');
   for(const l of rvCases){
     await page.getByLabel('Program / model').selectOption(l.id);
     const src=page.getByLabel('RISC-V assembly'),starter=await candidate(0xe48bff5a);
@@ -104,19 +110,19 @@ test('all canonical starters and physical candidate builds operate after a cold 
 test('interrupted first offline preparation is not falsely reported as ready',async({page,context},info)=>{
   test.skip(info.project.name!=='desktop-light','Release lifecycle regression runs once.');
   await page.goto('/course/');await context.setOffline(true);
-  await page.getByRole('button',{name:'Prepare offline use'}).click();
+  await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline preparation failed',{timeout:30000});
   await context.setOffline(false);
-  await page.getByRole('button',{name:'Prepare offline use'}).click();
+  await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
 });
 test('missing cached asset is detected and repaired before reporting offline ready',async({page,context},info)=>{
   test.skip(info.project.name!=='desktop-light','Release lifecycle regression runs once.');
-  await page.goto('/course/');await page.getByRole('button',{name:'Prepare offline use'}).click();
+  await page.goto('/course/');await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline ready');
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);
   await page.evaluate(async()=>{for(const key of await caches.keys()){if(key.startsWith('pico-lab:')){const cache=await caches.open(key);await cache.delete(new URL('/vendor/arm/objdump.wasm',location.href));}}});
   await page.reload();await expect(page.locator('#offline-status')).toContainText('Offline cache incomplete');
-  await page.getByRole('button',{name:'Prepare offline use'}).click();await expect(page.locator('#offline-status')).toContainText('Offline ready');
+  await prepare(page);await expect(page.locator('#offline-status')).toContainText('Offline ready');
   await context.setOffline(true);await page.goto('/arm/?lab=arm-add');await page.getByRole('button',{name:'Build & run'}).click();await expect(page.locator('#result')).toHaveText('0x0000002a');
 });
