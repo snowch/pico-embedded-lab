@@ -79,3 +79,17 @@ actual hardware core IDs, fences and the actual AMO instruction where
 applicable. Exported physical C and assembly reflect the actual build.
 See [physical concurrency engineering notes](physical-concurrency.md).
 All connected-board acceptance rows remain explicitly untested.
+
+## #28 miniature oscilloscope preview
+
+Two progressive, matched RV32 labs follow the existing four-channel
+`scope-buffer` prerequisite. There are now 69 canonical labs (64 RV32
+and five ARM) with SDK-linked physical candidates, plus four assembly
+experiments. The real compiled polling and FIFO/DREQ DMA programs acquire
+one ADC0 time-series into a named SRAM buffer, calculate span and threshold
+crossing; the plot reads that buffer, not fixture values. The physical
+candidate generates a safe on-board PWM waveform via a resistor divider,
+acquires the real ADC and exports a complete USB serial record for offline
+plot import. No board execution or calibrated instrument claim follows
+from build, simulator or packaging tests. See [scope engineering and
+acceptance](oscilloscope.md).

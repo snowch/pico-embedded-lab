@@ -1,6 +1,8 @@
 // Physical candidate: actual TinyCC RV32 object + GNU link with pinned Pico SDK
 // runtime + the sister course UF2 converter. Never packages the virtual ELF.
 import {pico2Uf2} from '../vendor/pico2/uf2.js';
+import {scopeIds} from './lessons/scope.mjs';
+import {scopeSetup,scopeReport} from './physical-scope.mjs';
 import {serialProfiles,physicalSerialBody,hasPhysicalReport,hasPhysicalAdc,requiresExtendedRuntime} from './physical-peripherals.mjs';
 import {concurrencyProfiles,concurrencyBody,concurrencyAssembly,concurrencySetup} from './physical-concurrency.mjs';
 import {replayHelper} from './physical-replay.mjs';
@@ -28,6 +30,7 @@ int main(void) {
 export function physicalBody(id,source){
   const l=lessons.find(x=>x.id===id);
   if(!l||l.hardware.profile==='none')throw Error('Matching physical profile unavailable.');
+  if(scopeIds.has(id))return source+'\n'+scopeReport;
   if(concurrencyProfiles.has(id))return concurrencyBody(id,source);
   if(serialProfiles.has(id))return physicalSerialBody(id,source);
   if(l.hardware.profile==='replay'){
@@ -40,13 +43,13 @@ export function physicalSource(id,source){
   const l=lessons.find(x=>x.id===id);
   // SDK adc_gpio_init semantics: select NULL, disable digital receiver/pulls,
   // clear isolation and keep output disabled, verified against SDK headers.
-  const analog=(l?.hardware.profile==='analog'&&id!=='temperature-fixed')||hasPhysicalAdc(id);
+  const analog=(l?.hardware.profile==='analog'&&id!=='temperature-fixed')||hasPhysicalAdc(id)||scopeIds.has(id);
   const setup=analog?`unsigned pin;for(pin=26;pin<=28;pin++){
         *(volatile unsigned*)(0x40028000u+4+8*pin)=31;
         *(volatile unsigned*)(0x40038000u+4+4*pin)=0x92;
     }`:'';
-  const startup=concurrencyProfiles.has(id)?concurrencySetup(id):'';
-  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup+startup).replace('/* PHYSICAL_REPORT */',(hasPhysicalReport(id)||concurrencyProfiles.has(id))?'physical_report();':'');
+  const startup=concurrencyProfiles.has(id)?concurrencySetup(id):scopeIds.has(id)?scopeSetup:'';
+  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup+startup).replace('/* PHYSICAL_REPORT */',(hasPhysicalReport(id)||concurrencyProfiles.has(id)||scopeIds.has(id))?'physical_report();':'');
 }
 export async function buildPhysicalC({id,source,assembly='',pioSource=''},factories,bytes){
   if(!source.trim()||new TextEncoder().encode(source+assembly+pioSource).length>65536)throw Error('Enter between 1 and 65536 bytes of source.');

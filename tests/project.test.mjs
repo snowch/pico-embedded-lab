@@ -4,7 +4,7 @@ import {serializeProject,parseProject} from '../site/course/project.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 test('all canonical projects round-trip actual source and valid virtual inputs',()=>{
   for(const l of lessons){
-    const draft={source:l.source,assembly:l.assembly??'',pio:l.pio??'',input:l.inputLevel?'high':'low',adc:l.fixture?.adc?.[0]??2048};
+    const draft={source:l.source,assembly:l.assembly??'',pio:l.pio??'',input:l.inputLevel?'high':'low',adc:l.fixture?.adc?.[0]??2048,...(l.scope?{scopeWave:'triangle'}:{})};
     assert.deepEqual(parseProject(serializeProject(l.id,draft)),{lesson:l.id,...draft});
   }
 });

@@ -2,6 +2,7 @@
 // only the qualified RV32I or RV32IMAC program-entry profiles.
 import {CPU} from './vendor/rp2350js/cpu.mjs';
 import {BoardBus,RAM,SIZE} from './board-bus.mjs';
+import {decodeCapture} from './course/scope-data.mjs';
 import {hex} from './rp2350.mjs';
 function supported(word,extended,privileged){
   const op=word&127, f=(word>>>12)&7, f7=word>>>25;
@@ -36,8 +37,8 @@ function compressed(w){
   }
   return false;
 }
-// Resolve only the explicit secondary model-entry symbol; no boot/SIO launch.
-function findSymbol(elf,name){
+// Resolve named symbols for the explicit core entry and scope buffer.
+function findSymbol(elf,name,minSize=0){
   const d=new DataView(elf.buffer,elf.byteOffset,elf.byteLength),w=p=>d.getUint32(p,true),h=p=>d.getUint16(p,true);
   const base=w(32),size=h(46),count=h(48);
   if(size!==40||base+size*count>elf.length)throw Error('Invalid ELF symbol table');
@@ -50,17 +51,19 @@ function findSymbol(elf,name){
     for(let j=start;j+16<=start+length;j+=16){
       const n=str+w(j);if(n>=strend)continue;
       let end=n;while(end<strend&&elf[end])end++;
-      if(new TextDecoder().decode(elf.subarray(n,end))===name)return w(j+4);
+      if(new TextDecoder().decode(elf.subarray(n,end))===name){if(w(j+8)<minSize||!h(j+14))throw Error('Invalid '+name+' symbol size or section');return w(j+4);}
     }
   }
   throw Error('Missing '+name+' symbol');
 }
 export class BoardMachine{
-  constructor(elf,{dual=false,machineTimer=false}={}){
+  constructor(elf,{dual=false,machineTimer=false,scope=false}={}){
     this.bus=new BoardBus(elf,{allowRvc:true});
     this.extended=new DataView(elf.buffer,elf.byteOffset,elf.byteLength).getUint32(36,true)===1;
     this.privileged=!!machineTimer;this.dual=!!dual;this.traps=[];
-    const b=this.bus;b.platformTimerEnabled=this.privileged;
+    const b=this.bus;b.platformTimerEnabled=this.privileged;b.scopeEnabled=!!scope;
+    this.scopeAddress=scope?findSymbol(elf,'scope_capture',137*4):null;
+    if(scope&&(this.scopeAddress%4||this.scopeAddress<RAM||this.scopeAddress+137*4>RAM+SIZE))throw Error('Invalid scope capture buffer');
     const cache=new Float64Array(SIZE/2),cores=[];
     const chip={sram:b.mem,sramDecode:cache,
       logger:{info(){},warn(){},error(){},debug(){}},onTrace(){},
@@ -92,6 +95,11 @@ export class BoardMachine{
     this.reg=new Uint32Array(this.cpu.regs.buffer);
     this.reg1=this.cpu1?new Uint32Array(this.cpu1.regs.buffer):null;
     this.steps=0;this.core1Steps=0;this.last=null;
+  }
+  scopeCapture(){
+    if(this.scopeAddress===null)return null;
+    const words=Array.from({length:137},(_,i)=>this.bus.access(this.scopeAddress+i*4,4));
+    return decodeCapture(words);
   }
   get pc(){return this.cpu.PC>>>0;}
   get out(){return this.bus.out;}

@@ -1,10 +1,12 @@
+import {renderScope} from './scope-view.mjs';
+import {parseSerialCapture} from './scope-data.mjs';
 import {lessons,modules,matches} from './lessons.mjs';
 import {renderHardware} from './hardware.mjs';
 import {parseProject,serializeProject} from './project.mjs';
 import {startup} from './build-c.mjs';
 const $=id=>document.getElementById(id),source=$('source'),assembly=$('assembly'),pio=$('pio');
 let lesson=lessons[0],machine=null,worker=null,runner=null,busy=false,timeout=null,runTimeout=null,generation=0,fault=false,urls=[];
-const drafts=new Map();
+const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
 const status=t=>{$('status').textContent=t;};
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
@@ -15,6 +17,7 @@ function render(){
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=o?hex(o.out):'—';
   $('oe').textContent=o?'SIO OE '+hex(o.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
+  if(lesson.scope)renderScope($('scope-model'),m?.scopeCapture,{volts:$('scope-scale').value==='volts'});
   const d=m?.bus.devices;
   $('device-detail').textContent=d?'ADC result '+o.adc+' · PWM programmed duty '+o.pwmDuty/10+'%\nUART TX: '+JSON.stringify(o.uartTx)+'\nI²C transactions: '+o.i2cTransactions+' · abort: '+o.i2cAbort+'\nSPI transactions: '+o.spiTransactions+'\nVirtual modem commands: '+JSON.stringify(d.modem.commands)+'\nSimulated registration: '+o.registered+' · accepted practice telemetry: '+JSON.stringify(d.modem.telemetry):'Not built';
   const samples=d?.pwm[4].history??[];
@@ -52,7 +55,7 @@ function launchModel(data,revision,run){
   };
   status('Loading model in worker…');runTimeout=setTimeout(()=>fail('Execution timed out.'),30000);
   r.postMessage({type:'init',elf:data.elf,options:lesson.machine,fixture:lesson.fixture,input:$('input').value==='high',
-    adc:lesson.adcInput?+($('adc-input').value):null,count:run?lesson.budget??2000:0},[data.elf.buffer]);
+    scopeWave:lesson.scope?$('scope-waveform').value:null,adc:lesson.adcInput?+($('adc-input').value):null,count:run?lesson.budget??2000:0},[data.elf.buffer]);
 }
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
 function start(run,physical=false){
@@ -86,7 +89,7 @@ function start(run,physical=false){
   };
   w.postMessage({source:text,assembly:asm,pioSource,id:lesson.id,target:physical?'physical':'model'});
 }
-function currentDraft(){return {source:source.value,assembly:assembly.value,pio:pio.value,input:$('input').value,adc:+$('adc-input').value};}
+function currentDraft(){return {source:source.value,assembly:assembly.value,pio:pio.value,input:$('input').value,adc:+$('adc-input').value,...(lesson.scope?{scopeWave:$('scope-waveform').value}:{})};}
 function save(){drafts.set(lesson.id,currentDraft());try{localStorage.setItem('pico-course:'+lesson.id,JSON.stringify(drafts.get(lesson.id)));}catch{}}
 function select(id,initial=false){
   const next=lessons.find(l=>l.id===id);if(!next)return;
@@ -98,7 +101,16 @@ function select(id,initial=false){
   $('pio-panel').hidden=!lesson.pio;$('advanced-panel').hidden=lesson.module<8&&!lesson.machine;$('assembly-panel').hidden=!lesson.assembly;$('input-panel').hidden=!lesson.input;
   $('adc-panel').hidden=!lesson.adcInput;
   $('adc-input').value=Number.isInteger(draft?.adc)?draft.adc:lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;
-  $('device-panel').hidden=lesson.module<4;
+  $('device-panel').hidden=lesson.module<4||!!lesson.scope;
+  $('advanced-panel').hidden=$('advanced-panel').hidden||!!lesson.scope;
+  $('scope-controls').hidden=$('scope-panel').hidden=!lesson.scope;
+  document.querySelector('.observation').classList.toggle('scope-active',!!lesson.scope);
+  if(lesson.scope){
+    $('scope-path').textContent=lesson.id==='scope-poll'?'Synthetic generator → ADC0 → CPU timer-paced reads → SRAM → trigger and plot':'Synthetic generator → ADC0 → 8-word FIFO → DREQ_ADC → DMA channel 0 → SRAM → CPU trigger and plot';
+    $('scope-waveform').value=waves.includes(draft?.scopeWave)?draft.scopeWave:'square';
+    importedScope=null;$('scope-serial').value='';$('scope-import-status').textContent='';
+    renderScope($('scope-physical'),null,{physical:true});renderScope($('scope-model'),null);
+  }
   $('fixture-detail').textContent=lesson.fixture?'Synthetic input fixture: '+JSON.stringify(lesson.fixture):'Default deterministic device fixture; no live external hardware.';
   $('input').value=['high','low'].includes(draft?.input)?draft.input:lesson.inputLevel?'high':'low';
   $('lesson').value=id;$('module').textContent='Module '+lesson.module+' · '+modules[lesson.module-1];
@@ -123,10 +135,17 @@ $('next').onclick=()=>select(lessons[lessons.indexOf(lesson)+1]?.id);
 $('build').onclick=()=>start(true);$('physical-build').onclick=()=>start(false,true);$('start').onclick=()=>start(false);
 $('run').onclick=()=>execute(lesson.budget??2000);$('step').onclick=()=>execute(1);
 $('cancel').onclick=()=>{const wasRun=!!runner;clear();status(wasRun?'Execution cancelled; rebuild to restart.':'Build cancelled.');};
-$('restore').onclick=()=>{source.value=lesson.source;assembly.value=lesson.assembly??'';pio.value=lesson.pio??'';$('input').value=lesson.inputLevel?'high':'low';$('adc-input').value=lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;save();clear();status('Restored starter. Build again.');};
+$('restore').onclick=()=>{source.value=lesson.source;if(lesson.scope)$('scope-waveform').value='square';assembly.value=lesson.assembly??'';pio.value=lesson.pio??'';$('input').value=lesson.inputLevel?'high':'low';$('adc-input').value=lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;save();clear();status('Restored starter. Build again.');};
 for(const editor of [source,assembly,pio])editor.addEventListener('input',()=>{save();clear();status('Source changed. Build again.');});
 $('adc-input').oninput=()=>{$('adc-value').value=$('adc-input').value;save();runner?.postMessage({type:'adc',value:+($('adc-input').value)});$('feedback').textContent='Synthetic ADC input changed. Rebuild to resample.';};
 $('input').onchange=()=>{save();runner?.postMessage({type:'input',level:$('input').value==='high'});$('feedback').textContent='Input changed. Rebuild for programs that have already returned.';};
+$('scope-waveform').onchange=()=>{save();clear();status('Synthetic waveform changed. Build and run to capture it.');};
+$('scope-scale').onchange=()=>{render();renderScope($('scope-physical'),importedScope,{physical:true,volts:$('scope-scale').value==='volts'});};
+$('scope-import').onclick=()=>{
+  try{importedScope=parseSerialCapture($('scope-serial').value);$('scope-import-status').textContent='Imported unverified user-provided serial capture.';}
+  catch(e){importedScope=null;$('scope-import-status').textContent=e.message;}
+  renderScope($('scope-physical'),importedScope,{physical:true,volts:$('scope-scale').value==='volts'});
+};
 $('check').onclick=()=>{
   const actual=machine.observed, expected=lesson.challenge.expect;
   // All initial lessons return to the real model-entry hold loop.
