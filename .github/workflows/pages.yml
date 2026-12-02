@@ -72,6 +72,8 @@ jobs:
       - run: bash tools/prepare-native-arm.sh
       - run: node tools/check-native-arm.mjs
       - run: node tools/check-native-physical-course.mjs
+      - run: bash tools/prepare-native-arm-gcc.sh
+      - run: node tools/check-native-assembly-profiles.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -86,4 +88,10 @@ jobs:
             firmware-evidence/course-native/course-native-results.json
             firmware-evidence/arm-native/arm-native-results.json
             firmware-evidence/physical-course/candidate-results.json
+            firmware-evidence/physical-assembly/assembly-candidate-results.json
+            firmware-evidence/physical-assembly/*/physical.S
+            firmware-evidence/physical-assembly/*/*-metadata.txt
+            firmware-evidence/physical-assembly/*/*-sections.txt
+            firmware-evidence/physical-assembly/*/*-lesson.txt
+            firmware-evidence/physical-assembly/*/*-wrapper.txt
           if-no-files-found: warn

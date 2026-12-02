@@ -16,4 +16,11 @@ test('genuine ARM toolchain and Cortex-M33 execute editable Thumb instructions',
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
   await page.screenshot({path:info.outputPath('arm-actual-elf.png'),fullPage:true});
+  await page.getByRole('button',{name:'Build physical candidate UF2'}).click();
+  await expect(status).toContainText('Connected-board execution unverified');
+  await expect(page.locator('#physical-inspection')).toContainText('<lab_main>:');
+  await expect(page.locator('#physical-uf2')).toHaveAttribute('href',/^blob:/);
+  await page.screenshot({path:info.outputPath('arm-physical-candidate.png'),fullPage:true});
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+  await source.fill((await source.inputValue())+'\n@ edit');await expect(page.locator('#physical-artifact')).toBeHidden();
 });

@@ -1,0 +1,15 @@
+c3073ad5a4c44d18b51c5c5d66904abf0bf0c4cfe86bc14a99c9d2657a81c8b5  site/vendor/arm-sdk/CMakeLists.txt
+4f5c0299a664ac575d1d7496c84631d6069a26ba3d9d29aa2d97f35550efccd1  site/vendor/arm-sdk/THIRD-PARTY-NOTICES.txt
+9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74  site/vendor/arm-sdk/licenses/gcc-14.2.1/COPYING.RUNTIME
+8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903  site/vendor/arm-sdk/licenses/gcc-14.2.1/COPYING3
+a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c  site/vendor/arm-sdk/licenses/gcc-14.2.1/COPYING3.LIB
+231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c  site/vendor/arm-sdk/licenses/newlib-4.4.0/COPYING
+a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861  site/vendor/arm-sdk/licenses/newlib-4.4.0/COPYING.LIB
+bdaffd5fff30cb5fc7a239a4fa0b95f703590f7b3813ca7f4e76ff46437aeb81  site/vendor/arm-sdk/licenses/newlib-4.4.0/COPYING.LIBGLOSS
+fcfb5ec69b6ab52676dcc4dab7cf4338c8000ef97812dadd35b8592a640a8419  site/vendor/arm-sdk/licenses/newlib-4.4.0/COPYING.NEWLIB
+8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903  site/vendor/arm-sdk/licenses/newlib-4.4.0/COPYING3
+a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c  site/vendor/arm-sdk/licenses/newlib-4.4.0/COPYING3.LIB
+a8c6fb3b4c33484fc257e6a9246680a2a82415669fdc8aec70d24eb6dc3676a3  site/vendor/arm-sdk/prepare-arm-sdk-runtime.py
+d21093572916849cb55cd113bfff3b44a761a6cd7c7652beb23d3f4108a6bdef  site/vendor/arm-sdk/program.S
+f3e3438fa4998fce46996b6ce989ffe99a1f39bac2cd8eba68d04dad3d7611b2  site/vendor/arm-sdk/runtime.ld
+26d19dadd574e5e42ab8c47e930026178717f96334923b05e41d51084a838c29  site/vendor/arm-sdk/runtime.o

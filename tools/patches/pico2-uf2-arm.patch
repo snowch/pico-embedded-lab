@@ -1,0 +1,44 @@
+diff --git a/uf2.js b/uf2.js
+--- a/uf2.js
++++ b/uf2.js
+@@ -6,20 +6,27 @@
+ const BLOCK_BYTES = 512;
+ const FAMILY_FLAG = 0x2000;
+ const RP2350_RISCV = 0xe48bff5a;
++const RP2350_ARM_S = 0xe48bff59;
+ const ABSOLUTE = 0xe48bff57;
+
+ // Use physical load addresses: initialised RAM lives in flash until startup copies it.
+-export function pico2Uf2(elf) {
++export function pico2Uf2(elf, {architecture = "riscv"} = {}) {
++  if (architecture !== "riscv" && architecture !== "arm")
++    throw new Error("Unsupported Pico 2 firmware architecture.");
++  const arm = architecture === "arm", family = arm ? RP2350_ARM_S : RP2350_RISCV;
+   const view = new DataView(elf.buffer, elf.byteOffset, elf.byteLength);
+   const u16 = (offset) => view.getUint16(offset, true);
+   const u32 = (offset) => view.getUint32(offset, true);
+   if (
+     elf.length < 52 || u32(0) !== 0x464c457f ||
+-    u16(4) !== 0x0101 || u16(16) !== 2 || u16(18) !== 243
++    u16(4) !== 0x0101 || u16(16) !== 2 || u16(18) !== (arm ? 40 : 243)
+   )
+-    throw new Error("Expected a little-endian RISC-V ELF32 executable.");
++    throw new Error(arm ? "Expected a little-endian ARM ELF32 executable." : "Expected a little-endian RISC-V ELF32 executable.");
+
+-  const entry = u32(24);
++  const rawEntry = u32(24);
++  if (arm && (!(rawEntry & 1) || (u32(36) >>> 24) !== 5))
++    throw new Error("ARM physical image requires an EABI5 Thumb entry.");
++  const entry = arm ? (rawEntry & ~1) >>> 0 : rawEntry;
+   const headers = u32(28);
+   const headerBytes = u16(42);
+   const count = u16(44);
+@@ -85,7 +92,7 @@
+   image.fill(0xef, absolutePayload, absolutePayload + PAGE_BYTES);
+   uf2.setUint32(absolutePayload + PAGE_BYTES, 0x9957e304, true);
+   [...pages.keys()].sort((a, b) => a - b).forEach((address, ordinal) => {
+-    const offset = writeBlock(ordinal + 1, 0, address, ordinal, pages.size, RP2350_RISCV);
++    const offset = writeBlock(ordinal + 1, 0, address, ordinal, pages.size, family);
+     image.set(pages.get(address), offset);
+   });
+   return image;

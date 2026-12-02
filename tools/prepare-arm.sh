@@ -10,3 +10,7 @@ git -C .rp2350js archive HEAD src | tar -x -C "$tmp"
 cp site/vendor/binutils/COPYING3 site/vendor/arm/COPYING3
 cp tools/build-arm-binutils.sh site/sources/
 sha256sum --check tools/arm.sha256
+mkdir -p site/vendor/arm-sdk
+cp -a tools/arm-runtime-assets/. site/vendor/arm-sdk/
+cp tools/arm-sdk-reference/{CMakeLists.txt,program.S} tools/prepare-arm-sdk-runtime.py site/vendor/arm-sdk/
+sha256sum --check tools/arm-runtime.sha256
