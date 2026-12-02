@@ -1,10 +1,11 @@
+import {editorValue} from './editors.mjs';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 test('physical builder creates real downloadable artifacts and invalidates edits',async({page},info)=>{
   await page.goto('/firmware/');
   await expect(page.getByRole('status')).toHaveText('Ready to build locally.');
-  const src=page.getByLabel('Physical-target RV32 assembly'),original=await src.inputValue();
+  const src=page.getByLabel('Physical-target RV32 assembly'),original=await editorValue(page);
   const build=page.getByRole('button',{name:'Build firmware'}),status=page.getByRole('status');
   const objdump=page.waitForResponse(r=>r.url().endsWith('/objdump.wasm')&&r.ok());
   await build.click();expect((await (await objdump).body()).subarray(0,4)).toEqual(Buffer.from([0,97,115,109]));

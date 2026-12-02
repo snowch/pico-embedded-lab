@@ -1,12 +1,13 @@
+import {editorValue} from './editors.mjs';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('real browser WASM worker: entry, step, run, edit, fault, recovery',async({page},info)=>{
   const errors=[]; page.on('pageerror',error=>errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/assembly/');
   const status=page.getByRole('status'), src=page.getByLabel('RISC-V assembly'),
     led=page.locator('#led-label'), step=page.getByRole('button',{name:'Step',exact:true});
-  const original=await src.inputValue();
+  const original=await editorValue(page);
   // Check actual WASM asset requests rather than assuming a status string proves compilation.
   const as=page.waitForResponse(r=>r.url().endsWith('/as-new.wasm')&&r.ok());
   const ld=page.waitForResponse(r=>r.url().endsWith('/ld-new.wasm')&&r.ok());
@@ -51,8 +52,8 @@ test('real browser WASM worker: entry, step, run, edit, fault, recovery',async({
 });
 
 test('cancel active build, invalidate on edit and recover',async({page})=>{
-  await page.goto('/');
-  const src=page.getByLabel('RISC-V assembly'),original=await src.inputValue();
+  await page.goto('/assembly/');
+  const src=page.getByLabel('RISC-V assembly'),original=await editorValue(page);
   // Pause an actual tool fetch to make cancellation deterministic.
   let release;
   const paused=new Promise(resolve=>{release=resolve;});

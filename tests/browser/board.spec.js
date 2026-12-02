@@ -1,13 +1,14 @@
+import {editorValue} from './editors.mjs';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('explicit GPIO pad and mux, input, timer lessons use actual ELF and board state',async({page},info)=>{
-  await page.goto('/');
+  await page.goto('/assembly/');
   const profile=page.getByLabel('Program / model'), source=page.getByLabel('RISC-V assembly'),
     build=page.getByRole('button',{name:'Build & run'}), run=page.getByRole('button',{name:'Run 2,000 instructions'}),
     led=page.locator('#led-label'),status=page.getByRole('status');
   await profile.selectOption('led');
-  const original=await source.inputValue();
+  const original=await editorValue(page);
   const core=page.waitForResponse(r=>r.url().endsWith('/rp2350js/cpu.mjs')&&r.ok());
   await build.click();await core;
   await expect(status).toContainText('Paused after 2000');
@@ -36,7 +37,7 @@ test('explicit GPIO pad and mux, input, timer lessons use actual ELF and board s
   const fastInterval=Number(await page.locator('#timer-last-interval').textContent());
   expect(fastCount).toBeGreaterThan(10);expect(fastInterval).toBeGreaterThanOrEqual(64);
   await expect(page.locator('#timer-recent')).toContainText(/tick \d+ · LED (ON|OFF) · Δ \d+/);
-  const timerSource=await source.inputValue();
+  const timerSource=await editorValue(page);
   await source.fill(timerSource.replace('li t4, 64','li t4, 128'));
   await build.click();await expect(status).toContainText('Paused after 2000');
   const slowerCount=Number(await page.locator('#timer-transition-count').textContent());
@@ -54,12 +55,12 @@ test('explicit GPIO pad and mux, input, timer lessons use actual ELF and board s
   expect(physicalSource).toContain('1280000');
   await page.screenshot({path:info.outputPath('timer-physical-candidate.png'),fullPage:true});
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
-  await profile.selectOption('led');await expect(source).toHaveValue(original.replace('0x56','0x156'));
+  await profile.selectOption('led');await expect(page.locator("#source")).toHaveValue(original.replace('0x56','0x156'));
   await expect(page.locator('#physical-artifact')).toBeHidden();
 });
 
 test('entry return retires at zero then fails the next fetch in both browser adapters',async({page})=>{
-  await page.goto('/');
+  await page.goto('/assembly/');
   const profile=page.getByLabel('Program / model'),source=page.getByLabel('RISC-V assembly');
   const build=page.getByRole('button',{name:'Build & step'}),step=page.getByRole('button',{name:'Step',exact:true}),status=page.getByRole('status');
   for(const value of ['baseline','led']){

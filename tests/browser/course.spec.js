@@ -1,3 +1,4 @@
+import {editorValue} from './editors.mjs';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 test('genuine browser RV32 C compile, mixed language, challenge and drafts',async({page},info)=>{
@@ -13,7 +14,7 @@ test('genuine browser RV32 C compile, mixed language, challenge and drafts',asyn
   await page.screenshot({path:info.outputPath('c-source-and-actual-result.png'),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
-  const original=await src.inputValue();
+  const original=await editorValue(page);
   await src.fill(original.replace('add(21, 21)','add(21, 9)'));
   await expect(page.locator('#artifact-panel')).toBeHidden();
   await build.click();await expect(result).toHaveText('0x0000001e');
@@ -24,8 +25,8 @@ test('genuine browser RV32 C compile, mixed language, challenge and drafts',asyn
   await expect(page.locator('#inspection')).toContainText('<difference>:');
   await lesson.selectOption('button-c');await expect(page.getByLabel('Virtual GPIO3 level')).toBeVisible();
   await build.click();await expect(page.locator('#led-label')).toHaveText('ON');
-  await lesson.selectOption('c-return');await expect(src).toHaveValue(original.replace('add(21, 21)','add(21, 9)'));
-  await page.reload();await expect(src).toHaveValue(original.replace('add(21, 21)','add(21, 9)'));
+  await lesson.selectOption('c-return');await expect(page.locator("#source")).toHaveValue(original.replace('add(21, 21)','add(21, 9)'));
+  await page.reload();await expect(page.locator("#source")).toHaveValue(original.replace('add(21, 21)','add(21, 9)'));
   await src.fill('int main( {');await build.click();
   await expect(status).toHaveText('Build failed.');await expect(page.locator('#diagnostics')).toBeVisible();
   await page.getByRole('button',{name:'Restore starter'}).click();await build.click();
@@ -41,7 +42,7 @@ test('modeled ADC, PWM and serial protocols are driven by real compiled writes',
   await expect(page.locator('#device-detail')).toContainText('PWM programmed duty 25%');
   await expect(page.locator('#pwm-wave')).toBeVisible();
   const src=page.getByLabel('Editable C program');
-  await src.fill((await src.inputValue()).replace('pwm(15,4)','pwm(15,12)'));await build.click();
+  await src.fill((await editorValue(page)).replace('pwm(15,4)','pwm(15,12)'));await build.click();
   await expect(page.locator('#device-detail')).toContainText('75%');
   await page.screenshot({path:info.outputPath('modeled-pwm-waveform.png'),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
@@ -61,7 +62,7 @@ test('actual PIO assembly, DMA, dual-hart execution and machine timer trap',asyn
   await expect(page.locator('#pio-inspection')).toContainText('0xe301');
   await expect(page.locator('#pio-wave')).toBeVisible();
   await page.screenshot({path:info.outputPath('actual-pio-wave.png'),fullPage:true});
-  await pio.fill((await pio.inputValue()).replace('set pins, 1 [3]','set pins, 0 [3]'));
+  await pio.fill((await editorValue(page,'pio')).replace('set pins, 1 [3]','set pins, 0 [3]'));
   await build.click();await expect(page.locator('#pio-inspection')).not.toContainText('0xe301');
   await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
   await lesson.selectOption('dma-copy');await build.click();await expect(page.locator('#advanced-detail')).toContainText('DMA transfers: 4');
@@ -76,20 +77,20 @@ test('synthetic GNSS chunks and modem responses depend on executed UART code',as
   await lesson.selectOption('modem-retry');await build.click();await expect(result).toHaveText('0x00000002');
   await expect(page.locator('#device-detail')).toContainText('Simulated registration: true');
   await lesson.selectOption('telemetry-auth');await build.click();await expect(result).toHaveText('0x00000001');
-  const src=page.getByLabel('Editable C program');await src.fill((await src.inputValue()).replace('AT+AUTH=LAB','AT+AUTH=BAD'));
+  const src=page.getByLabel('Editable C program');await src.fill((await editorValue(page)).replace('AT+AUTH=LAB','AT+AUTH=BAD'));
   await build.click();await expect(result).toHaveText('0x00000000');
   await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
   await lesson.selectOption('station-storage');await build.click();await expect(result).toHaveText('0x00000082');
 });
 test('project roundtrip restores edited C, assembly/PIO and virtual inputs without stale artifacts',async({page})=>{
   await page.goto('/course/?lab=pio-wave');
-  const editor=page.getByLabel('Editable PIO assembly'),original=await editor.inputValue(),edited=original.replace('set pins, 1 [3]','set pins, 0 [3]');
+  const editor=page.getByLabel('Editable PIO assembly'),original=await editorValue(page,'pio'),edited=original.replace('set pins, 1 [3]','set pins, 0 [3]');
   await editor.fill(edited);
   const promise=page.waitForEvent('download');await page.getByRole('button',{name:'Export project JSON'}).click();const downloaded=await promise;
   const path=await downloaded.path();
-  await page.getByRole('button',{name:'Restore starter'}).click();await expect(editor).toHaveValue(original);
+  await page.getByRole('button',{name:'Restore starter'}).click();await expect(page.locator("#pio")).toHaveValue(original);
   await page.getByLabel('Import project JSON').setInputFiles(path);
-  await expect(page.locator('#project-status')).toContainText('Project imported');await expect(editor).toHaveValue(edited);
+  await expect(page.locator('#project-status')).toContainText('Project imported');await expect(page.locator("#pio")).toHaveValue(edited);
   await page.getByRole('button',{name:'Build & run'}).click();
   await expect(page.locator('#status')).toContainText('Paused after');await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
   await page.getByLabel('Choose a lab').selectOption('scope-buffer');await page.getByRole('button',{name:'Build & run'}).click();await expect(page.locator('#result')).toHaveText('0x000007d0');await expect(page.locator('#advanced-detail')).toContainText('DMA transfers: 4');

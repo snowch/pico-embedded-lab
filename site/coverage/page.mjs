@@ -17,7 +17,7 @@ document.getElementById('summary').textContent=lessons.length+' RV32 course labs
 const baselineRows=document.getElementById('baseline-rows');
 for(const [id,title] of [['baseline','SIO-only LED'],['led','GPIO mux and pad'],['input','GPIO3 button'],['timer','Timer polling']]){
   const row=baselineRows.insertRow(),link=document.createElement('a');
-  link.href='../?profile='+id;link.textContent=title;row.insertCell().append(link);
+  link.href='../assembly/?profile='+id;link.textContent=title;row.insertCell().append(link);
   row.insertCell().textContent='RV32 · functional model checks';
   row.insertCell().textContent='SDK-linked candidate'+(id==='timer'?' · visible physical delay scaling':'');
   row.insertCell().textContent='Not tested';

@@ -1,0 +1,51 @@
+/* Adapted to the RISC-V Assembly Lab and canonical shared course guide. */
+@font-face{font-family:"IBM Plex Sans";src:url("../fonts/plex-sans.woff2") format("woff2");font-weight:100 700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../fonts/plex-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../fonts/plex-mono-600.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif;--bg:#f7faf9;--card:#fff;--fg:#193237;--muted:#49636b;--border:#cad9d9;--accent:#146653;--soft:#e3f2eb;--on-accent:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#142326;--card:#1c2e31;--fg:#e4efeb;--muted:#a7bfbd;--border:#3b5356;--accent:#a3ddc2;--soft:#233f36;--on-accent:#12382c;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#142326;--card:#1c2e31;--fg:#e4efeb;--muted:#a7bfbd;--border:#3b5356;--accent:#a3ddc2;--soft:#233f36;--on-accent:#12382c;color-scheme:dark}}
+body{line-height:1.65}.wrap{max-width:1120px;padding-inline:24px}header .wrap{max-width:1320px;gap:16px 24px;padding-block:16px}
+main{padding-block:24px}h1,.lesson h2{font-size:clamp(2rem,4vw,3rem);line-height:1.16;letter-spacing:-.02em}h2{font-size:1.55rem}h3{font-size:1.15rem}
+p{max-width:75ch}button,select,input,textarea{font:inherit}textarea,pre,code,.code-editor{font-family:"IBM Plex Mono",ui-monospace,monospace}pre{font-size:.88rem}
+button,a,summary,input,select,textarea{outline-offset:3px}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent)}
+button,select{min-height:44px}button{border-radius:6px}
+.lab-brand{display:flex;align-items:center;gap:12px;color:var(--fg);text-decoration:none;font-weight:650;line-height:1.25;font-size:21px}
+.lab-mark{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:10px;background:#12382c;color:#a3ddc2;font:600 20px "IBM Plex Mono",monospace}
+.lab-brand small{display:block;text-transform:none;letter-spacing:normal;font-size:14px;font-weight:400;margin-top:3px}
+.lab-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+header .lab-header-control,header .lab-header-runner{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--fg);border:0;min-height:48px;padding:6px 8px;font-weight:500;white-space:nowrap}
+.lab-header-visual{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:24px;height:24px}.lab-header-visual svg{fill:currentColor}
+.lab-header-badge{position:absolute;right:-5px;bottom:-3px;background:var(--accent);color:var(--on-accent);border:2px solid var(--card);border-radius:50%;width:15px;height:15px;display:grid;place-items:center}.lab-header-badge svg{width:11px;height:11px}
+.lab-header-badge[data-badge=update]{width:10px;height:10px}.lab-runner-copy{display:flex;flex-direction:column;text-align:left;line-height:1.1}.lab-runner-copy small{text-transform:none;letter-spacing:normal;font-size:12px;margin-top:4px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:12px;padding:24px;width:min(560px,calc(100% - 24px));max-height:85vh;overflow:auto}dialog::backdrop{background:#071c1db0}
+dialog h2{margin-top:0}dialog button{margin-top:8px}dialog .close-dialog{float:right;margin:0}
+.course-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;justify-content:space-between;margin-bottom:8px}.course-row button{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--fg);border:1px solid var(--border)}
+.course-progress{font-size:.9rem;color:var(--muted)}.crumbs{font-size:.9rem;color:var(--muted);margin:8px 0 18px}
+.course-outline{margin:12px 0 24px}.course-outline details,#home-modules details{border:1px solid var(--border);border-radius:8px;background:var(--card);margin:8px 0}
+.course-outline summary,#home-modules summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:12px 16px;cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}.outline-arrow{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.84rem;white-space:nowrap}.outline-arrow svg{flex:none}.course-outline details[open] .outline-arrow svg,#home-modules details[open] .outline-arrow svg{transform:rotate(180deg)}
+.module-links{list-style:none;padding:0 10px 10px!important;margin:0!important}.module-links li{margin:2px 0}.module-links a{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 12px!important;border-left:3px solid transparent;border-radius:5px;text-decoration:none}
+.module-links a[aria-current=page]{background:var(--soft)!important;border:0!important;border-left:3px solid var(--accent)!important;font-weight:650}.completion-mark{margin-left:auto;display:inline-flex;align-items:center;color:var(--accent);flex:none}
+.course-layout{display:block!important;margin-top:0}.course-layout aside #module-nav{display:block!important}.course-layout aside{margin-bottom:12px!important}.course-layout aside select{max-width:520px!important}
+.lesson-jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.lesson-jump select{width:auto!important;max-width:100%!important;flex:1}
+.lesson{min-width:0}.lesson>p,.lesson>h2,.lesson>h3{max-width:75ch}
+.lesson .code-editor,.code-editor{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:6px 0 12px;max-width:100%}
+.code-editor .cm-editor.cm-focused{outline:2px solid var(--accent);outline-offset:-2px}
+.code-editor[data-editor-for=assembly] .cm-content,.code-editor[data-editor-for=pio] .cm-content{min-height:120px}
+.editor-tools{margin:10px 0}.editor-tools summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.lesson-end{margin:24px 0 12px;padding-top:14px;border-top:1px solid var(--border)}.lesson-end button{min-height:44px}.lesson-end .complete[aria-pressed=true]{background:var(--soft);color:var(--fg)}
+.lesson-nav-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.lesson-nav-cards button,.lesson-nav-cards a{display:flex;flex-direction:column;text-align:left;white-space:normal;padding:14px 16px;min-height:68px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:10px;text-decoration:none}
+.lesson-nav-cards small{font-size:.8rem;text-transform:none;letter-spacing:0}
+.prediction{margin:14px 0}.prediction input{width:min(100%,680px);min-height:44px;display:block;font:inherit;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--fg)}
+.home-intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,1fr);gap:32px;align-items:center}.home-intro h1{margin-top:0}.primary-link{display:inline-flex;min-height:48px;align-items:center;padding:10px 20px;border-radius:6px;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:650}
+.home-architecture{margin:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}.home-architecture svg{width:100%;display:block;color:var(--fg)}.home-architecture svg rect{fill:var(--soft);stroke:var(--border)}.home-architecture svg path{fill:none;stroke:var(--accent);stroke-width:2}.home-architecture svg text{fill:currentColor;font:600 12px "IBM Plex Sans",sans-serif;text-anchor:middle}.home-architecture svg .figure-small{font-size:10px;font-weight:400}.home-architecture figcaption{color:var(--muted);font-size:.86rem}
+.notice{border-color:var(--border);border-left-color:var(--accent);background:var(--card)}
+.controls{flex-wrap:wrap}.controls button:first-child{font-weight:600}.controls #build{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+[hidden]{display:none!important}.ui-icon{flex:none}
+@media(max-width:740px){.wrap{padding-inline:16px}.lab-brand{font-size:18px}.lab-controls{gap:4px 8px}.home-intro{grid-template-columns:1fr;gap:18px}.home-architecture{max-width:440px}.lesson-nav-cards{grid-template-columns:1fr}.course-row{align-items:flex-start}.course-row .course-progress{width:100%}.lesson-jump{display:block}.lesson-jump select{width:100%!important}.outline-arrow{white-space:normal}.course-outline summary,#home-modules summary{padding:10px}.lab-header-control{padding:6px!important}}
+
+.course-context-heading{font-size:1.25rem;color:var(--muted);margin:8px 0}
+.course-context{font-size:.95rem;margin:8px 0}.lesson h2{margin-top:12px}
+.code-editor .cm-editor{min-width:0}.lab-controls .header-theme-settings{margin:0}
+.lesson h1{margin:8px 0 12px}.lesson-jump{margin:8px 0 12px}
