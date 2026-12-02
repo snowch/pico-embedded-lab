@@ -16,7 +16,7 @@ const picotool=join(native,'picotool','picotool');
 const executable=process.env.PICOTOOL??picotool;
 const read=n=>readFile(new URL('../site/vendor/'+n,import.meta.url));
 const tools={...factories,c:createTcc,pio:createPio,objdump:await tool('objdump')};
-const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString()};
+const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString(),extendedRuntime:await read('pico2-extended/runtime.o'),extendedScript:(await read('pico2-extended/runtime.ld')).toString()};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const records=[];
 for(const l of lessons.filter(x=>x.hardware.profile!=='none'))for(const edited of [false,true]){

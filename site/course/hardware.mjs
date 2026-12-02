@@ -1,3 +1,4 @@
+import {serialProfiles,hasPhysicalAdc} from './physical-peripherals.mjs';
 // Non-wireless Pico 2 pinout: https://datasheets.raspberrypi.com/pico/Pico-2-Pinout.pdf
 // Only explicitly selected physical-candidate profiles are enabled. Nothing here
 // represents measured hardware evidence. Synthetic model inputs require a
@@ -12,8 +13,8 @@ const ledNote='GPIO25 is the non-wireless Pico 2 onboard LED; no external LED or
 const button={parts:['1 × normally-open momentary push button','1 × 1 kΩ resistor','1 × 10 kΩ resistor','1 × breadboard, jumper wires and suitable installed headers'],wiring:[['3V3(OUT)','36','Button contact 1'],['Button contact 2','—','1 kΩ resistor → GPIO3, physical pin 5'],['GPIO3','5','10 kΩ resistor → GND, physical pin 3'],['GND','3','10 kΩ resistor return']]};
 export function hardwareFor(l){
   const id=l.id;
-  let profile=Object.hasOwn(analog,id)?'analog':cpu.has(id)||gpio.has(id)?'shared':replay.has(id)?'replay':'none';
-  const parts=[...baseParts],wiring=[];let wiringKind="";
+  let profile=serialProfiles.has(id)?'serial':Object.hasOwn(analog,id)?'analog':cpu.has(id)||gpio.has(id)?'shared':replay.has(id)?'replay':'none';
+  const parts=[...baseParts],wiring=[];let wiringKind="",diagram='',physicalExpected='';
   let setup=profile==='shared'?'With USB unplugged, prepare the board. Use BOOTSEL and a supported offline host to copy the candidate UF2. Open USB serial for the actual result.':'A matching physical-target build and verified circuit/replay are not yet available. Do not wire an external device based on the virtual fixture.';
   let additional=cpu.has(id)||gpio.has(id)||replay.has(id)?'No additional components required.':'Physical extra components and circuit/replay have not been qualified for this lab.';
   let note=cpu.has(id)?'Results are reported by the SDK-backed USB serial wrapper; no extra component is needed.':gpio.has(id)?ledNote:replay.has(id)?'A board-side synthetic serial replay or modem fixture replaces UART input/output; the same parser/state machine runs on the physical CPU. Chunk gaps use bounded poll counts. No real UART, receiver, network, credentials or encryption is tested.':'Use the synthetic virtual device and observe the executed firmware state.';
@@ -41,8 +42,42 @@ export function hardwareFor(l){
       note='Virtual slider and channel fixtures represent digital counts, not measured voltage. Physical voltage comes from the potentiometer; '+(id==='scope-buffer'?'ADC3 uses the board VSYS/3 connection, not an external pin. No physical time-series or scope timing.':'physical readings are variable and need calibration.');
     }else{setup='No wiring. Transfer the candidate UF2 and observe the output from the actual internal sensor.';note='Illustrative fixed-point slope is not a calibrated temperature equation.';}
   }
+  if(profile==='serial'){
+    additional='Additional components required for real peripheral transport.';
+    const pot=hasPhysicalAdc(id);
+    setup='Disconnect USB before wiring. Use only Pico 2 3.3 V signals and supply. Inspect every connection and polarity. Transfer the generated candidate via BOOTSEL on the offline host, then open the Pico USB serial port. ';
+    if(id==='uart-terminal'||id==='station-sensor'){
+      parts.push('1 × 1 kΩ resistor','Jumper wires and installed Pico 2 headers/breadboard');
+      wiring.push(['UART0 TX / GPIO0','1','1 kΩ resistor → GPIO1 header pin 2'],['UART0 RX / GPIO1','2','Resistor from GPIO0']);
+      diagram='GP0 / pin 1 (TX) ── 1 kΩ ── GP1 / pin 2 (RX)\nActual UART wire loopback; USB serial is separate.';
+      note='SDK initializes real UART0 at 115200 8N1. Each transmit is read back through the physical jumper with bounded polling; USB serial prints captured RX, not the virtual TX fixture.';
+      physicalExpected=id==='uart-terminal'?'Expected only: actual UART RX Pico (edit: Lab); return count 4 or 3. If loopback fails, USB reports an error.':'Expected only: actual ADC input determines H or L on the UART wire, captured by the loopback. USB reports actual raw count and RX category.';
+      setup+='Check the TX-to-RX jumper; the USB serial output includes UART RX and a loopback error message if applicable. ';
+    }else if(id==='i2c-sensor'||id==='i2c-nack'){
+      parts.push('1 × TI TMP102 on a pre-soldered 6-pin SOT-563 breakout adapter','2 × 4.7 kΩ pull-up resistors','1 × 100 nF decoupling capacitor','Breadboard, headers and jumpers');
+      wiring.push(['I2C0 SDA / GPIO4','6','TMP102 SDA pin 6 plus 4.7 kΩ to 3V3'],['I2C0 SCL / GPIO5','7','TMP102 SCL pin 1 plus 4.7 kΩ to 3V3'],['3V3(OUT)','36','TMP102 V+ pin 5, both pull-ups'],['GND','8','TMP102 GND pin 2 and ADD0 pin 4'],['Supply bypass','—','100 nF between V+ pin 5 and GND pin 2'],['ALERT','—','TMP102 pin 3 not connected']);
+      diagram='GP4/pin 6 SDA ───── TMP102 pin 6 SDA\nGP5/pin 7 SCL ───── TMP102 pin 1 SCL\nEach line: 4.7 kΩ pull-up to 3V3.\nV+ pin 5 → 3V3; GND 2 & ADD0 4 → GND.';
+      setup+='Confirm ADD0 is grounded and only this sensor is on the bus. Wait for power-up, then inspect the SDK I2C report and raw result. ';
+      note='The actual TMP102 supplies two bytes per register; the physical helper reads both and returns the upper byte. 0x48 is selected by grounded ADD0; 0x49 is unpopulated. See TI TMP102 SBOS397I. Model fixture bytes are not actual temperature/configuration values.';
+      physicalExpected=id==='i2c-nack'?'Expected only: absent 0x49 yields 0x0000ffff and aborted/incomplete report (or timeout), while changing to 0x48 should read the device.':'Expected only: actual upper byte of register 0 (edit: register 1); depends on temperature/configuration. 0xffff indicates false/failed read.';
+    }else{
+      parts.push('1 × Microchip 23K256-I/P 8-pin PDIP SPI SRAM (2.7–3.6 V)','1 × 10 kΩ CS pull-up resistor','1 × 100 nF decoupling capacitor','Breadboard, headers and jumpers');
+      wiring.push(['SPI0 RX / GPIO4','6','23K256 SO pin 2'],['SPI0 CS / GPIO5 (SIO)','7','23K256 CS pin 1 plus 10 kΩ to 3V3'],['SPI0 SCK / GPIO6','9','23K256 SCK pin 6'],['SPI0 TX / GPIO7','10','23K256 SI pin 5'],['3V3(OUT)','36','23K256 VCC pin 8 and HOLD pin 7, CS pull-up'],['GND','8','23K256 VSS pin 4'],['Supply bypass','—','100 nF between VCC pin 8 and VSS pin 4'],['NC','—','23K256 pin 3 not connected']);
+      diagram='GP4/pin 6 RX ←── SRAM pin 2 SO\nGP5/pin 7 CS ──→ SRAM pin 1 CS\nGP6/pin 9 SCK ─→ SRAM pin 6 SCK\nGP7/pin 10 TX ─→ SRAM pin 5 SI\nVCC 8 & HOLD 7 → 3V3; VSS 4 → GND.';
+      setup+='Orient the PDIP notch and pin 1 correctly, tie HOLD high and use the CS pull-up. The device is volatile SRAM, not a flash or persistent log. ';
+      note='Actual SPI0 uses mode 0 at nominal 1 MHz. Physical source adds a visible high-address byte (16-bit address). For the read exercise it first seeds cells 0–3 via real SPI writes. Manufacturer reference: Microchip DS22100F / AN1245.';
+      physicalExpected=id==='spi-read'?'Expected only: read seeded actual address 0 = 0x12 (edit address 2 = 0x56).':id==='spi-log'?'Expected only: actual separate SPI readback of written 42 (edit 99).':'Expected only: actual readback of knob-derived quantized sample (raw/16 or raw/32); volatile storage.';
+    }
+    if(pot){
+      parts.push('1 × 10 kΩ linear potentiometer','1 × 1 kΩ resistor');
+      wiring.push(['3V3(OUT)','36','Pot outer terminal'],['AGND','33','Pot other outer terminal'],['ADC0 / GPIO26','31','Pot wiper through 1 kΩ']);
+      diagram+='\n3V3 ── pot ── AGND; wiper via 1 kΩ → GP26 / pin 31.';
+      setup+='Set knob midrange and reset after adjustments. Never drive an ADC pin outside 0–3.3 V. ';
+    }
+    physicalExpected+=' Actual connected-board observation pending.';
+  }
   if(profile==='replay')setup='No external UART/GNSS/cellular module, SIM or internet required. Flash the locally linked replay firmware and open USB serial while disconnected from the network.';
-  return {...common,profile,parts,wiring,wiringKind,additional,setup,note,expected:profile==='analog'?'Expected physical result depends on actual ADC input and reference, not the virtual fixture count. No physical value has been measured.':profile==='none'?'Virtual behavior only; physical result not qualified.':'Expected only (physical serial result; virtual peripherals are not physical evidence): '+JSON.stringify(l.expect.result===undefined?{led:l.expect.led}:{result:l.expect.result})+'. Actual physical observation is pending.'};
+  return {...common,profile,parts,wiring,wiringKind,diagram,additional,setup,note,expected:profile==='serial'?physicalExpected:profile==='analog'?'Expected physical result depends on actual ADC input and reference, not the virtual fixture count. No physical value has been measured.':profile==='none'?'Virtual behavior only; physical result not qualified.':'Expected only (physical serial result; virtual peripherals are not physical evidence): '+JSON.stringify(l.expect.result===undefined?{led:l.expect.led}:{result:l.expect.result})+'. Actual physical observation is pending.'};
 }
 export function armHardware(l){return {...common,profile:'shared',parts:[...baseParts],wiring:[],additional:'No additional components required for the integer or onboard LED comparison.',setup:'Build the separate ARM Secure candidate UF2, save existing firmware, use BOOTSEL on the non-W Pico 2 and an offline host to copy it. Open USB serial for the repeated hexadecimal result. Never flash the model ELF.',note:(l.id==='arm-gpio'?ledNote+' ':'' )+'The physical SDK adapter replaces the model hold loop with an ABI-safe return, preserving the edited instruction body and reporting the actual return register over USB serial.',expected:'Expected only: '+JSON.stringify(l.expect)+'. Actual physical observation pending.'};}
 export function assemblyHardware(profile){
@@ -57,8 +92,8 @@ export function renderHardware(container,h){
   create('p',h.note);
   if(h.wiring.length){
     create('h4','Connection diagram');
-    const diagram=create('pre',h.wiringKind==='led'?'GPIO pin ── 330 Ω ── LED anode\nLED cathode ── GND pin 3\nRepeat for each output.':h.profile==='analog'?'3V3(OUT) pin 36 ──┐\n                 pot\nAGND pin 33 ──────┘\n                  ↳ wiper ─ 1 kΩ ─ ADC pin\nRepeat for each listed channel.':'3V3(OUT) pin 36\n      │\n    switch\n      │\n     1 kΩ\n      │\nGPIO3 pin 5 ── 10 kΩ ── GND pin 3');
-    diagram.tabIndex=0;diagram.setAttribute('aria-label',h.wiringKind==='led'?'Each GPIO drives an LED through its own 330 ohm resistor; LED cathode to ground.':h.profile==='analog'?'Each potentiometer is connected between 3.3 volts and analog ground, with its wiper through a one kiloohm resistor to the ADC input.':'Button wiring: 3.3 volts through switch and one kiloohm to GPIO3, ten kiloohm pull-down to ground.');
+    const diagram=create('pre',h.diagram|| (h.wiringKind==='led'?'GPIO pin ── 330 Ω ── LED anode\nLED cathode ── GND pin 3\nRepeat for each output.':h.profile==='analog'?'3V3(OUT) pin 36 ──┐\n                 pot\nAGND pin 33 ──────┘\n                  ↳ wiper ─ 1 kΩ ─ ADC pin\nRepeat for each listed channel.':'3V3(OUT) pin 36\n      │\n    switch\n      │\n     1 kΩ\n      │\nGPIO3 pin 5 ── 10 kΩ ── GND pin 3'));
+    diagram.tabIndex=0;diagram.setAttribute('aria-label',h.diagram?'Connection diagram; pin assignments and details in the table below.':h.wiringKind==='led'?'Each GPIO drives an LED through its own 330 ohm resistor; LED cathode to ground.':h.profile==='analog'?'Each potentiometer is connected between 3.3 volts and analog ground, with its wiper through a one kiloohm resistor to the ADC input.':'Button wiring: 3.3 volts through switch and one kiloohm to GPIO3, ten kiloohm pull-down to ground.');
     const table=create('table','');const head=create('thead','',table);const row=create('tr','',head);for(const title of ['Signal','Header pin','Connect to'])create('th',title,row).scope='col';
     const body=create('tbody','',table);for(const w of h.wiring){const tr=create('tr','',body);for(const cell of w)create('td',cell,tr);}
   }

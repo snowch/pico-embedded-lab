@@ -53,3 +53,16 @@ The original consolidated release does not close #16 or #17: 67 virtual labs wer
 Five ARM comparison labs and the four additional root assembly experiments now build separate matched RP2350 physical candidates from the same edited instruction sources (56/67 canonical candidates, four additional baseline candidates). ARM uses the actual pinned native Pico SDK 2.3.1 ARM Secure runtime with GNU Thumb WASM assembly/link/disassembly; its separate startup wrapper converts the terminal model hold loop to an ABI-compatible return, captures the real r0 hex value and reports it using SDK USB serial. RV32 baseline uses the existing SDK runtime and preserves the model code; the SIO-only starter gains physical gpio_init and the timer gets an explicit 10 ms per delay unit visibility adapter (64 → nominal 640 ms, 128 → nominal 1,280 ms). The model remains instruction-tick based and physical timing is unmeasured.
 
 See [assembly candidate engineering and evidence](physical-assembly.md). Eighteen physical starter/edit artifacts (five ARM + four additional RV32, two variants each) were independently assembled/linked with the native SDK; their architecture, startup and actual disassembly were inspected, and the browser ELF's candidate UF2 is byte-identical to official picotool conversion. No claim of byte-identical native and browser ELFs or connected-board execution. Eleven RV32 canonical physical counterparts are still missing: machine timer IRQ, UART terminal, I²C sensor/NACK, SPI read/storage, three multicore labs, station sensor/storage. #16/#17/#24 stay open.
+
+## #24 physical serial/station counterpart batch
+
+Seven further RV32 labs now have physical candidate builds: UART terminal,
+I²C sensor/NACK, SPI read/log, and station sensor/storage. This brings the
+candidate coverage to 63/67 canonical labs plus the four additional assembly
+experiments. The four still missing are machine timer IRQ and three multicore
+labs. Actual connected-board evidence remains zero. See
+[physical serial engineering notes](physical-serial.md) for the separate
+physical source, wiring, expected outcomes and evidence boundaries. The native
+SDK runtime includes actual UART, I²C and SPI driver paths, not synthetic
+transport replay. Packaging comparisons apply to the same browser-linked ELF,
+not execution or equivalence to the virtual fixture.

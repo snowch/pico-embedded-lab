@@ -1,0 +1,6 @@
+279f7f298dc915ea3353c8a254791a276dac8bcc3218d392842b184c79e45007  site/vendor/pico2-extended/CMakeLists.txt
+6a12a0c1897d56ea8d81f40ddcd2789eed8a9e86947ae40f3ceb2b552477c1f6  site/vendor/pico2-extended/THIRD-PARTY-NOTICES.txt
+6d0448120a46b1a03193c24845b609f22c355efd8afd5aa5ccb0bde92a6e5430  site/vendor/pico2-extended/prepare-rv32-extended-runtime.py
+54054efb0265d0a728f5c23e51d4db87212983b7585038b8ad2a3508918bac47  site/vendor/pico2-extended/program.S
+f3e3438fa4998fce46996b6ce989ffe99a1f39bac2cd8eba68d04dad3d7611b2  site/vendor/pico2-extended/runtime.ld
+723b40fe4c0584630d302bbd60f1a4e489396f5b45c52cc9e611a65e675856d9  site/vendor/pico2-extended/runtime.o

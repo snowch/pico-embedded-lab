@@ -1,0 +1,7 @@
+Extended RV32 physical candidate runtime (not hardware qualified).
+Same Pico SDK 2.3.1, TinyUSB and Raspberry Pi GNU RISC-V toolchain as the
+pinned sibling runtime in ../pico2/THIRD-PARTY-NOTICES.txt; that file includes
+the applicable BSD/TinyUSB/GNU runtime notices and corresponding source links.
+Native reference target adds actual hardware_i2c, hardware_spi and pico_multicore.
+Native source CMakeLists.txt and program.S; derivation prepare-rv32-extended-runtime.py.
+Build metadata retains the reference name pico_extended_candidate.

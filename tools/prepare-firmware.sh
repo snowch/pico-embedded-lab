@@ -14,3 +14,7 @@ sha256sum --check tools/firmware.sha256
 # Verify reused source first, then apply the explicit reviewed ARM family extension.
 (cd site/vendor/pico2 && patch -p1 < ../../../tools/patches/pico2-uf2-arm.patch)
 sha256sum --check tools/firmware-arm-patch.sha256
+mkdir -p site/vendor/pico2-extended
+cp tools/rv32-extended-runtime-assets/* site/vendor/pico2-extended/
+cp tools/rv32-sdk-extended/{CMakeLists.txt,program.S} tools/prepare-rv32-extended-runtime.py site/vendor/pico2-extended/
+sha256sum --check tools/rv32-extended-runtime.sha256
