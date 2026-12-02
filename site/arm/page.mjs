@@ -1,0 +1,39 @@
+import {armLessons,observeArm} from './lessons.mjs';
+const $=id=>document.getElementById(id),source=$('source');
+const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
+let lesson=armLessons[0],machine=null,worker=null,timeout,revision=0,urls=[],fault=false;
+const status=t=>$('status').textContent=t;
+function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
+function reset(){revision++;stop();machine=null;fault=false;for(const u of urls)URL.revokeObjectURL(u);urls=[];$('artifact').hidden=true;$('diagnostics').hidden=true;$('feedback').textContent='';render();}
+function render(){
+  const m=machine,o=m?observeArm(m):null;
+  $('result').textContent=o?hex(o.result):'—';$('out').textContent=m?hex(m.bus.out):'—';$('oe').textContent=m?'OE '+hex(m.bus.oe):'Not built';
+  $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
+  $('registers').textContent=m?['PC '+hex(m.pc),...Array.from(m.reg,(r,i)=>'r'+i+' '+hex(r)),'APSR '+hex(m.cpu.regs.xpsr & 0xf8000000)].join('\n'):'Not built';
+  $('trace').textContent=m?.bus.trace.length?m.bus.trace.map(t=>hex(t.pc)+' · '+hex(t.address)+' = '+hex(t.value)+'\n  '+t.field+' → '+hex(t.result)).join('\n'):'No writes yet';
+  $('step').disabled=$('run').disabled=$('check').disabled=!m||!!worker||fault;
+}
+function execute(n){if(!machine||fault)return;try{machine.run(n);status('Paused after '+machine.steps+' instructions.');}catch(e){fault=true;status('Execution stopped: '+e.message);}render();}
+function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
+function build(run){
+  reset();const rev=revision,text=source.value,w=worker=new Worker('./build-worker.js');$('cancel').disabled=false;status('Assembling and linking Thumb code in WebAssembly…');
+  const failed=t=>{if(w!==worker)return;stop();status('Build failed.');$('diagnostics').textContent=t;$('diagnostics').hidden=false;render();};
+  timeout=setTimeout(()=>failed('Build timed out.'),30000);w.onerror=e=>failed(e.message);
+  w.onmessage=async({data})=>{
+    if(w!==worker)return;if(data.error){failed(data.error);return;}stop();
+    try{
+      const {ArmMachine}=await import('./machine.mjs');if(rev!==revision)return;
+      machine=new ArmMachine(data.elf);download('elf',data.elf,'application/octet-stream');download('export',text,'text/plain');
+      $('inspection').textContent=data.inspection;$('artifact').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
+      status('Built genuine ARM ELF. Paused at entry.');if(run)execute(200);else render();
+    }catch(e){if(rev!==revision)return;status(e.message);machine=null;render();}
+  };w.postMessage(text);
+}
+function save(){try{localStorage.setItem('pico-arm:'+lesson.id,source.value);}catch{}}
+function select(id){const next=armLessons.find(l=>l.id===id);if(!next)return;reset();lesson=next;let draft;try{draft=localStorage.getItem('pico-arm:'+id);}catch{}source.value=draft??lesson.source;$('lesson').value=id;
+  $('title').textContent=lesson.title;$('outcome').textContent=lesson.outcome;$('challenge').textContent='Try it: '+lesson.challenge.task;$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');}
+for(const l of armLessons)$('lesson').append(new Option(l.title,l.id));
+$('lesson').onchange=()=>{save();select($('lesson').value);};$('build').onclick=()=>build(true);$('start').onclick=()=>build(false);$('step').onclick=()=>execute(1);$('run').onclick=()=>execute(200);$('cancel').onclick=()=>{reset();status('Cancelled.');};
+$('restore').onclick=()=>{source.value=lesson.source;save();reset();status('Restored starter.');};source.oninput=()=>{save();reset();status('Source changed. Build again.');};
+$('check').onclick=()=>{if(machine.bus.access(machine.pc,2)!==0xe7fe){$('feedback').textContent='Run to the hold loop before checking.';return;}const expected=lesson.challenge.expect,o=observeArm(machine);$('feedback').textContent=Object.entries(expected).every(([k,v])=>o[k]===v)?'Challenge passed: actual model observation matches.':'Not yet. Observed '+JSON.stringify(o);};
+window.addEventListener('pagehide',()=>{save();stop();});select(armLessons.find(l=>l.id===new URLSearchParams(location.search).get('lab'))?.id??armLessons[0].id);

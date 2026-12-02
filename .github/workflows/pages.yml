@@ -18,6 +18,7 @@ jobs:
       - run: npm run prepare:reference
       - run: npm ci
       - run: npm run prepare:board
+      - run: npm run prepare:arm
       - run: npm run prepare:firmware
       - run: npm run prepare:compiler
       - run: npm run prepare:pioasm
@@ -63,9 +64,12 @@ jobs:
       - run: npm run prepare:pioasm
       - run: npm ci
       - run: npm run prepare:board
+      - run: npm run prepare:arm
       - run: bash tools/prepare-native-tools.sh
       - run: bash tools/check-native-firmware.sh
       - run: node tools/check-native-course.mjs
+      - run: bash tools/prepare-native-arm.sh
+      - run: node tools/check-native-arm.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,4 +82,5 @@ jobs:
             firmware-evidence/*.S
             firmware-evidence/SHA256SUMS
             firmware-evidence/course-native/course-native-results.json
+            firmware-evidence/arm-native/arm-native-results.json
           if-no-files-found: warn

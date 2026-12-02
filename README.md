@@ -19,6 +19,7 @@ npm run prepare:tools
 npm run prepare:reference
 npm ci
 npm run prepare:board
+npm run prepare:arm
 npm run prepare:firmware
 npm run prepare:compiler
 npm run prepare:pioasm
@@ -42,3 +43,7 @@ The [freestanding C course](site/course/) uses a separately qualified RV32 TinyC
 [Peripheral model coverage](docs/peripherals.md) describes the tested ADC, PWM, UART0, I²C0 and SPI0 subsets, deterministic fixtures and limitations for the course's analogue, output, interface and storage labs.
 
 [Advanced architecture coverage](docs/advanced-architecture.md) records the qualified DMA, PIO (including actual SDK pioasm WASM), two-hart model and machine-timer trap profiles.
+
+[Communications and capstone coverage](docs/communications.md) records synthetic GNSS and modem transactions and integrated projects.
+
+[ARM comparisons](site/arm/) use real GNU ARM assembler/linker/disassembler WASM and the pinned Cortex-M33 core for a narrow SRAM Thumb profile. See [qualification](docs/arm.md).

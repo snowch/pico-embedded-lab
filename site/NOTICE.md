@@ -40,3 +40,10 @@ built with Emscripten 4.0.21. [BSD licence](vendor/pioasm/LICENSE),
 [pinned source archive](sources/pioasm-source.tar.gz), [rebuild script](sources/build-pioasm.sh).
 The PIO assembler JSON yields actual instruction words and wrap metadata; the
 model executes only its listed PIO0 state machine 0 subset.
+
+ARM comparisons use GNU binutils from the same complete binutils 2.46.0
+source distribution, rebuilt with Emscripten 4.0.21 targeting arm-none-eabi.
+[GPL licence](vendor/arm/COPYING3), [corresponding source](sources/binutils-2.46.0.tar.xz),
+[rebuild script](sources/build-arm-binutils.sh). The separate Cortex-M33 CPU
+entrypoint is bundled from the same pinned MIT-licensed rp2350js revision;
+the course explicitly gates Thumb encoding classes and does not emulate ARM reset.

@@ -1,18 +1,21 @@
 // Program-entry harness only: ELF32 little-endian RV32I executables in SRAM.
 // No flash, boot ROM, dynamic linking, relocation, or ELF permission enforcement.
-export function loadElf(elf, ramBase, memory, {allowRvc=false}={}) {
+export function loadElf(elf, ramBase, memory, {allowRvc=false,architecture='riscv'}={}) {
+  const arm=architecture==='arm';
+  if(!arm&&architecture!=='riscv')throw Error('Unsupported architecture');
   if (!(elf instanceof Uint8Array)) throw Error('Expected ELF bytes.');
   const d = new DataView(elf.buffer, elf.byteOffset, elf.byteLength);
   const h = (p) => d.getUint16(p, true);
   const w = (p) => d.getUint32(p, true);
   if (d.byteLength < 52 || w(0) !== 0x464c457f ||
       d.getUint8(4) !== 1 || d.getUint8(5) !== 1 || d.getUint8(6) !== 1 ||
-      h(16) !== 2 || h(18) !== 243 || w(20) !== 1 || h(40) !== 52)
-    throw Error('Expected little-endian executable RISC-V ELF32.');
+      h(16) !== 2 || h(18) !== (arm?40:243) || w(20) !== 1 || h(40) !== 52)
+    throw Error(arm?'Expected little-endian executable ARM ELF32.':'Expected little-endian executable RISC-V ELF32.');
   // The current CPU implements only the base integer ISA and ILP32 ABI.
-  if (w(36) !== 0 && !(allowRvc && w(36) === 1)) throw Error('Unsupported RISC-V ELF flags (soft-float ILP32 required).');
-  const alignment=w(36)===1?2:4;
-  const ph = w(28), n = h(44), sz = h(42), pc = w(24);
+  if (!arm && w(36) !== 0 && !(allowRvc && w(36) === 1)) throw Error('Unsupported RISC-V ELF flags (soft-float ILP32 required).');
+  if(arm&&(![0x05000000,0x05000200].includes(w(36))||!(w(24)&1)))throw Error('ARM ELF requires EABI5 Thumb entry and soft-float.');
+  const alignment=arm||w(36)===1?2:4;
+  const ph = w(28), n = h(44), sz = h(42), pc = arm?(w(24)&~1)>>>0:w(24);
   if (!n || sz !== 32 || ph < 52 || ph + n * sz > d.byteLength)
     throw Error('Invalid ELF header table.');
   const segments = [];
