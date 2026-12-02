@@ -2,6 +2,7 @@
 // runtime + the sister course UF2 converter. Never packages the virtual ELF.
 import {pico2Uf2} from '../vendor/pico2/uf2.js';
 import {serialProfiles,physicalSerialBody,hasPhysicalReport,hasPhysicalAdc,requiresExtendedRuntime} from './physical-peripherals.mjs';
+import {concurrencyProfiles,concurrencyBody,concurrencyAssembly,concurrencySetup} from './physical-concurrency.mjs';
 import {replayHelper} from './physical-replay.mjs';
 import {assemblePio} from './build-pio.mjs';
 import {uartSetup} from './lessons/peripherals.mjs';
@@ -27,6 +28,7 @@ int main(void) {
 export function physicalBody(id,source){
   const l=lessons.find(x=>x.id===id);
   if(!l||l.hardware.profile==='none')throw Error('Matching physical profile unavailable.');
+  if(concurrencyProfiles.has(id))return concurrencyBody(id,source);
   if(serialProfiles.has(id))return physicalSerialBody(id,source);
   if(l.hardware.profile==='replay'){
     if(!source.startsWith(uartSetup))throw Error('Physical replay requires the unmodified UART support helper. Edit the parser below the helper.');
@@ -43,13 +45,15 @@ export function physicalSource(id,source){
         *(volatile unsigned*)(0x40028000u+4+8*pin)=31;
         *(volatile unsigned*)(0x40038000u+4+4*pin)=0x92;
     }`:'';
-  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup).replace('/* PHYSICAL_REPORT */',hasPhysicalReport(id)?'physical_report();':'');
+  const startup=concurrencyProfiles.has(id)?concurrencySetup(id):'';
+  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup+startup).replace('/* PHYSICAL_REPORT */',(hasPhysicalReport(id)||concurrencyProfiles.has(id))?'physical_report();':'');
 }
 export async function buildPhysicalC({id,source,assembly='',pioSource=''},factories,bytes){
   if(!source.trim()||new TextEncoder().encode(source+assembly+pioSource).length>65536)throw Error('Enter between 1 and 65536 bytes of source.');
   const lesson=lessons.find(l=>l.id===id);
   if(requiresExtendedRuntime(id)&&!bytes.extendedRuntime)throw Error('Extended physical SDK runtime required.');
   const runtime=requiresExtendedRuntime(id)?bytes.extendedRuntime:bytes.runtime,script=requiresExtendedRuntime(id)?bytes.extendedScript:bytes.script;
+  if(concurrencyProfiles.has(id))assembly=concurrencyAssembly(id,assembly,lesson.assembly);
   if(Boolean(lesson?.pio)!==Boolean(pioSource))throw Error('Physical PIO profile requires its editable PIO source.');
   const pio=pioSource?await assemblePio(pioSource,factories.pio,bytes.pio):null;
   const fullSource=(pio?.header??'')+physicalSource(id,source);
@@ -77,6 +81,6 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
     const o=await factories.objdump({noInitialRun:true,wasmBinary:bytes.objdump,print:dump,printErr:log});
     o.FS.writeFile('physical.elf',elf);
     if(o.callMain(['-h','--disassemble=lab_main','physical.elf']))throw Error('Physical disassembly failed');
-    return {elf,object,firmware,fullSource,diagnostics,inspection};
+    return {elf,object,firmware,fullSource,physicalAssembly:assembly,diagnostics,inspection};
   }catch(e){throw Error(diagnostics.trim()||String(e.message||e));}
 }

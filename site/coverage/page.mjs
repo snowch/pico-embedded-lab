@@ -2,7 +2,7 @@ import {lessons} from '../course/lessons.mjs';
 import {armHardware} from '../course/hardware.mjs';
 import {armLessons} from '../arm/lessons.mjs';
 const rows=document.getElementById('rows');
-const profiles={serial:'SDK-linked candidate · real peripheral transport',shared:'SDK-linked candidate',analog:'SDK-linked candidate · physical input variable',replay:'SDK-linked candidate · local CPU replay',none:'Not implemented'};
+const profiles={concurrency:'SDK-linked candidate · actual IRQ / multicore launch',serial:'SDK-linked candidate · real peripheral transport',shared:'SDK-linked candidate',analog:'SDK-linked candidate · physical input variable',replay:'SDK-linked candidate · local CPU replay',none:'Not implemented'};
 for(const [list,route,arch] of [[lessons,'course','RV32'],[armLessons,'arm','ARM']]){
   for(const l of list){
     const row=rows.insertRow(),link=document.createElement('a');

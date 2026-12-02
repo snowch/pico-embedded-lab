@@ -66,3 +66,16 @@ physical source, wiring, expected outcomes and evidence boundaries. The native
 SDK runtime includes actual UART, I²C and SPI driver paths, not synthetic
 transport replay. Packaging comparisons apply to the same browser-linked ELF,
 not execution or equivalence to the virtual fixture.
+
+## #24 physical machine timer and multicore counterpart batch
+
+The final four canonical profiles add the real RP2350 machine timer IRQ
+and three multicore experiments. Every one of the 67 canonical labs and
+four baseline experiments now has a separate SDK-linked physical candidate.
+The physical timer assembly overrides the SDK weak machine-timer vector
+with a strong SRAM-resident handler; it does not overwrite the SDK mtvec or
+USB external IRQ dispatch. The multicore profile uses SDK core-1 launch,
+actual hardware core IDs, fences and the actual AMO instruction where
+applicable. Exported physical C and assembly reflect the actual build.
+See [physical concurrency engineering notes](physical-concurrency.md).
+All connected-board acceptance rows remain explicitly untested.
