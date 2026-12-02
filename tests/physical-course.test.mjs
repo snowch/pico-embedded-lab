@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {concurrencyProfiles} from '../site/course/physical-concurrency.mjs';
 import {serialProfiles} from '../site/course/physical-peripherals.mjs';
 import {factories,bytes,tool} from './build-fixture.mjs';
 import createPio from '../site/vendor/pioasm/pioasm.mjs';
@@ -44,8 +45,29 @@ for(const id of serialProfiles)test('physical transport source and actual change
   }
   assert.throws(()=>physicalSource(id,'int main(){return 0;}'),/unmodified starter support helper/);
 });
+for(const id of concurrencyProfiles)test('physical concurrency source, assembly and actual changed UF2 '+id,async()=>{
+  const l=lessons.find(x=>x.id===id),args={id,assembly:l.assembly};
+  const a=await buildPhysicalC({...args,source:l.source},tools,assets);
+  const b=await buildPhysicalC({...args,source:l.source.replace(l.challenge.from,l.challenge.to)},tools,assets);
+  assert.notDeepEqual(a.firmware,b.firmware);
+  assert.equal(l.hardware.profile,'concurrency');
+  assert.match(a.fullSource,/1000000u\)return 0xffffffffu/);
+  assert.notEqual(a.physicalAssembly,l.assembly);
+  if(id==='machine-timer-irq'){
+    assert.match(a.physicalAssembly,/\.section \.time_critical\.machine_timer/);
+    assert.match(a.physicalAssembly,/isr_riscv_machine_timer:/);
+    assert.match(a.physicalAssembly,/mret/);
+    assert.doesNotMatch(a.physicalAssembly,/csrw mtvec/);
+  }else{
+    assert.match(a.fullSource,/multicore_launch_core1\(physical_core1_entry\)/);
+    assert.match(a.fullSource,/physical_peer=\*\(volatile unsigned \*\)0xd0000000u/);
+    assert.match(a.physicalAssembly,/fence rw,rw/);
+    assert.doesNotMatch(a.physicalAssembly,/_core1_start/);
+    if(id==='multicore-atomic')assert.match(a.physicalAssembly,/amoadd\.w/);
+  }
+});
 test('unsupported physical target and modified replay helper fail explicitly',()=>{
-  assert.throws(()=>physicalSource('multicore-mailbox','int main(){return 0;}'),/unavailable/);
+  assert.throws(()=>physicalSource('nonexistent','int main(){return 0;}'),/unavailable/);
   assert.throws(()=>physicalSource('gnss-utc','int main(){return 0;}'),/unmodified UART/);
 });
 import {physicalBody} from '../site/course/build-physical.mjs';

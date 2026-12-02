@@ -1,3 +1,4 @@
+import {concurrencyProfiles} from './physical-concurrency.mjs';
 import {serialProfiles,hasPhysicalAdc} from './physical-peripherals.mjs';
 // Non-wireless Pico 2 pinout: https://datasheets.raspberrypi.com/pico/Pico-2-Pinout.pdf
 // Only explicitly selected physical-candidate profiles are enabled. Nothing here
@@ -13,7 +14,7 @@ const ledNote='GPIO25 is the non-wireless Pico 2 onboard LED; no external LED or
 const button={parts:['1 × normally-open momentary push button','1 × 1 kΩ resistor','1 × 10 kΩ resistor','1 × breadboard, jumper wires and suitable installed headers'],wiring:[['3V3(OUT)','36','Button contact 1'],['Button contact 2','—','1 kΩ resistor → GPIO3, physical pin 5'],['GPIO3','5','10 kΩ resistor → GND, physical pin 3'],['GND','3','10 kΩ resistor return']]};
 export function hardwareFor(l){
   const id=l.id;
-  let profile=serialProfiles.has(id)?'serial':Object.hasOwn(analog,id)?'analog':cpu.has(id)||gpio.has(id)?'shared':replay.has(id)?'replay':'none';
+  let profile=concurrencyProfiles.has(id)?'concurrency':serialProfiles.has(id)?'serial':Object.hasOwn(analog,id)?'analog':cpu.has(id)||gpio.has(id)?'shared':replay.has(id)?'replay':'none';
   const parts=[...baseParts],wiring=[];let wiringKind="",diagram='',physicalExpected='';
   let setup=profile==='shared'?'With USB unplugged, prepare the board. Use BOOTSEL and a supported offline host to copy the candidate UF2. Open USB serial for the actual result.':'A matching physical-target build and verified circuit/replay are not yet available. Do not wire an external device based on the virtual fixture.';
   let additional=cpu.has(id)||gpio.has(id)||replay.has(id)?'No additional components required.':'Physical extra components and circuit/replay have not been qualified for this lab.';
@@ -41,6 +42,12 @@ export function hardwareFor(l){
       setup='Disconnect USB. Wire each pot outer terminal to 3.3 V and AGND; the wiper passes through a series 1 kΩ resistor to the listed ADC pin. Inspect connections. Never connect 5 V to ADC. Set midrange, reconnect USB, transfer the candidate UF2 and observe the actual serial result. Adjust the pot and reset to sample again.';
       note='Virtual slider and channel fixtures represent digital counts, not measured voltage. Physical voltage comes from the potentiometer; '+(id==='scope-buffer'?'ADC3 uses the board VSYS/3 connection, not an external pin. No physical time-series or scope timing.':'physical readings are variable and need calibration.');
     }else{setup='No wiring. Transfer the candidate UF2 and observe the output from the actual internal sensor.';note='Illustrative fixed-point slope is not a calibrated temperature equation.';}
+  }
+  if(profile==='concurrency'){
+    additional='No additional components required.';
+    setup='No external wiring. Transfer the physical candidate UF2 with BOOTSEL and open USB serial to inspect the actual result. The full physical C and assembly companion are downloadable.';
+    note=id==='machine-timer-irq'?'Real SIO mtime comparator and machine-timer interrupt, using the SDK vector slot rather than replacing mtvec. The handler increments fired, disables MTIE, acknowledges the comparator and executes MRET. No physical interrupt latency has been measured.':'SDK multicore launch starts the actual second hart; a fence orders shared-memory publication/consumption, and USB serial reports hardware core IDs and completion. No native throughput or memory consistency claim.';
+    physicalExpected='Expected only: '+l.expect.result+' (challenge '+l.challenge.expect.result+'); '+(id==='machine-timer-irq'?'one actual machine timer ISR':'actual core 1 completion')+'. Timeout returns 0xffffffff. Connected-board observation pending.';
   }
   if(profile==='serial'){
     additional='Additional components required for real peripheral transport.';
@@ -77,7 +84,7 @@ export function hardwareFor(l){
     physicalExpected+=' Actual connected-board observation pending.';
   }
   if(profile==='replay')setup='No external UART/GNSS/cellular module, SIM or internet required. Flash the locally linked replay firmware and open USB serial while disconnected from the network.';
-  return {...common,profile,parts,wiring,wiringKind,diagram,additional,setup,note,expected:profile==='serial'?physicalExpected:profile==='analog'?'Expected physical result depends on actual ADC input and reference, not the virtual fixture count. No physical value has been measured.':profile==='none'?'Virtual behavior only; physical result not qualified.':'Expected only (physical serial result; virtual peripherals are not physical evidence): '+JSON.stringify(l.expect.result===undefined?{led:l.expect.led}:{result:l.expect.result})+'. Actual physical observation is pending.'};
+  return {...common,profile,parts,wiring,wiringKind,diagram,additional,setup,note,expected:profile==='serial'||profile==='concurrency'?physicalExpected:profile==='analog'?'Expected physical result depends on actual ADC input and reference, not the virtual fixture count. No physical value has been measured.':profile==='none'?'Virtual behavior only; physical result not qualified.':'Expected only (physical serial result; virtual peripherals are not physical evidence): '+JSON.stringify(l.expect.result===undefined?{led:l.expect.led}:{result:l.expect.result})+'. Actual physical observation is pending.'};
 }
 export function armHardware(l){return {...common,profile:'shared',parts:[...baseParts],wiring:[],additional:'No additional components required for the integer or onboard LED comparison.',setup:'Build the separate ARM Secure candidate UF2, save existing firmware, use BOOTSEL on the non-W Pico 2 and an offline host to copy it. Open USB serial for the repeated hexadecimal result. Never flash the model ELF.',note:(l.id==='arm-gpio'?ledNote+' ':'' )+'The physical SDK adapter replaces the model hold loop with an ABI-safe return, preserving the edited instruction body and reporting the actual return register over USB serial.',expected:'Expected only: '+JSON.stringify(l.expect)+'. Actual physical observation pending.'};}
 export function assemblyHardware(profile){

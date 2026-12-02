@@ -59,9 +59,9 @@ test('all canonical starters and physical candidate builds operate after a cold 
   }
   // Physical transport candidates also compile the canonical edits after a cold
   // offline reload; changed UF2 bytes are evidence of compilation, not execution.
-  for(const l of lessons.filter(x=>x.hardware.profile==='serial')){
+  for(const l of lessons.filter(x=>['serial','concurrency'].includes(x.hardware.profile))){
     await select.selectOption(l.id);
-    await expect(page.getByText('Connection diagram',{exact:true})).toBeVisible();
+    if(l.hardware.profile==='serial')await expect(page.getByText('Connection diagram',{exact:true})).toBeVisible();
     const starter=await candidate(0xe48bff5a);
     await page.getByLabel('Editable C program').fill(l.source.replace(l.challenge.from,l.challenge.to));
     expect(await candidate(0xe48bff5a)).not.toBe(starter);
@@ -97,7 +97,7 @@ test('all canonical starters and physical candidate builds operate after a cold 
     const src=page.getByLabel('RISC-V assembly'),starter=await candidate(0xe48bff5a);
     await src.fill(l.source.replace(l.from,l.to));expect(await candidate(0xe48bff5a)).not.toBe(starter);
   }
-  await page.goto('/coverage/');await expect(page.locator('#summary')).toContainText('63 SDK-linked physical candidate profiles');
+  await page.goto('/coverage/');await expect(page.locator('#summary')).toContainText('67 SDK-linked physical candidate profiles');
   await expect(page.locator('#baseline-rows tr')).toHaveCount(4);
   await context.setOffline(false);
 });

@@ -69,7 +69,7 @@ function start(run,physical=false){
     try{
       if(physical){
         download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',data.fullSource,'text/plain');
-        $('physical-companion').hidden=!asm;if(asm)download('physical-companion',asm,'text/plain');
+        $('physical-companion').hidden=!data.physicalAssembly;if(data.physicalAssembly)download('physical-companion',data.physicalAssembly,'text/plain');
         $('physical-inspection').textContent=data.inspection;$('physical-artifacts').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
         status('Physical-target candidate built. Connected-board execution unverified.');render();return;
       }
