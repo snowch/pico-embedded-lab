@@ -1,3 +1,5 @@
+import {armDesigns} from '../shared/assembly-designs.mjs';
+import {renderReferenceConcept,renderReferenceResult} from '../course/reference-design.mjs';
 import {createLessonChrome,armEntries} from '../shared/outline.mjs';
 import {armHardware,renderHardware} from '../course/hardware.mjs';
 import {armLessons,observeArm} from './lessons.mjs';
@@ -9,6 +11,11 @@ function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel'
 function reset(){revision++;stop();machine=null;fault=false;for(const u of urls)URL.revokeObjectURL(u);urls=[];$('artifact').hidden=true;$('physical-artifact').hidden=true;$('diagnostics').hidden=true;$('feedback').textContent='';render();}
 function render(){
   const m=machine,o=m?observeArm(m):null;
+  const design=armDesigns[lesson.id];let returned=false;
+  if(m)try{returned=m.bus.access(m.pc,2)===0xe7fe;}catch{}
+  const snap=m?{observed:{...o,out:m.bus.out,oe:m.bus.oe},reg:Array.from(m.reg),flags:m.cpu.regs.xpsr&0xf0000000,pc:m.pc,returned,
+    pins:{25:m.bus.pin(25)},words:m.inspectedValue()}:null;
+  renderReferenceResult($('arm-focused'),$('arm-why'),design,snap);
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=m?hex(m.bus.out):'—';$('oe').textContent=m?'OE '+hex(m.bus.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
   $('registers').textContent=m?['PC '+hex(m.pc),...Array.from(m.reg,(r,i)=>'r'+i+' '+hex(r)),'APSR '+hex(m.cpu.regs.xpsr & 0xf8000000)].join('\n'):'Not built';
@@ -30,7 +37,7 @@ function build(run,physical=false){
         status('ARM Secure physical candidate built. Connected-board execution unverified.');render();return;
       }
       const {ArmMachine}=await import('./machine.mjs');if(rev!==revision)return;
-      machine=new ArmMachine(data.elf);download('elf',data.elf,'application/octet-stream');download('export',text,'text/plain');
+      machine=new ArmMachine(data.elf,{inspectValue:lesson.id==='arm-memory'});download('elf',data.elf,'application/octet-stream');download('export',text,'text/plain');
       $('inspection').textContent=data.inspection;$('artifact').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
       status('Built genuine ARM ELF. Paused at entry.');if(run)execute(200);else render();
     }catch(e){if(rev!==revision)return;status(e.message);machine=null;render();}
@@ -38,7 +45,10 @@ function build(run,physical=false){
 }
 function save(){try{localStorage.setItem('pico-arm:'+lesson.id,source.value);}catch{}}
 function select(id){const next=armLessons.find(l=>l.id===id);if(!next)return;reset();lesson=next;let draft;try{draft=localStorage.getItem('pico-arm:'+id);}catch{}source.value=draft??lesson.source;$('lesson').value=id;
-  $('title').textContent=lesson.title;renderHardware($('hardware'),armHardware(lesson));$('outcome').textContent=lesson.outcome;$('challenge').textContent='Try it: '+lesson.challenge.task;$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');chrome?.refresh(id);chrome?.close();}
+  $('title').textContent=lesson.title;renderHardware($('hardware'),armHardware(lesson));$('outcome').textContent=lesson.outcome;$('challenge').textContent='Try it: '+lesson.challenge.task;$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');const design=armDesigns[id],section=document.querySelector('.lesson');
+  section.classList.add('reference-active');section.classList.toggle('reference-gpio',!!design.gpio);
+  $('arm-inspect').open=!!design.gpio;$('arm-challenge-after').append($('challenge'));renderReferenceConcept($('arm-concept'),design);
+  renderReferenceResult($('arm-focused'),$('arm-why'),design,null);chrome?.refresh(id);chrome?.close();}
 for(const l of armLessons)$('lesson').append(new Option(l.title,l.id));
 $('lesson').onchange=()=>{save();select($('lesson').value);};$('build').onclick=()=>build(true);$('physical-build').onclick=()=>build(false,true);$('start').onclick=()=>build(false);$('step').onclick=()=>execute(1);$('run').onclick=()=>execute(200);$('cancel').onclick=()=>{reset();status('Cancelled.');};
 $('restore').onclick=()=>{source.value=lesson.source;save();reset();status('Restored starter.');};source.oninput=()=>{save();reset();status('Source changed. Build again.');};

@@ -5,7 +5,7 @@ import {lessons} from '../site/course/lessons.mjs';
 import {buildCourse} from './c-fixture.mjs';
 import {snapshot} from '../site/course/run-worker.mjs';
 test('authored reference diagrams are specific, complete and have distinct stages',()=>{
-  assert.equal(Object.keys(referenceDesigns).length,40);
+  assert.equal(Object.keys(referenceDesigns).length,64);
   for(const [id,d] of Object.entries(referenceDesigns)){
     assert.ok(lessons.some(l=>l.id===id),id);
     assert.ok(d.question&&d.prepared&&d.why&&d.stages.length>=3&&d.metrics.length>=1,id);
@@ -52,4 +52,29 @@ test('bounded SRAM array observations reflect actual DMA and ring-buffer writes'
   assert.equal(find(dma.values,'Destination words'),'[3,7,11,0]');assert.equal(find(dma.values,'Remaining count'),'0');
   const fill=await run('dma-fill');assert.equal(find(fill.values,'Actual destination words'),'[9,9,9,9]');
   const core=await run('multicore-atomic');assert.match(find(core.values,'Actual shared counter'),/^18 @ 0x20/);
+});
+test('every RV32 and assembly lesson has a specific authored concept and observation contract',async()=>{
+  const {armDesigns,baselineDesigns}=await import('../site/shared/assembly-designs.mjs');
+  const {armLessons}=await import('../site/arm/lessons.mjs');
+  assert.deepEqual(Object.keys(referenceDesigns).sort(),lessons.map(l=>l.id).sort());
+  assert.deepEqual(Object.keys(armDesigns).sort(),armLessons.map(l=>l.id).sort());
+  assert.deepEqual(Object.keys(baselineDesigns).sort(),['baseline','input','led','timer']);
+});
+test('systems observations are actual signed SRAM values and UART-driven practice state',async()=>{
+  const ml=await run('ml-quantized',s=>s.replace('2,-1,4','2,-1,2'));
+  assert.equal(find(ml.values,'Actual signed weights'),'[2,-1,2]');assert.equal(find(ml.values,'Returned accumulator'),'6');
+  const auth=await run('telemetry-auth',s=>s.replace('AT+AUTH=LAB','AT+AUTH=BAD'));
+  assert.match(find(auth.values,'Observed command log'),/AT\+AUTH=BAD/);
+  assert.equal(find(auth.values,'Accepted practice records'),'[]');assert.equal(find(auth.values,'Returned ACK flag'),'0');
+  const sensor=await run('station-sensor',s=>s.replace('raw>=2000','raw>=3000'));
+  assert.equal(find(sensor.values,'ADC conversion code'),'2500');assert.equal(find(sensor.values,'UART TX category'),'"L"');
+});
+test('Thumb SRAM word inspection reads actual edited ELF data',async()=>{
+  const {buildArmModel}=await import('./arm-fixture.mjs');
+  const {ArmMachine}=await import('../site/arm/machine.mjs');
+  const {armLessons}=await import('../site/arm/lessons.mjs');
+  const l=armLessons.find(x=>x.id==='arm-memory');
+  const result=await buildArmModel(l.source.replace('.word 35','.word 23'));
+  const m=new ArmMachine(result.elf,{inspectValue:true});m.run(200);
+  assert.equal(m.reg[0],30);assert.equal(m.inspectedValue().value.value,30);
 });

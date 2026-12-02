@@ -1,4 +1,5 @@
 import {CortexM33Core} from '../vendor/rp2350js/arm.mjs';
+import {findElfSymbol} from '../elf.mjs';
 import {BoardBus,RAM,SIZE} from '../board-bus.mjs';
 // Explicit qualified encoding classes. No exception, system, FP, IT or privileged profile.
 export function allowed(h,h2){
@@ -14,8 +15,9 @@ export function allowed(h,h2){
   return (h&0xf800)===0xe000;
 }
 export class ArmMachine{
-  constructor(elf){
-    this.bus=new BoardBus(elf,{architecture:'arm'});this.steps=0;
+  constructor(elf,{inspectValue=false}={}){
+    this.bus=new BoardBus(elf,{architecture:'arm'});this.steps=0;this.valueAddress=null;
+    if(inspectValue)try{const a=findElfSymbol(elf,'value');if(a>=RAM&&a+4<=RAM+SIZE&&a%4===0)this.valueAddress=a;}catch{/* renamed or absent label */}
     const chip={logger:{debug(){},info(){},warn(){},error(){}}};
     for(const n of [1,2,4]){
       chip['readUint'+n*8]=a=>this.bus.access(a>>>0,n);
@@ -26,6 +28,7 @@ export class ArmMachine{
     this.cpu.deliverFault=()=>{throw Error('ARM exception behavior outside qualified profile');};
     this.cpu.exceptionEntry=()=>{throw Error('ARM exceptions outside qualified profile');};
   }
+  inspectedValue(){return this.valueAddress===null?{}:{value:{address:this.valueAddress,value:this.bus.access(this.valueAddress,4)}};}
   get pc(){return this.cpu.PC>>>0;}
   get reg(){return this.cpu.regs.r;}
   step(){

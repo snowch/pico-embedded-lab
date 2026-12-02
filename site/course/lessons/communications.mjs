@@ -173,7 +173,7 @@ int main(void){
     for(i=0;i<8;i++)REG(PWM+12)=wave[i]<<16;
     return REG(PWM+12)>>16;
 }`,challenge:{from:'8,12,15,12,8,4,0,4',to:'8,12,15,12,8,4,0,12',task:'Change the last amplitude to 12 and observe a final 75% programmed duty.',expect:{result:12,pwmDuty:750}},expect:{result:4,pwmDuty:250}},
-{id:'station-sensor',module:15,title:'Environmental station: sample and report',outcome:'Integrate ADC sampling, integer scaling, and an actual UART report.',explanation:'A synthetic ADC count is converted to a nominal millivolt estimate, then actual UART writes transmit a threshold category. Physical sensor accuracy remains untested.',fixture:{adc:[2500,3000,1024,0,876]},adcInput:true,budget:12000,source:uartSetup+adcSetup+`int main(void){
+{id:'station-sensor',module:15,title:'Environmental station: sample and report',outcome:'Integrate ADC sampling, a raw-count threshold, and an actual UART report.',explanation:'A synthetic ADC count is compared with a raw-count threshold, then actual UART writes transmit a threshold category. Physical sensor accuracy remains untested.',fixture:{adc:[2500,3000,1024,0,876]},adcInput:true,budget:12000,source:uartSetup+adcSetup+`int main(void){
     uart_init();unsigned raw=sample(0);
     if(raw>=2000)put('H');else put('L');
     return raw;
