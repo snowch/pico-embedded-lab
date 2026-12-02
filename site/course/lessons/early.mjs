@@ -38,6 +38,20 @@ int main(void) {
     return initialized + zeroed;
 }`,
     challenge:{from:'zeroed += 5',to:'zeroed += 8',task:'Change the increment to 8; observe the sum 20.',expect:{result:20}},expect:{result:17}},
+  {id:'compare-loop',module:1,title:'Equivalent counted loop in C and Thumb',outcome:'Compare integer arithmetic, condition branches, code size and the return register with the separate ARM exercise.',
+    explanation:'The same sum is computed by a real compiled RV32 C program and a Thumb assembly example. Compare disassembly, not physical timing.',
+    source:`int main(void){
+    unsigned n=5,sum=0;
+    while(n){sum+=n;n--;}
+    return sum;
+}`,challenge:{from:'n=5',to:'n=4',task:'Sum through 4; compare 10 with the ARM equivalent.',expect:{result:10}},expect:{result:15}},
+  {id:'compare-memory',module:1,title:'Equivalent writable SRAM word',outcome:'Contrast a compiler-generated load/add/store sequence with the ARM literal-load example.',
+    explanation:'The same initial word and final stored value occur in both model-entry ELFs. Volatile prevents the C compiler from replacing the observable memory accesses with a constant.',
+    source:`volatile unsigned value=35;
+int main(void){
+    value+=7;
+    return value;
+}`,challenge:{from:'value=35',to:'value=23',task:'Change the initial SRAM word to 23; compare a0=30 with r0=30.',expect:{result:30}},expect:{result:42}},
   {id:'led-c',module:2,title:'GPIO from bare-metal C',outcome:'Configure mux and pad before writing SIO.',
     explanation:'The volatile stores execute through the bus. The latch and enabled output together drive the virtual LED only when the pin is connected.',
     source:gpioSetup+`int main(void) {

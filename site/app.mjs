@@ -1,9 +1,10 @@
+import {assemblyHardware,renderHardware} from './course/hardware.mjs';
 import {RP2350,hex} from './rp2350.mjs';
 import {demo} from './demo.mjs';
 import {boardLessons} from './board-lessons.mjs';
 const $=id=>document.getElementById(id);
-const src=$('source');src.value=demo;
-const profiles=$('profile'), drafts=new Map([['baseline',demo]]);
+const src=$('source');src.value=demo;try{src.value=localStorage.getItem('pico-assembly:baseline')??demo;}catch{}
+const profiles=$('profile'), drafts=new Map([['baseline',src.value]]);
 let profile='baseline', generation=0;
 let machine=null,worker=null,timeout=null,faulted=false;
 function state(text){$('status').textContent=text;}
@@ -49,13 +50,13 @@ function start(run){
 $('build').onclick=()=>start(true);$('start').onclick=()=>start(false);
 $('stop').onclick=()=>{generation++;clearWorker();machine=null;render();state('Build cancelled. Build again to continue.');};
 $('step').onclick=()=>execute(1);$('run').onclick=()=>execute(2000);
-src.addEventListener('input',()=>{generation++;drafts.set(profile,src.value);clearWorker();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
-render();
+src.addEventListener('input',()=>{generation++;drafts.set(profile,src.value);try{localStorage.setItem('pico-assembly:'+profile,src.value);}catch{}clearWorker();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
+render();renderHardware($('hardware'),assemblyHardware(profile));
 
 profiles.addEventListener('change',()=>{
-  drafts.set(profile,src.value);profile=profiles.value;
+  drafts.set(profile,src.value);profile=profiles.value;renderHardware($('hardware'),assemblyHardware(profile));
   const lesson=boardLessons[profile];
-  src.value=drafts.get(profile)??lesson?.source??demo;
+  let saved;try{saved=localStorage.getItem('pico-assembly:'+profile);}catch{}src.value=drafts.get(profile)??saved??lesson?.source??demo;
   $('lesson-title').textContent=lesson?.title??'Light an LED using CPU instructions';
   $('experiment').textContent=lesson?.experiment??'Predict what happens if you change the offset of the second store from 0x18 (set) to 0x20 (clear), then build again.';
   $('explanation').textContent=lesson?.explanation??'The first store enables output on pin 25. The second store sets the output latch high. Both are writes to the SIO register bank, not ordinary SRAM. The final jump keeps the processor in a loop; the LED stays on.';

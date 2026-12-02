@@ -12,7 +12,8 @@
     "prepare:firmware": "bash tools/prepare-firmware.sh",
     "prepare:compiler": "bash tools/prepare-compiler.sh",
     "prepare:pioasm": "bash tools/prepare-pioasm.sh",
-    "prepare:arm": "bash tools/prepare-arm.sh"
+    "prepare:arm": "bash tools/prepare-arm.sh",
+    "prepare:offline": "node tools/prepare-offline.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

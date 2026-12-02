@@ -1,4 +1,5 @@
 import {uartSetup,adcSetup,spiSetup,pwmSetup} from './peripherals.mjs';
+import {dmaSetup} from './advanced.mjs';
 // These are synthetic fixtures, not collected user location or modem data.
 function nmea(body){
   let check=0;for(const c of body)check^=c.charCodeAt(0);
@@ -151,6 +152,27 @@ export const communications=[
     if(has(b,"+ACK:42"))pending=0;
     return pending;
 }`,challenge:{from:'return pending;',to:'return pending!=0;',task:'Return a Boolean pending flag; the unsent record remains queued.',expect:{result:1,telemetryCount:0}},expect:{result:42,telemetryCount:0}},
+ {id:'scope-buffer',module:15,title:'Scope project: sample, transfer and measure a buffer',outcome:'Acquire four modeled ADC readings, copy the SRAM buffer with DMA and report its span.',
+explanation:'The four readings are synthetic channel values, not a time-series from a physical scope. DMA performs actual word transfers; no ADC FIFO pacing, physical sample rate or trigger timing is claimed.',fixture:{adc:[1000,2000,3000,1500,876]},budget:12000,source:adcSetup+dmaSetup+`unsigned samples[4],capture[4];
+int main(void){
+    unsigned i,hi=0,lo=4095;
+    for(i=0;i<4;i++)samples[i]=sample(i);
+    copy(samples,capture,4);
+    for(i=0;i<4;i++){
+        unsigned x=capture[i];
+        if(x>hi)hi=x;
+        if(x<lo)lo=x;
+    }
+    return hi-lo;
+}`,challenge:{from:'return hi-lo;',to:'return hi;',task:'Return maximum amplitude instead of peak-to-peak; observe 3000.',expect:{result:3000,dmaCount:4}},expect:{result:2000,dmaCount:4}},
+{id:'synth-pwm',module:15,title:'Synth project: drive PWM from an amplitude table',outcome:'Map quantized sample values to successive PWM compare writes.',
+explanation:'The PWM register writes and final modeled duty are actual observations. This exercise does not model a DAC, paced audio sampling, speaker, filter, power or acoustic output.',budget:12000,source:pwmSetup+`unsigned wave[]={8,12,15,12,8,4,0,4};
+int main(void){
+    unsigned i;
+    pwm(15,8);
+    for(i=0;i<8;i++)REG(PWM+12)=wave[i]<<16;
+    return REG(PWM+12)>>16;
+}`,challenge:{from:'8,12,15,12,8,4,0,4',to:'8,12,15,12,8,4,0,12',task:'Change the last amplitude to 12 and observe a final 75% programmed duty.',expect:{result:12,pwmDuty:750}},expect:{result:4,pwmDuty:250}},
 {id:'station-sensor',module:15,title:'Environmental station: sample and report',outcome:'Integrate ADC sampling, integer scaling, and an actual UART report.',explanation:'A synthetic ADC count is converted to a nominal millivolt estimate, then actual UART writes transmit a threshold category. Physical sensor accuracy remains untested.',fixture:{adc:[2500,3000,1024,0,876]},adcInput:true,budget:12000,source:uartSetup+adcSetup+`int main(void){
     uart_init();unsigned raw=sample(0);
     if(raw>=2000)put('H');else put('L');

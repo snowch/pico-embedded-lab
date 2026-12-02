@@ -12,7 +12,7 @@ function failure(msg){stop();clear();status('Build failed.');$('diagnostics').te
 function download(id,bytes,type='application/octet-stream'){
   const url=URL.createObjectURL(new Blob([bytes],{type}));urls.push(url);$(id).href=url;
 }
-function changed(){stop();clear();status('Build the edited source to generate new artifacts.');}
+function changed(){try{localStorage.setItem('pico-physical-source',src.value);}catch{}stop();clear();status('Build the edited source to generate new artifacts.');}
 $('build').onclick=()=>{
   stop();clear();const builtSource=src.value;status('Building physical-target firmware locally with GNU WebAssembly…');
   let w;
@@ -37,6 +37,6 @@ src.addEventListener('input',changed);
 window.addEventListener('pagehide',()=>{stop();clear();});
 try{
   const r=await fetch('./program.S');if(!r.ok)throw Error('Starter unavailable');
-  starter=await r.text();src.value=starter;src.disabled=$('build').disabled=$('restore').disabled=false;
+  starter=await r.text();let draft;try{draft=localStorage.getItem('pico-physical-source');}catch{}src.value=draft??starter;src.disabled=$('build').disabled=$('restore').disabled=false;
   status('Ready to build locally.');
 }catch(e){status(e.message);}

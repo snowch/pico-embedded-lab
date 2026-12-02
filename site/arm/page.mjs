@@ -1,3 +1,4 @@
+import {armHardware,renderHardware} from '../course/hardware.mjs';
 import {armLessons,observeArm} from './lessons.mjs';
 const $=id=>document.getElementById(id),source=$('source');
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
@@ -31,7 +32,7 @@ function build(run){
 }
 function save(){try{localStorage.setItem('pico-arm:'+lesson.id,source.value);}catch{}}
 function select(id){const next=armLessons.find(l=>l.id===id);if(!next)return;reset();lesson=next;let draft;try{draft=localStorage.getItem('pico-arm:'+id);}catch{}source.value=draft??lesson.source;$('lesson').value=id;
-  $('title').textContent=lesson.title;$('outcome').textContent=lesson.outcome;$('challenge').textContent='Try it: '+lesson.challenge.task;$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');}
+  $('title').textContent=lesson.title;renderHardware($('hardware'),armHardware(lesson));$('outcome').textContent=lesson.outcome;$('challenge').textContent='Try it: '+lesson.challenge.task;$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');}
 for(const l of armLessons)$('lesson').append(new Option(l.title,l.id));
 $('lesson').onchange=()=>{save();select($('lesson').value);};$('build').onclick=()=>build(true);$('start').onclick=()=>build(false);$('step').onclick=()=>execute(1);$('run').onclick=()=>execute(200);$('cancel').onclick=()=>{reset();status('Cancelled.');};
 $('restore').onclick=()=>{source.value=lesson.source;save();reset();status('Restored starter.');};source.oninput=()=>{save();reset();status('Source changed. Build again.');};

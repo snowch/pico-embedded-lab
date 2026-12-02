@@ -2,15 +2,19 @@
 
 **From CPU instructions to real-world embedded applications.**
 
-[Open the lab](https://snowch.github.io/pico-embedded-lab/) · [Curriculum and technical roadmap](docs/roadmap.md)
+[Open the lab](https://snowch.github.io/pico-embedded-lab/) · [Curriculum and technical roadmap](docs/roadmap.md) · [All labs](https://snowch.github.io/labs)
 
 A project-led embedded systems course for Raspberry Pi Pico 2 (RP2350), blending C, ARM and RISC-V assembly, and PIO. The intended browser-first workflow compiles locally on mobile and desktop, runs on a functional virtual board where supported, and ultimately exports hardware-ready UF2 firmware.
 
-## Current implementation: first functional slice
+## Current implementation and qualification
 
-The first lab uses the actual GNU assembler and linker compiled to WebAssembly, generating a real RV32I ELF in the browser. A single-core instruction emulator loads ELF segments in SRAM and executes machine code with observed registers and SIO GPIO0–31 register effects. The LED indicator is driven by those effects, not source matching or scripted results. Learners can change the program, run it or single-step it.
+- [Course](https://snowch.github.io/pico-embedded-lab/course/): 62 canonical executable RV32 C, assembly and PIO labs across all 16 modules; [ARM comparisons](https://snowch.github.io/pico-embedded-lab/arm/): five selected Cortex-M33/Thumb exercises.
+- Genuine self-hosted WASM TinyCC RV32, GNU RV32/RV32IMAC and ARM assemblers/linkers/disassemblers, and SDK pioasm. Edited source produces real object/ELF bytes and real machine instructions execute on explicitly bounded functional models.
+- 51 RV32 course labs have separately SDK-linked physical-target candidate UF2 builds (shared source or explicitly designated physical serial replay/analogue setup). The original firmware page remains an independent SDK-backed assembly builder.
+- Obtain the complete learning runtime with **Prepare offline use**, then compile and run without a server or network. The canonical project JSON preserves C, assembly, PIO and virtual inputs.
+- Each lab has visible hardware requirements and a [qualification matrix](site/coverage/). See [release qualification and outstanding gates](docs/release-qualification.md).
 
-**Not a full RP2350 emulator:** the model starts at the linked program entry with SIO pin mux/pads assumed configured, not at reset. It has no boot ROM, flash execution, ARM, interrupts, physical timing, DMA, PIO, USB or other peripherals. The virtual ELF cannot be flashed. Physical builds, C and ARM toolchains are separate planned milestones. No hardware-validation claim is made.
+**Not a full RP2350 emulator or verified physical course.** Physical execution, real USB transfer, timing, power and external devices have not been independently observed. A model-entry ELF is not flashable. Eleven RV32 and all five ARM comparison labs still lack matched physical candidate profiles; all 67 connected-board acceptance rows remain open. The broader boot ROM, flash execution, clocks, interrupt controller, security and electrical/timing behaviors remain outside qualified model scope. The implementation is submitted for consolidated review, not described as complete against the mandatory dual-target gate.
 
 ## Develop
 
@@ -23,6 +27,7 @@ npm run prepare:arm
 npm run prepare:firmware
 npm run prepare:compiler
 npm run prepare:pioasm
+npm run prepare:offline
 npm test
 npx playwright install --with-deps chromium
 npm run test:browser

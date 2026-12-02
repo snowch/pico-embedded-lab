@@ -81,3 +81,16 @@ test('synthetic GNSS chunks and modem responses depend on executed UART code',as
   await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
   await lesson.selectOption('station-storage');await build.click();await expect(result).toHaveText('0x00000082');
 });
+test('project roundtrip restores edited C, assembly/PIO and virtual inputs without stale artifacts',async({page})=>{
+  await page.goto('/course/?lab=pio-wave');
+  const editor=page.getByLabel('Editable PIO assembly'),original=await editor.inputValue(),edited=original.replace('set pins, 1 [3]','set pins, 0 [3]');
+  await editor.fill(edited);
+  const promise=page.waitForEvent('download');await page.getByRole('button',{name:'Export project JSON'}).click();const downloaded=await promise;
+  const path=await downloaded.path();
+  await page.getByRole('button',{name:'Restore starter'}).click();await expect(editor).toHaveValue(original);
+  await page.getByLabel('Import project JSON').setInputFiles(path);
+  await expect(page.locator('#project-status')).toContainText('Project imported');await expect(editor).toHaveValue(edited);
+  await page.getByRole('button',{name:'Build & run'}).click();
+  await expect(page.locator('#status')).toContainText('Paused after');await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
+  await page.getByLabel('Choose a lab').selectOption('scope-buffer');await page.getByRole('button',{name:'Build & run'}).click();await expect(page.locator('#result')).toHaveText('0x000007d0');await expect(page.locator('#advanced-detail')).toContainText('DMA transfers: 4');
+});

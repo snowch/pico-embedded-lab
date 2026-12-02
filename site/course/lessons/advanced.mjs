@@ -1,5 +1,5 @@
 import {gpioSetup} from './early.mjs';
-const dmaSetup=`#define REG(a) (*(volatile unsigned *)(a))
+export const dmaSetup=`#define REG(a) (*(volatile unsigned *)(a))
 #define DMA 0x50000000u
 static void copy(unsigned *src,unsigned *dst,unsigned count) {
     REG(0x40023000u)=4;

@@ -17,6 +17,11 @@ self.onmessage=async({data:source})=>{
     ]);
     let pio,pb;
     if(source.pioSource){const module=await import('../vendor/pioasm/pioasm.mjs');pio=module.default;pb=await load('../vendor/pioasm/pioasm.wasm');}
+    if(source.target==='physical'){
+      const [{buildPhysicalC},runtime,script]=await Promise.all([import('./build-physical.mjs'),load('../vendor/pico2/runtime.o'),fetch('../vendor/pico2/runtime.ld').then(r=>{if(!r.ok)throw Error('SDK linker script unavailable');return r.text();})]);
+      const result=await buildPhysicalC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb,runtime,script});
+      postMessage(result,[result.elf.buffer,result.object.buffer,result.firmware.buffer]);return;
+    }
     const result=await buildC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb});
     postMessage(result,[result.elf.buffer,result.object.buffer]);
   }catch(e){postMessage({error:String(e.message||e)});}

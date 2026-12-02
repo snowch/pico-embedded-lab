@@ -4,7 +4,7 @@ export const armLessons=[
     adds r0,#21
 hold: b hold
 `,expect:{result:42},challenge:{task:'Change the second addend to 9; observe r0 = 30.',from:'adds r0,#21',to:'adds r0,#9',expect:{result:30}}},
-{id:'arm-loop',title:'Compare condition flags and loop branches',outcome:'Thumb SUBS updates NZCV; BNE checks Z rather than comparing two explicit registers.',compare:'counter',source:prefix+`    movs r0,#0
+{id:'arm-loop',title:'Compare condition flags and loop branches',outcome:'Thumb SUBS updates NZCV; BNE checks Z rather than comparing two explicit registers.',compare:'compare-loop',source:prefix+`    movs r0,#0
     movs r1,#5
 loop:
     adds r0,r1
@@ -12,17 +12,17 @@ loop:
     bne loop
 hold: b hold
 `,expect:{result:15},challenge:{task:'Sum 1 through 4 instead; observe r0 = 10.',from:'movs r1,#5',to:'movs r1,#4',expect:{result:10}}},
-{id:'arm-call',title:'Compare calls and stack conventions',outcome:'BL writes LR and a callee returns with BX LR. Save and restore selected registers on the stack; r0/r1 carry arguments.',compare:'abi-mixed',source:prefix+`    movs r0,#20
-    movs r1,#22
-    bl add_pair
+{id:'arm-call',title:'Compare calls and stack conventions',outcome:'BL writes LR and a callee returns with BX LR. Save and restore selected registers on the stack; r0/r1 carry arguments.',compare:'abi-mixed',source:prefix+`    movs r0,#52
+    movs r1,#10
+    bl difference
 hold: b hold
 .thumb_func
-add_pair:
+difference:
     push {r4,lr}
-    adds r4,r0,r1
+    subs r4,r0,r1
     adds r0,r4,#0
     pop {r4,pc}
-`,expect:{result:42},challenge:{task:'Change the second argument to 10; observe r0 = 30.',from:'movs r1,#22',to:'movs r1,#10',expect:{result:30}}},
+`,expect:{result:42},challenge:{task:'Change the second argument to 20; observe r0 = 32.',from:'movs r1,#10',to:'movs r1,#20',expect:{result:32}}},
 {id:'arm-gpio',title:'Configure the same RP2350 GPIO on ARM',outcome:'Compare the same reset, pad, mux, and SIO addresses against the RISC-V model. This is a post-setup SRAM program, not bootable ARM firmware.',compare:'led-c',source:prefix+`    ldr r1,=0x40023000
     movw r0,#0x240
     str r0,[r1]
@@ -41,7 +41,7 @@ add_pair:
 hold: b hold
 .ltorg
 `,expect:{led:true},challenge:{task:'Use the SIO clear alias instead of set; the modeled LED stays off.',from:'[r1,#0x18]',to:'[r1,#0x20]',expect:{led:false}}},
-{id:'arm-memory',title:'Use Thumb SRAM loads and stores',outcome:'A data pointer identifies an SRAM word. Compare real load/store instructions and section sizes in the artifact.',compare:'memory-layout',source:prefix+`    ldr r1,=value
+{id:'arm-memory',title:'Use Thumb SRAM loads and stores',outcome:'A data pointer identifies an SRAM word. Compare real load/store instructions and section sizes in the artifact.',compare:'compare-memory',source:prefix+`    ldr r1,=value
     ldr r0,[r1]
     adds r0,#7
     str r0,[r1]

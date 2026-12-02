@@ -59,3 +59,10 @@ One complete runnable program and a meaningful edit, question, observed result a
 - Pico SDK: https://github.com/raspberrypi/pico-sdk
 - RISC-V Assembly Lab: https://github.com/snowch/riscv-assembly-lab
 - Pico 2 existing browser firmware builder: https://github.com/snowch/riscv-assembly-lab/tree/main/site/pico2
+
+
+## Mandatory cross-cutting gates (owner clarifications #16 and #17)
+
+A lab is not fully qualified solely because its virtual starter and challenge pass. Record separately: browser-local toolchain, offline fresh build, virtual result, physical-target candidate and independent connected-board observations. Physical and virtual profiles may share source but must identify target-specific startup, external devices and fixture substitutions. Model-only ELFs are not flashable. Every lab shows virtual/physical hardware requirements before the experiment, variant, components, wiring where supported, setup and unverified evidence. Missing matching physical profiles remain open, not silently simulated.
+
+The [release qualification ledger](release-qualification.md) and generated [per-lab matrix](../site/coverage/index.html) are the current evidence overview.

@@ -2,3 +2,5 @@
 @media(max-width:740px){.course-layout{display:block}.course-layout aside #module-nav{display:none}.course-layout aside{margin-bottom:18px}.lesson textarea{min-height:330px}.lesson .panels{grid-template-columns:1fr}.lesson .flow strong{overflow-wrap:anywhere}.lesson .flow{gap:4px}.lesson h3{margin-top:18px}}
 #adc-panel{margin:12px 0}#adc-input{width:min(260px,80%);vertical-align:middle;margin-right:10px}#fixture-detail{overflow-wrap:anywhere}#pwm-wave{width:100%;max-width:320px;color:var(--accent);background:var(--card);border:1px solid var(--border);border-radius:6px}
 .lesson #pio{min-height:170px}#pio-wave{width:100%;max-width:320px;color:var(--accent);background:var(--card);border:1px solid var(--border);border-radius:6px}
+
+#import-project{max-width:100%;align-self:center}#import-project::file-selector-button{font:inherit;padding:9px;min-height:44px}#project-status:empty{display:none}
