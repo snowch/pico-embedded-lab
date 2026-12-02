@@ -47,7 +47,7 @@ low:
   },
   timer:{
     title:'Poll a modeled timer',
-    experiment:'Run and watch the LED toggle as the program waits for 64 modeled ticks. Change 64 to 128; step or run again. These are instruction ticks, not measured microseconds.',
+    experiment:'Click Build & run with li t4, 64 (2,000 instructions). Note the total LED transitions and last interval below the editor. Change li t4, 64 to li t4, 128 and click Build & run again for the identical budget from reset. Compare the count and interval: a longer wait gives fewer transitions. Loop and GPIO instructions add overhead. These are modeled instruction ticks, not hardware microseconds.',
     explanation:'TIMER0 raw low register advances by one virtual tick per successfully executed instruction once released from reset. The program compares elapsed unsigned ticks and XORs the LED latch. No RP2350 clock-tree or cycle-accuracy claim is made.',
     source:head+setup+`    li t2, 0x40023000
     li t3, 0x800000

@@ -1,0 +1,106 @@
+diff --git a/src/riscv/cpu.ts b/src/riscv/cpu.ts
+--- a/src/riscv/cpu.ts
++++ b/src/riscv/cpu.ts
+@@ -175,6 +175,13 @@
+   readonly csrs = new Uint32Array(0x1000);
+   pc = 0;
+   next_pc = 0;
++  // An address of zero is a valid architectural control-transfer target.
++  private next_pc_pending = false;
++
++  private schedulePC(target: number) {
++    this.next_pc = target >>> 0;
++    this.next_pc_pending = true;
++  }
+   cycles: Int53 = 0; // avoids int32_t overflow past ~2.15B cycles
+   // Performance counters, backed by their own Int53 counters (exact to 2^53, like
+   // `cycles`) split into low/high halves at the CSR boundary. MCOUNTINHIBIT gates
+@@ -286,6 +293,8 @@
+   reset() {
+     // Hazard3 hardware reset vector: fixed address, unlike ARM's VTOR table.
+     this.pc = RISCV_RESET_VECTOR;
++    this.next_pc = 0;
++    this.next_pc_pending = false;
+     // Clear parked wfi/wfe state, or a reset mid-wfi leaves the core frozen:
+     // executeInstruction() checks `waiting` before fetching (matches
+     // CortexM33Core.reset()'s equivalent).
+@@ -321,7 +330,8 @@
+     s.i32array(this.regs, 32);
+     s.u32array(this.csrs, 0x1000);
+     this.pc = s.i32(this.pc);
+-    this.next_pc = s.i32(this.next_pc);
++    this.next_pc = s.i32(this.next_pc) >>> 0;
++    this.next_pc_pending = s.bool(this.next_pc_pending);
+     this.cycles = s.i53(this.cycles);
+     this.mcycle = s.i53(this.mcycle);
+     this.minstret = s.i53(this.minstret);
+@@ -555,7 +565,7 @@
+         // JALR always clears bit 0 of the target
+         const target = (this.getRegister(s1) + ((imm << 20) >> 20)) & ~1; // sx12
+         this.setRegister(r, this.pc + this.inst_length);
+-        this.next_pc = target;
++        this.schedulePC(target);
+         this.cycles++;
+         break;
+       }
+@@ -563,7 +573,7 @@
+         const link = this.pc + this.inst_length;
+         this.setRegister(r, link);
+         checkTraceMagic(this, link);
+-        this.next_pc = this.pc + ((imm << 11) >> 11); // sx21
++        this.schedulePC(this.pc + ((imm << 11) >> 11)); // sx21
+         this.cycles++;
+         break;
+       }
+@@ -595,9 +605,10 @@
+         throw Error(`Unhandled tag ${tag} at PC 0x${this.pc.toString(16)}`);
+     }
+
+-    if (this.next_pc != 0) {
++    if (this.next_pc_pending) {
+       this.pc = this.next_pc;
+       this.next_pc = 0;
++      this.next_pc_pending = false;
+       this.did_just_jump = true;
+     } else {
+       this.pc += this.inst_length;
+@@ -967,7 +978,7 @@
+     else if (tag === T_BGE) taken = this.getRegister(s1) >= this.getRegister(s2);
+     else if (tag === T_BLTU) taken = this.getRegisterU(s1) < this.getRegisterU(s2);
+     else taken = this.getRegisterU(s1) >= this.getRegisterU(s2);
+-    if (taken) this.next_pc = this.pc + imm;
++    if (taken) this.schedulePC(this.pc + imm);
+     this.h3_branch_cycles(taken);
+   }
+
+@@ -980,7 +991,7 @@
+       mstatus |= (mstatus >>> 4) & 0b1000;
+       mstatus |= 1 << 7;
+       this.setCSR(0x300, mstatus, 0);
+-      this.next_pc = this.getCSR(0x341, 0);
++      this.schedulePC(this.getCSR(0x341, 0));
+       this.cycles++;
+       this.updateMEICONTEXT_priority_restore();
+       this.interruptsUpdated = true;
+@@ -1057,7 +1068,7 @@
+       this.setRegisterU(2, sp + stack_adj);
+       if (tag === T_CM_POPRETZ) this.setRegister(10, 0);
+       if (tag === T_CM_POPRET || tag === T_CM_POPRETZ) {
+-        this.next_pc = this.getRegister(1) & ~1; // implicit ret = jalr x0, 0(ra)
++        this.schedulePC(this.getRegister(1) & ~1); // implicit ret = jalr x0, 0(ra)
+         this.cycles++;
+       }
+     } else {
+@@ -1299,10 +1310,11 @@
+       target = mtvec & ~0b11; // exception or direct-mode interrupt
+     }
+     if (fromStep) {
+-      this.next_pc = target;
++      this.schedulePC(target);
+     } else {
+       this.pc = target;
+       this.next_pc = 0;
++      this.next_pc_pending = false;
+     }
+     this.cycles += 2;
+   }

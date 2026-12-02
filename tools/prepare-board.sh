@@ -12,11 +12,11 @@ fi
 test "$(git -C "$src" rev-parse HEAD)" = "$ref"
 mkdir -p site/vendor/rp2350js
 # Build from a disposable archive of exactly the pinned commit. Local compatibility
-# patch fixes RV32UI sltiu negative-immediate comparison (sign-extend, then unsigned).
+# patches fix RV32UI SLTIU sign extension and explicit pending PC transfers (#14).
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
 git -C "$src" archive HEAD src | tar -x -C "$build"
-(cd "$build" && patch -p1 < "$OLDPWD/tools/patches/rp2350js-sltiu.patch")
+(cd "$build" && patch -p1 < "$OLDPWD/tools/patches/rp2350js-sltiu.patch" && patch -p1 < "$OLDPWD/tools/patches/rp2350js-zero-transfer.patch")
 # CPU-only entrypoint avoids upstream boot ROM binaries, Node CLI, and unqualified peripherals.
 (cd "$build" && "$OLDPWD/node_modules/.bin/esbuild" src/riscv/cpu.ts --bundle --platform=browser --format=esm --target=es2022 --outfile="$OLDPWD/site/vendor/rp2350js/cpu.mjs")
 cp "$src/LICENSE" site/vendor/rp2350js/LICENSE

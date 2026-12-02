@@ -91,3 +91,28 @@ test('strict unsupported MMIO/ISA rejection and deterministic fresh reset',async
   }
   const fresh=await make();assert.equal(fresh.led,false);assert.equal(fresh.out,0);assert.equal(fresh.steps,0);
 });
+test('timer delay edit yields actual transition intervals and cumulative counts beyond bounded trace',async()=>{
+  const fast=await program(boardLessons.timer.source), slow=await program(boardLessons.timer.source.replace('li t4, 64','li t4, 128'));
+  for(const m of [fast,slow]){
+    m.run(2000);
+    assert.equal(m.bus.modelTicks,2000);
+    const t=m.bus.ledTimeline;
+    assert.ok(t.count>0&&t.recent.length<=16);
+    assert.equal(t.recent.at(-1).tick,t.lastTick);
+    assert.equal(t.recent.at(-1).level,m.led);
+    for(let i=1;i<t.recent.length;i++){
+      assert.notEqual(t.recent[i].level,t.recent[i-1].level);
+      assert.equal(t.recent[i].delta,t.recent[i].tick-t.recent[i-1].tick);
+      assert.ok(t.recent[i].delta>0);
+    }
+    const writes=m.trace.filter(x=>x.address===SIO+0x28);
+    assert.equal(writes.at(-1).tick,t.lastTick);
+    assert.equal(writes.at(-1).led,m.led);
+  }
+  const a=fast.bus.ledTimeline,b=slow.bus.ledTimeline;
+  assert.ok(a.count>b.count);assert.ok(b.lastInterval>a.lastInterval);
+  assert.ok(a.lastInterval>=64&&a.lastInterval<80);
+  assert.ok(b.lastInterval>=128&&b.lastInterval<144);
+  fast.run(2000);assert.ok(a.count>32);assert.equal(a.recent.length,16);assert.equal(fast.trace.length,32);
+  assert.equal(fast.bus.modelTicks,4000);
+});

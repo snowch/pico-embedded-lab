@@ -14,8 +14,11 @@ Hazard3 CPU source from [rp2350js b0d4cd44](https://github.com/c1570/rp2350js/tr
 [MIT license](vendor/rp2350js/LICENSE). Only the CPU entrypoint and its
 dependencies are bundled; boot ROM, server, CLI, and upstream chip/peripheral
 implementations are not included. Build with `npm run prepare:board`.
-One local source patch (`tools/patches/rp2350js-sltiu.patch`) corrects SLTIU
+The first local source patch (`tools/patches/rp2350js-sltiu.patch`) corrects SLTIU
 negative-immediate sign extension, identified by upstream RV32UI test 8.
+A second reproducible patch (`tools/patches/rp2350js-zero-transfer.patch`)
+separates pending control transfers from their numeric destination; PC zero
+is a valid target, not a fallthrough sentinel (#14).
 
 The separate physical-target firmware builder reuses the sister lab's
 `build.js`, `uf2.js`, Pico SDK 2.3.1 runtime object and linker script, and

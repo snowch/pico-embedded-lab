@@ -24,6 +24,9 @@ export class BoardBus {
     this.external=new Int8Array(32).fill(-1); // -1 = floating; otherwise ideal digital drive
     this.reset=RESET_MASK;
     this.out=0;this.oe=0;this.ticks=0n;this.paused=false;
+    // Separate monotonic model clock from resettable/pausable TIMER0.
+    // A write is stamped with the number of completed instruction ticks.
+    this.modelTicks=0;this.ledTimeline={count:0,lastTick:null,lastInterval:null,recent:[]};this.observedLed=false;
     this.trace=[];this.pc=this.entry;this.currentCore=0;this.platformTimerEnabled=false;this.mtime=0n;this.mtimecmp=[0xffffffffffffffffn,0xffffffffffffffffn];this.mtimectrl=0xd;this.devices=new Peripherals(this);this.advanced=new AdvancedDevices(this);
   }
   get resetDone(){return U(~this.reset&RESET_MASK);}
@@ -46,7 +49,7 @@ export class BoardBus {
     if(!Number.isInteger(pin)||pin<0||pin>31||![null,false,true].includes(level))throw Error('Invalid GPIO input');
     this.external[pin]=level===null?-1:+level;
   }
-  tick(){if(this.available(TIMER_RESET)&&!this.paused)this.ticks=BigInt.asUintN(64,this.ticks+1n);if(this.platformTimerEnabled&&(this.mtimectrl&1))this.mtime=BigInt.asUintN(64,this.mtime+1n);this.devices.tick();this.advanced.tick();}
+  tick(){this.modelTicks++;if(this.available(TIMER_RESET)&&!this.paused)this.ticks=BigInt.asUintN(64,this.ticks+1n);if(this.platformTimerEnabled&&(this.mtimectrl&1))this.mtime=BigInt.asUintN(64,this.mtime+1n);this.devices.tick();this.advanced.tick();this.observeLedTransition();}
   setReset(value){
     const next=U(value)&RESET_MASK;
     if((next^this.reset)&~SUPPORTED_RESETS)throw Error('Unsupported reset block change');
@@ -117,8 +120,17 @@ export class BoardBus {
     if(advanced!==undefined)return write?undefined:advanced;
     throw Error('Unimplemented address '+hex(a));
   }
+  observeLedTransition(){
+    const level=this.led;if(level===this.observedLed)return;
+    this.observedLed=level;
+    const t=this.ledTimeline,tick=this.modelTicks,delta=t.lastTick===null?null:tick-t.lastTick;
+    t.count++;t.lastTick=tick;t.lastInterval=delta;
+    t.recent.push({tick,level,delta});
+    if(t.recent.length>16)t.recent.shift();
+  }
   record(address,value,field,result){
-    this.trace.push({pc:this.pc,address,value:U(value),field,op:'write',result:U(result),led:this.led});
+    this.observeLedTransition();
+    this.trace.push({pc:this.pc,tick:this.modelTicks,address,value:U(value),field,op:'write',result:U(result),led:this.led});
     if(this.trace.length>32)this.trace.shift();
   }
 }

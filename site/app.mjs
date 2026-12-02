@@ -17,12 +17,17 @@ function render(){
   $('led').setAttribute('aria-label',m?.led?'LED on':'LED off');
   $('led-label').textContent=m?.led?'ON':'OFF';
   $('registers').textContent=m?['PC '+hex(m.pc),'Instructions '+m.steps,...[0,2,5,6,7,10,11].map(i=>'x'+i+'  '+hex(m.reg[i]))].join('\n'):'Not built';
-  $('trace').textContent=m?.trace.length?m.trace.map(t=>hex(t.address)+'  '+t.op+' '+hex(t.value)+'\n  '+t.field+' = '+hex(t.result)).join('\n'):'No writes yet';
+  $('trace').textContent=m?.trace.length?m.trace.map(t=>(t.tick!==undefined?'tick '+t.tick+' · ':'')+hex(t.address)+'  '+t.op+' '+hex(t.value)+'\n  '+t.field+' = '+hex(t.result)).join('\n'):'No writes yet';
   $('step').disabled=$('run').disabled=!m||!!worker||faulted;
   $('stop').disabled=!worker;
   const b=m?.bus;
   $('pin-details').hidden=profile==='baseline';
   $('pin-details').textContent=b?'GPIO25 mux '+b.pin(25).mux+' · pad '+hex(b.pin(25).pad)+' · drive '+(b.pin(25).output?'enabled':'disabled')+' · timer ticks '+b.ticks:'Build to inspect GPIO configuration.';
+  const timeline=b?.ledTimeline;
+  $('timer-observation').hidden=profile!=='timer';
+  $('timer-transition-count').textContent=String(timeline?.count??0);
+  $('timer-last-interval').textContent=timeline?.lastInterval===null||!timeline?'—':String(timeline.lastInterval);
+  $('timer-recent').textContent=timeline?.recent.length?timeline.recent.map(e=>'tick '+e.tick+' · LED '+(e.level?'ON':'OFF')+' · Δ '+(e.delta===null?'—':e.delta)).join('\n'):'No LED transitions yet.';
   $('switch').disabled=!b||faulted;
 }
 function execute(count){if(!machine||faulted)return;try{machine.run(count);state('Paused after '+machine.steps+' instructions. Run more or single-step.');}catch(e){state('Execution stopped: '+e.message);faulted=true;render();return;}render();}
