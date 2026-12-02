@@ -10,11 +10,11 @@ A project-led embedded systems course for Raspberry Pi Pico 2 (RP2350), blending
 
 - [Course](https://snowch.github.io/pico-embedded-lab/course/): 62 canonical executable RV32 C, assembly and PIO labs across all 16 modules; [ARM comparisons](https://snowch.github.io/pico-embedded-lab/arm/): five selected Cortex-M33/Thumb exercises.
 - Genuine self-hosted WASM TinyCC RV32, GNU RV32/RV32IMAC and ARM assemblers/linkers/disassemblers, and SDK pioasm. Edited source produces real object/ELF bytes and real machine instructions execute on explicitly bounded functional models.
-- 51 RV32 course labs have separately SDK-linked physical-target candidate UF2 builds (shared source or explicitly designated physical serial replay/analogue setup). The original firmware page remains an independent SDK-backed assembly builder.
+- 51 RV32 course labs have separately SDK-linked physical-target candidate UF2 builds (shared source or explicitly designated physical serial replay/analogue setup). All five ARM comparisons and four additional baseline assembly experiments now have matched separate SDK-linked physical candidates (56 of 67 canonical labs, plus four baseline experiments). The independent SDK-backed assembly builder remains available.
 - Obtain the complete learning runtime with **Prepare offline use**, then compile and run without a server or network. The canonical project JSON preserves C, assembly, PIO and virtual inputs.
 - Each lab has visible hardware requirements and a [qualification matrix](site/coverage/). See [release qualification and outstanding gates](docs/release-qualification.md).
 
-**Not a full RP2350 emulator or verified physical course.** Physical execution, real USB transfer, timing, power and external devices have not been independently observed. A model-entry ELF is not flashable. Eleven RV32 and all five ARM comparison labs still lack matched physical candidate profiles; all 67 connected-board acceptance rows remain open. The broader boot ROM, flash execution, clocks, interrupt controller, security and electrical/timing behaviors remain outside qualified model scope. The implementation is submitted for consolidated review, not described as complete against the mandatory dual-target gate.
+**Not a full RP2350 emulator or verified physical course.** Physical execution, real USB transfer, timing, power and external devices have not been independently observed. A model-entry ELF is not flashable. Eleven RV32 canonical labs still lack matched physical candidate profiles; all 67 canonical and four baseline connected-board acceptance rows remain open. The broader boot ROM, flash execution, clocks, interrupt controller, security and electrical/timing behaviors remain outside qualified model scope. The merged course and subsequent physical candidate batches are not described as complete against the mandatory dual-target gate.
 
 ## Develop
 
@@ -39,7 +39,7 @@ The prepared toolchain is pinned to the RISC-V Assembly Lab source revision and 
 
 See [foundation qualification, coverage and reuse plan](docs/foundation-qualification.md) for the independent instruction vectors, SDK register checks, browser matrix and hardware limitations.
 
-The optional first virtual-board profile reuses a pinned Hazard3 CPU and a qualified reset/GPIO/timer subset. See [the virtual-board coverage and evidence plan](docs/virtual-board.md). Select the GPIO or timer programs in the lab; the reference SIO-only demo remains separately available. All builds still target the virtual program-entry harness, not a hardware firmware image.
+The optional first virtual-board profile reuses a pinned Hazard3 CPU and a qualified reset/GPIO/timer subset. See [the virtual-board coverage and evidence plan](docs/virtual-board.md). Select the GPIO or timer programs in the lab; the reference SIO-only demo remains separately available. The ordinary virtual build still targets the program-entry harness; the separate matched physical candidate button uses SDK startup and exports a different ELF and UF2.
 
 The [physical firmware builder](https://snowch.github.io/pico-embedded-lab/firmware/) is implemented separately from the virtual board (available after the corresponding Pages deployment). See [software qualification, native comparator and physical evidence protocol](docs/physical-firmware.md). Physical execution remains unverified.
 

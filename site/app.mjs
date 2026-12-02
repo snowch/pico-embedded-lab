@@ -1,3 +1,4 @@
+import {physicalRvAssembly} from './firmware/assembly-profiles.mjs';
 import {assemblyHardware,renderHardware} from './course/hardware.mjs';
 import {RP2350,hex} from './rp2350.mjs';
 import {demo} from './demo.mjs';
@@ -6,7 +7,7 @@ const $=id=>document.getElementById(id);
 const src=$('source');src.value=demo;try{src.value=localStorage.getItem('pico-assembly:baseline')??demo;}catch{}
 const profiles=$('profile'), drafts=new Map([['baseline',src.value]]);
 let profile='baseline', generation=0;
-let machine=null,worker=null,timeout=null,faulted=false;
+let machine=null,worker=null,timeout=null,faulted=false,urls=[];
 function state(text){$('status').textContent=text;}
 function render(){
   const m=machine;
@@ -32,11 +33,13 @@ function render(){
 }
 function execute(count){if(!machine||faulted)return;try{machine.run(count);state('Paused after '+machine.steps+' instructions. Run more or single-step.');}catch(e){state('Execution stopped: '+e.message);faulted=true;render();return;}render();}
 function clearWorker(){worker?.terminate();worker=null;clearTimeout(timeout);}
-function start(run){
-  const revision=++generation;clearWorker();machine=null;faulted=false;render();$('diagnostics').hidden=true;$('diagnostics').textContent='';
-  state('Compiling with GNU assembler and linker in WebAssembly…');
-  let w;
-  try{w=new Worker('./build-worker.js');}catch(e){state('Could not start build worker: '+e.message);return;}
+function clearArtifacts(){for(const u of urls)URL.revokeObjectURL(u);urls=[];$('physical-artifact').hidden=true;for(const id of ['physical-uf2','physical-elf','physical-object','physical-source'])$(id).removeAttribute('href');}
+function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
+function start(run,physical=false){
+  const revision=++generation;clearWorker();clearArtifacts();machine=null;faulted=false;render();$('diagnostics').hidden=true;$('diagnostics').textContent='';
+  state(physical?'Building SDK-backed physical candidate in WebAssembly…':'Compiling with GNU assembler and linker in WebAssembly…');
+  let w,fullSource;
+  try{if(physical)fullSource=physicalRvAssembly(profile,src.value);w=new Worker(physical?'./firmware/build-worker.js':'./build-worker.js');}catch(e){state('Could not start build worker: '+e.message);return;}
   worker=w;render();
   const fail=msg=>{if(worker!==w)return;clearWorker();state(msg);render();};
   w.onerror=e=>fail('Build worker failed: '+e.message);
@@ -44,18 +47,25 @@ function start(run){
   w.onmessage=async({data})=>{
     if(worker!==w)return;clearWorker();
     if(data.error){state('Build failed.');$('diagnostics').textContent=data.error;$('diagnostics').hidden=false;render();return;}
-    try{const Machine=profile==='baseline'?RP2350:(await import('./board-machine.mjs')).BoardMachine;
+    try{
+      if(physical){
+        download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',fullSource,'text/plain');
+        $('physical-inspection').textContent=data.inspection;$('physical-artifact').hidden=false;
+        if(data.diagnostics?.trim()){$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=false;}
+        state('Physical-target candidate built. Connected-board execution unverified.');render();return;
+      }
+      const Machine=profile==='baseline'?RP2350:(await import('./board-machine.mjs')).BoardMachine;
       if(revision!==generation)return;
       machine=new Machine(data.elf);
       if(machine.bus)machine.setInput(3,$('switch').value==='high');if(data.diagnostics?.trim()){$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=false;}state('Built actual ELF32. Paused at entry.');if(run)execute(2000);else render();}
     catch(e){if(revision!==generation)return;state(e.message);machine=null;render();}
   };
-  w.postMessage(src.value);
+  w.postMessage(physical?{source:fullSource,inspectionSymbol:'lab_main'}:src.value);
 }
-$('build').onclick=()=>start(true);$('start').onclick=()=>start(false);
-$('stop').onclick=()=>{generation++;clearWorker();machine=null;render();state('Build cancelled. Build again to continue.');};
+$('build').onclick=()=>start(true);$('physical-build').onclick=()=>start(false,true);$('start').onclick=()=>start(false);
+$('stop').onclick=()=>{generation++;clearWorker();clearArtifacts();machine=null;render();state('Build cancelled. Build again to continue.');};
 $('step').onclick=()=>execute(1);$('run').onclick=()=>execute(2000);
-src.addEventListener('input',()=>{generation++;drafts.set(profile,src.value);try{localStorage.setItem('pico-assembly:'+profile,src.value);}catch{}clearWorker();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
+src.addEventListener('input',()=>{generation++;drafts.set(profile,src.value);try{localStorage.setItem('pico-assembly:'+profile,src.value);}catch{}clearWorker();clearArtifacts();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
 render();renderHardware($('hardware'),assemblyHardware(profile));
 
 profiles.addEventListener('change',()=>{
@@ -67,7 +77,11 @@ profiles.addEventListener('change',()=>{
   $('explanation').textContent=lesson?.explanation??'The first store enables output on pin 25. The second store sets the output latch high. Both are writes to the SIO register bank, not ordinary SRAM. The final jump keeps the processor in a loop; the LED stays on.';
   $('baseline-extra').hidden=!!lesson;
   $('switch-panel').hidden=profile!=='input';
-  $('profile-notice').textContent=lesson?'Hazard3 CPU adapter, explicit GPIO/reset subset, and deterministic instruction ticks. Starts at linked program entry with clocks assumed. No real boot, physical timing or flashable firmware.':'Virtual board preview. The RV32I reference model assumes pin mux and pads configured. No boot ROM, physical timing or flashable firmware.';
+  $('profile-notice').textContent=lesson?'Hazard3 CPU adapter, explicit GPIO/reset subset, and deterministic instruction ticks. Starts at linked program entry with clocks assumed. No boot ROM or physical timing emulation. Use the separate matched physical candidate build.':'Virtual board preview. The RV32I reference model assumes pin mux and pads configured. No boot ROM or physical timing emulation. Use the separate matched physical candidate build.';
   src.dispatchEvent(new Event('input'));
 });
 $('switch').addEventListener('change',()=>{if(machine?.bus){machine.setInput(3,$('switch').value==='high');state('GPIO3 input changed. Step or run to observe the firmware response.');render();}});
+
+const requestedProfile=new URLSearchParams(location.search).get('profile');
+if(['baseline','led','input','timer'].includes(requestedProfile)){profiles.value=requestedProfile;profiles.dispatchEvent(new Event('change'));}
+window.addEventListener('pagehide',()=>{clearWorker();clearArtifacts();});

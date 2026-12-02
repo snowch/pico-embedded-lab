@@ -11,3 +11,6 @@ cp "$src"/site/LICENSE site/vendor/pico2/LICENSE
 cp "$src"/tools/prepare-pico2-runtime.py site/vendor/pico2/
 cp "$src"/site/vendor/binutils/{objdump.wasm,riscv64-linux-gnu-objdump.js} site/vendor/binutils/
 sha256sum --check tools/firmware.sha256
+# Verify reused source first, then apply the explicit reviewed ARM family extension.
+(cd site/vendor/pico2 && patch -p1 < ../../../tools/patches/pico2-uf2-arm.patch)
+sha256sum --check tools/firmware-arm-patch.sha256

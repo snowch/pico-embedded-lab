@@ -50,3 +50,14 @@ source distribution, rebuilt with Emscripten 4.0.21 targeting arm-none-eabi.
 [rebuild script](sources/build-arm-binutils.sh). The separate Cortex-M33 CPU
 entrypoint is bundled from the same pinned MIT-licensed rp2350js revision;
 the course explicitly gates Thumb encoding classes and does not emulate ARM reset.
+
+The separate ARM Secure physical candidates use Pico SDK 2.3.1 and TinyUSB
+at the same pinned revisions as the RV32 runtime, derived from a native SDK
+reference build with xPack GNU ARM GCC 14.2.1-1.1 (newlib 4.4.0).
+[Runtime source, licences and provenance](vendor/arm-sdk/THIRD-PARTY-NOTICES.txt),
+[native CMake reference](vendor/arm-sdk/CMakeLists.txt) and
+[runtime derivation](vendor/arm-sdk/prepare-arm-sdk-runtime.py). The reused
+sister-course UF2 packager is extended by the checked source patch
+tools/patches/pico2-uf2-arm.patch for ARM Secure family ID and EABI5 Thumb
+entry validation; RISC-V remains the default. Both targets are independently
+compared to official picotool; none is claimed to have executed on a board.

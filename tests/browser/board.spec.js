@@ -46,7 +46,16 @@ test('explicit GPIO pad and mux, input, timer lessons use actual ELF and board s
   await page.screenshot({path:info.outputPath('timer-observed-128.png'),fullPage:true});
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)).toBe(false);
+  await page.getByRole('button',{name:'Build physical candidate UF2'}).click();
+  await expect(status).toContainText('Connected-board execution unverified');
+  await expect(page.locator('#physical-inspection')).toContainText('<lab_main>:');
+  await expect(page.locator('#physical-source')).toHaveAttribute('href',/^blob:/);
+  const physicalSource=await page.locator('#physical-source').evaluate(async link=>(await fetch(link.href)).text());
+  expect(physicalSource).toContain('1280000');
+  await page.screenshot({path:info.outputPath('timer-physical-candidate.png'),fullPage:true});
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
   await profile.selectOption('led');await expect(source).toHaveValue(original.replace('0x56','0x156'));
+  await expect(page.locator('#physical-artifact')).toBeHidden();
 });
 
 test('entry return retires at zero then fails the next fetch in both browser adapters',async({page})=>{
