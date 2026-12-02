@@ -14,7 +14,7 @@ function render(){
   $('oe').textContent=o?'SIO OE '+hex(o.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
   const d=m?.bus.devices;
-  $('device-detail').textContent=d?'ADC result '+o.adc+' · PWM programmed duty '+o.pwmDuty/10+'%\nUART TX: '+JSON.stringify(o.uartTx)+'\nI²C transactions: '+o.i2cTransactions+' · abort: '+o.i2cAbort+'\nSPI transactions: '+o.spiTransactions:'Not built';
+  $('device-detail').textContent=d?'ADC result '+o.adc+' · PWM programmed duty '+o.pwmDuty/10+'%\nUART TX: '+JSON.stringify(o.uartTx)+'\nI²C transactions: '+o.i2cTransactions+' · abort: '+o.i2cAbort+'\nSPI transactions: '+o.spiTransactions+'\nVirtual modem commands: '+JSON.stringify(d.modem.commands)+'\nSimulated registration: '+o.registered+' · accepted practice telemetry: '+JSON.stringify(d.modem.telemetry):'Not built';
   const samples=d?.pwm[4].history??[];
   $('pwm-wave').toggleAttribute('hidden',!samples.length);
   $('pwm-line').setAttribute('points',samples.flatMap((v,i)=>[i*5+','+(v?8:42),(i+1)*5+','+(v?8:42)]).join(' '));

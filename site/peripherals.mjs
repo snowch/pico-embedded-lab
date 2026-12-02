@@ -11,24 +11,69 @@ const range=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 function invalid(name,offset){throw Error('Unimplemented '+name+' access 0x'+offset.toString(16));}
 export class Peripherals{
   constructor(bus){
-    this.bus=bus;this.fixture={adc:[2048,3000,1024,0,876],uart:'',i2cPresent:true,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
+    this.bus=bus;this.fixture={adc:[2048,3000,1024,0,876],uart:'',uartChunks:[],i2cPresent:true,modem:null,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
     this.reset(0xffffffff);
   }
   configure(fixture={}){
     const f={...this.fixture,...fixture};
     if(!Array.isArray(f.adc)||f.adc.length!==5||!f.adc.every(v=>range(v,4095)))throw Error('Invalid ADC fixture');
     if(typeof f.uart!=='string'||f.uart.length>1024||[...f.uart].some(c=>c.charCodeAt(0)>255))throw Error('Invalid UART fixture');
+    if(!Array.isArray(f.uartChunks)||f.uartChunks.length>32||!f.uartChunks.every((x,i)=>x&&range(x.after,100000)&&(!i||x.after>=f.uartChunks[i-1].after)&&typeof x.data==='string'&&[...x.data].every(c=>c.charCodeAt(0)<=255))||f.uartChunks.reduce((n,x)=>n+x.data.length,0)+f.uart.length>1024)throw Error('Invalid UART chunks');
     for(const name of ['i2c','spi'])if(!Array.isArray(f[name])||f[name].length>256||!f[name].every(v=>range(v,255)))throw Error('Invalid device fixture');
-    this.fixture={...f,adc:[...f.adc],i2c:[...f.i2c],spi:[...f.spi]};this.uart.rx=Array.from(f.uart,c=>c.charCodeAt(0));this.spi.mem=new Uint8Array(256);this.spi.mem.set(f.spi);
+    if(f.modem&&(!Array.isArray(f.modem.registration)||!f.modem.registration.length||!f.modem.registration.every(x=>[0,1,2,3,5].includes(x))))throw Error('Invalid virtual modem registration fixture');
+    this.fixture={...f,adc:[...f.adc],uartChunks:f.uartChunks.map(x=>({...x})),i2c:[...f.i2c],spi:[...f.spi],modem:f.modem?{...f.modem,registration:[...f.modem.registration]}:null};
+    this.resetModem();
+    this.uart.rx=Array.from(f.uart,c=>c.charCodeAt(0));this.uart.elapsed=0;this.uart.chunk=0;this.spi.mem=new Uint8Array(256);this.spi.mem.set(f.spi);
   }
   reset(mask){
     if(mask&ADC_RESET)this.adc={cs:0,result:0,pending:0};
     if(mask&PWM_RESET){this.pwm=Array.from({length:12},()=>({csr:0,div:16,ctr:0,cc:0,top:65535,phase:0,wraps:0,history:[],samples:0,high:0}));}
-    if(mask&UART_RESET)this.uart={ibrd:0,fbrd:0,lcr:0,cr:0x300,rx:Array.from(this.fixture.uart,c=>c.charCodeAt(0)),tx:[]};
+    if(mask&UART_RESET){this.uart={ibrd:0,fbrd:0,lcr:0,cr:0x300,rx:Array.from(this.fixture.uart,c=>c.charCodeAt(0)),tx:[],elapsed:0,chunk:0};this.resetModem();}
     if(mask&I2C_RESET)this.i2c={con:0x65,tar:0x55,enable:0,rx:[],ptr:0,first:true,stop:false,abort:false,transactions:0};
     if(mask&SPI_RESET){this.spi={cr0:0,cr1:0,cpsr:0,rx:[],state:0,cmd:0,addr:0,mem:new Uint8Array(256),transactions:0};this.spi.mem.set(this.fixture.spi);}
   }
+  resetModem(){
+    this.modem={buffer:'',commands:[],registered:false,authenticated:false,registrationIndex:0,attentionCount:0,sendCount:0,telemetry:[]};
+  }
+  receiveModemByte(byte){
+    const f=this.fixture.modem,m=this.modem;if(!f)return;
+    if(byte===10)return;
+    if(byte!==13){if(m.buffer.length>=96)throw Error('Virtual modem command exceeds bound');m.buffer+=String.fromCharCode(byte);return;}
+    const command=m.buffer;m.buffer='';
+    if(m.commands.length>=64)throw Error('Virtual modem command budget exceeded');
+    m.commands.push(command);
+    let response='ERROR\r\n';
+    if(command==='AT'){
+      m.attentionCount++;if(m.attentionCount<=(f.dropAttention??0))return;
+      response='OK\r\n';
+    }else if(command==='AT+CREG?'){
+      const index=Math.min(m.registrationIndex++,f.registration.length-1),state=f.registration[index];
+      m.registered=state===1||state===5;
+      response='+CREG: 0,'+state+'\r\nOK\r\n';
+    }else if(command==='AT+AUTH=LAB'&&m.registered){m.authenticated=true;response='OK\r\n';}
+    else if(command.startsWith('AT+AUTH=')){m.authenticated=false;}
+    else if(command.startsWith('AT+SEND=')){
+      m.sendCount++;
+      if(m.sendCount<=(f.dropSend??0)){m.registered=false;m.authenticated=false;}
+      const payload=command.slice(8);
+      // A local teaching protocol, not a vendor or real network interface.
+      if(m.registered&&m.authenticated&&/^[0-9]{1,8}$/.test(payload)){
+        m.telemetry.push(Number(payload));response='+ACK:'+payload+'\r\nOK\r\n';
+      }
+    }
+    if(this.uart.rx.length+response.length>1024)throw Error('Virtual UART receive capacity reached');
+    this.uart.rx.push(...Array.from(response,c=>c.charCodeAt(0)));
+  }
   tick(){
+    const u=this.uart,chunks=this.fixture.uartChunks;
+    if((u.cr&0x201)===0x201){
+      u.elapsed++;
+      while(u.chunk<chunks.length&&chunks[u.chunk].after<=u.elapsed){
+        const data=chunks[u.chunk++].data;
+        if(u.rx.length+data.length>1024)throw Error('Virtual UART receive capacity reached');
+        u.rx.push(...Array.from(data,c=>c.charCodeAt(0)));
+      }
+    }
     const a=this.adc;
     if(a.pending&&!--a.pending){
       const channel=(a.cs>>>12)&15;
@@ -101,7 +146,7 @@ export class Peripherals{
         if((p.cr&0x101)!==0x101||p.lcr!==0x60||!p.ibrd)throw Error('UART0 requires enabled 8-bit configured transmitter');
         if(!this.bus.linkPin(0,2,false))throw Error('UART0 TX pin not configured');
         if(p.tx.length>=1024)throw Error('UART trace capacity reached');
-        p.tx.push(v&255);return record('uart_tx',v&255);
+        p.tx.push(v&255);this.receiveModemByte(v&255);return record('uart_tx',v&255);
       }
       const fields={0x24:['ibrd',0xffff],0x28:['fbrd',0x3f],0x2c:['lcr',0xff],0x30:['cr',0xff87]};
       if(fields[off]){const [field,mask]=fields[off];if(!write)return p[field];p[field]=reg(p[field],v,op,mask);return record('uart_'+field,p[field]);}

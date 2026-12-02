@@ -68,3 +68,16 @@ test('actual PIO assembly, DMA, dual-hart execution and machine timer trap',asyn
   await lesson.selectOption('multicore-atomic');await build.click();await expect(page.locator('#result')).toHaveText('0x00000012');await expect(page.locator('#advanced-detail')).toContainText('core 1 steps: 2000');
   await lesson.selectOption('machine-timer-irq');await build.click();await expect(page.locator('#result')).toHaveText('0x00000001');await expect(page.locator('#advanced-detail')).toContainText('Machine traps: 1');
 });
+test('synthetic GNSS chunks and modem responses depend on executed UART code',async({page})=>{
+  await page.goto('/course/?lab=gnss-stream');
+  const lesson=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),result=page.locator('#result');
+  await build.click();await expect(result).toHaveText('0x00000001');
+  await lesson.selectOption('gnss-utc');await build.click();await expect(result).toHaveText('0x0000a8c0');
+  await lesson.selectOption('modem-retry');await build.click();await expect(result).toHaveText('0x00000002');
+  await expect(page.locator('#device-detail')).toContainText('Simulated registration: true');
+  await lesson.selectOption('telemetry-auth');await build.click();await expect(result).toHaveText('0x00000001');
+  const src=page.getByLabel('Editable C program');await src.fill((await src.inputValue()).replace('AT+AUTH=LAB','AT+AUTH=BAD'));
+  await build.click();await expect(result).toHaveText('0x00000000');
+  await page.getByRole('button',{name:'Check challenge'}).click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
+  await lesson.selectOption('station-storage');await build.click();await expect(result).toHaveText('0x00000082');
+});
