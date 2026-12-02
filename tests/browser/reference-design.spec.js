@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {referenceDesigns} from '../../site/course/reference-design.mjs';
 test('focused reference diagrams and observations follow real compiled workbench state',async({page},info)=>{
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   await page.goto('/course/?lab=memory-layout');
   const build=page.getByRole('button',{name:'Build & run'}),select=page.getByLabel('Choose a lab');
   const metrics=page.locator('#reference-results'),diagram=page.locator('.concept-flow');
@@ -28,7 +28,7 @@ test('focused reference diagrams and observations follow real compiled workbench
     }
   }
   await select.selectOption('uart-terminal');await build.click();await expect(metrics).toContainText('"Pico"');
-  await select.selectOption('gnss-stream');await build.click();await expect(diagram).toHaveCount(0);
+  await select.selectOption('gnss-stream');await build.click();await expect(diagram.locator('li')).toHaveCount(4);
 });
 test('concept-path boxes and connectors stay distinct at narrow and wide widths',async({page},info)=>{
   test.skip(info.project.name!=='desktop-light','Explicit 320/390/820/1440 geometry matrix runs once');

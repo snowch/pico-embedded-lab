@@ -72,3 +72,19 @@ transactions, DMA destination data and bounded real named ELF SRAM arrays.
 The inputs are prepared before the editable experiment, with exact challenge
 after observing the initial result. Hardware setup and evidence boundaries
 remain unchanged.
+
+## Complete concept-specific preview coverage
+
+The final educational batch covers the remaining 24 RV32 system,
+performance, GNSS, practice modem, capstone and TinyML lessons plus all
+five Thumb comparisons and four original RV32 assembly experiments.
+All 69 canonical and four baseline lessons now have authored questions,
+prepared setup, distinct concept paths and relevant execution observations.
+The GNSS/modem output remains a synthetic local parser/protocol fixture;
+signed TinyML/signal arrays are actual bounded ELF SRAM words, not trained
+model predictions. The Thumb memory comparison reads the actual aligned
+SRAM word at the ELF label, and non-GPIO Thumb exercises no longer show
+an unrelated LED. Corrected the environmental station outcome to raw
+ADC-count threshold, matching the actual code (not an mV calculation).
+This is a preview implementation of the educational migration, not a
+claim of final release qualification or physical board evidence.

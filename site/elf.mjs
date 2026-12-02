@@ -43,3 +43,23 @@ export function loadElf(elf, ramBase, memory, {allowRvc=false,architecture='risc
     memory.set(elf.subarray(off, off + files), addr - ramBase);
   return pc;
 }
+
+// Resolve named symbols for the explicit core entry and scope buffer.
+export function findElfSymbol(elf,name,minSize=0){
+  const d=new DataView(elf.buffer,elf.byteOffset,elf.byteLength),w=p=>d.getUint32(p,true),h=p=>d.getUint16(p,true);
+  const base=w(32),size=h(46),count=h(48);
+  if(size!==40||base+size*count>elf.length)throw Error('Invalid ELF symbol table');
+  for(let i=0;i<count;i++){
+    const p=base+i*40;if(w(p+4)!==2)continue;
+    const start=w(p+16),length=w(p+20),link=w(p+24),ent=w(p+36);
+    if(link>=count||ent!==16||start+length>elf.length)throw Error('Invalid ELF symbol table');
+    const q=base+link*40,str=w(q+16),strend=str+w(q+20);
+    if(strend>elf.length)throw Error('Invalid ELF strings');
+    for(let j=start;j+16<=start+length;j+=16){
+      const n=str+w(j);if(n>=strend)continue;
+      let end=n;while(end<strend&&elf[end])end++;
+      if(new TextDecoder().decode(elf.subarray(n,end))===name){if(w(j+8)<minSize||!h(j+14))throw Error('Invalid '+name+' symbol size or section');return w(j+4);}
+    }
+  }
+  throw Error('Missing '+name+' symbol');
+}

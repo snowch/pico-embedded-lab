@@ -65,3 +65,7 @@ summary::-webkit-details-marker{display:none}.outline-arrow{display:inline-flex;
 #technical-inspection summary,#support-details summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
 #reference-concept{margin:16px 0}#reference-why{margin-top:18px}
 @media(max-width:600px){.concept-flow{flex-direction:column;gap:20px}.concept-flow li:not(:last-child)::after{right:calc(50% - 7px);top:auto;bottom:-16px;transform:rotate(90deg)}}
+
+#arm-inspect{margin:16px 0;border-top:1px solid var(--border);padding-top:8px}
+#arm-inspect summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#arm-concept,#baseline-concept,#arm-why{margin:16px 0}

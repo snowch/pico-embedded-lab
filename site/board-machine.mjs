@@ -2,6 +2,7 @@
 // only the qualified RV32I or RV32IMAC program-entry profiles.
 import {CPU} from './vendor/rp2350js/cpu.mjs';
 import {BoardBus,RAM,SIZE} from './board-bus.mjs';
+import {findElfSymbol} from './elf.mjs';
 import {decodeCapture} from './course/scope-data.mjs';
 import {hex} from './rp2350.mjs';
 function supported(word,extended,privileged){
@@ -37,38 +38,19 @@ function compressed(w){
   }
   return false;
 }
-// Resolve named symbols for the explicit core entry and scope buffer.
-function findSymbol(elf,name,minSize=0){
-  const d=new DataView(elf.buffer,elf.byteOffset,elf.byteLength),w=p=>d.getUint32(p,true),h=p=>d.getUint16(p,true);
-  const base=w(32),size=h(46),count=h(48);
-  if(size!==40||base+size*count>elf.length)throw Error('Invalid ELF symbol table');
-  for(let i=0;i<count;i++){
-    const p=base+i*40;if(w(p+4)!==2)continue;
-    const start=w(p+16),length=w(p+20),link=w(p+24),ent=w(p+36);
-    if(link>=count||ent!==16||start+length>elf.length)throw Error('Invalid ELF symbol table');
-    const q=base+link*40,str=w(q+16),strend=str+w(q+20);
-    if(strend>elf.length)throw Error('Invalid ELF strings');
-    for(let j=start;j+16<=start+length;j+=16){
-      const n=str+w(j);if(n>=strend)continue;
-      let end=n;while(end<strend&&elf[end])end++;
-      if(new TextDecoder().decode(elf.subarray(n,end))===name){if(w(j+8)<minSize||!h(j+14))throw Error('Invalid '+name+' symbol size or section');return w(j+4);}
-    }
-  }
-  throw Error('Missing '+name+' symbol');
-}
 export class BoardMachine{
   constructor(elf,{dual=false,machineTimer=false,scope=false,inspectWords=[]}={}){
     this.bus=new BoardBus(elf,{allowRvc:true});
     this.extended=new DataView(elf.buffer,elf.byteOffset,elf.byteLength).getUint32(36,true)===1;
     this.privileged=!!machineTimer;this.dual=!!dual;this.traps=[];
     const b=this.bus;b.platformTimerEnabled=this.privileged;b.scopeEnabled=!!scope;
-    this.scopeAddress=scope?findSymbol(elf,'scope_capture',137*4):null;
+    this.scopeAddress=scope?findElfSymbol(elf,'scope_capture',137*4):null;
     if(scope&&(this.scopeAddress%4||this.scopeAddress<RAM||this.scopeAddress+137*4>RAM+SIZE))throw Error('Invalid scope capture buffer');
     this.inspectWords=Object.create(null);
     for(const descriptor of inspectWords){
       const name=typeof descriptor==='string'?descriptor:descriptor.name,count=typeof descriptor==='string'?1:descriptor.count;
       if(typeof name!=='string'||!Number.isInteger(count)||count<1||count>16)continue;
-      try{const a=findSymbol(elf,name,count*4);if(a>=RAM&&a+count*4<=RAM+SIZE&&a%4===0)this.inspectWords[name]={address:a,count};}catch{/* optional observation when learner renames a symbol */}
+      try{const a=findElfSymbol(elf,name,count*4);if(a>=RAM&&a+count*4<=RAM+SIZE&&a%4===0)this.inspectWords[name]={address:a,count};}catch{/* optional observation when learner renames a symbol */}
     }
     const cache=new Float64Array(SIZE/2),cores=[];
     const chip={sram:b.mem,sramDecode:cache,
@@ -95,7 +77,7 @@ export class BoardMachine{
       cpu.PC=pc;cpu.regs[2]=RAM+SIZE-index*4096;return cpu;
     };
     this.cpu=create(0,b.entry);
-    this.cpu1=this.dual?create(1,findSymbol(elf,'_core1_start')):null;
+    this.cpu1=this.dual?create(1,findElfSymbol(elf,'_core1_start')):null;
     this.cpu.setOtherCore(this.cpu1??{invalidateLrReservation(){}});
     if(this.cpu1)this.cpu1.setOtherCore(this.cpu);
     this.reg=new Uint32Array(this.cpu.regs.buffer);

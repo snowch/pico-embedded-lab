@@ -1,9 +1,10 @@
 // Authored reference designs for modules 1–3 and the scope sequence.
 // The diagram explains relationships; observed values are read from the
 // executing model, never inferred from an expected answer or fixture.
+import {systemsDesigns} from './systems-design.mjs';
 import {peripheralDesigns} from './peripheral-design.mjs';
 const ref=(question,prepared,stages,why,metrics,extra={})=>({question,prepared,stages,why,metrics,...extra});
-export const referenceDesigns={...peripheralDesigns,
+export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
   'c-return':ref('Where does the integer returned by a C function appear in the machine?',
     'The starter calls add with two integers. The browser compiles the full program and links the model entry stub.',
     ['C: add(a, b)','RV32 ADD and return','a0: result'],
@@ -89,6 +90,7 @@ export function referenceFor(id){return Object.hasOwn(referenceDesigns,id)?refer
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function value(key,s){
   if(!s)return '—';const o=s.observed;
+  if(key.startsWith('signedArray:')){const w=s.words?.[key.slice(12)];return w?JSON.stringify(w.values.map(x=>x|0)):'Symbol unavailable';}
   if(key.startsWith('array:')){const w=s.words?.[key.slice(6)];return w?JSON.stringify(w.values):'Symbol unavailable';}
   if(key.startsWith('word:')){const w=s.words?.[key.slice(5)];return w?String(w.value)+' @ '+hex(w.address):'Symbol unavailable';}
   if(key==='pin25:mux')return s.pins?.[25]?.mux===5?'SIO (5)':String(s.pins?.[25]?.mux??'—');
@@ -106,13 +108,20 @@ function value(key,s){
   if(key==='uartRxRemaining')return String(s.bus.devices.uart.rxRemaining);
   if(key==='i2cAddress')return '0x'+s.bus.devices.i2c.tar.toString(16);
   if(key==='i2cAbort')return o.i2cAbort?'Yes':'No';
-  if(key==='booleanResult')return o.result===1?'Accepted':o.result===0?'Rejected':'Other return value';
+  if(key==='booleanResult')return o.result===1?'True (1)':o.result===0?'False (0)':'Other return value';
   if(key==='dmaRemaining')return String(s.bus.advanced.dma.count);
   if(key==='pioSteps')return String(s.bus.advanced.pio.steps);
   if(key==='pioTransitions')return String(s.bus.advanced.pio.transitions);
   if(key==='pioTxLevel')return String(s.bus.advanced.pio.tx.length);
   if(key==='pioRxLevel')return String(s.bus.advanced.pio.rx.length);
   if(key==='core1Steps')return String(s.core1Steps);
+  if(key==='modemLog')return JSON.stringify(s.bus.devices.modem.commands);
+  if(key==='telemetryLog')return JSON.stringify(s.bus.devices.modem.telemetry);
+  if(key==='registered')return o.registered?'Registered':'Not registered';
+  if(key==='armR1')return String(s.reg[1]>>>0);
+  if(key==='armFlags')return hex(s.flags);
+  if(key==='armSP')return hex(s.reg[13]);
+  if(key==='armLR')return hex(s.reg[14]);
   if(key==='steps')return String(s.steps);
   if(key==='trapCause')return s.traps?.length?hex(s.traps.at(-1).cause):'None';
   if(key==='timerTrace'){
@@ -136,7 +145,7 @@ export function renderReferenceConcept(host,design){
 export function renderReferenceResult(host,whyHost,design,snapshot){
   host.replaceChildren();whyHost.replaceChildren();host.hidden=whyHost.hidden=!design;if(!design)return;
   const state=document.createElement('p');state.className='reference-state';
-  state.textContent=!snapshot?'Not built.':snapshot.pc===0x20000008?'Program returned to the model hold loop.':'Current model state; program may still be running.';
+  state.textContent=!snapshot?'Not built.':(snapshot.returned??snapshot.pc===0x20000008)?'Program reached the model hold loop.':'Current model state; program may still be running.';
   host.append(state);
   const list=document.createElement('dl');list.className='reference-metrics';
   for(const {label,value} of referenceValues(design,snapshot)){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);list.append(div);}
