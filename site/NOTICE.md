@@ -25,3 +25,12 @@ GNU objdump from the same pinned revision.
 [Runtime regeneration script](vendor/pico2/prepare-pico2-runtime.py) ·
 [Native reference project](vendor/pico2/CMakeLists.txt) /
 [source](vendor/pico2/trip.S).
+
+Freestanding RV32 C labs use [TinyCC RV32 port de6f179](https://github.com/sellicott/tcc-riscv32/tree/de6f179e17d804541d6984bb9f3237c7ec9a6b78),
+built to WebAssembly with Emscripten 4.0.21. [LGPL licence](vendor/compiler/COPYING),
+[corresponding upstream source archive](sources/tcc-rv32-source.tar.gz),
+[local correctness patch](sources/tcc-rv32-correctness.patch),
+[rebuild script](sources/build-rv32-compiler.sh). This is a distinct RV32
+compiler, not the sister course's RV64 TinyCC. It is qualified for the
+tested freestanding integer cases only; no floating point, full libc,
+SDK C, or physical equivalence claim.

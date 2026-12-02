@@ -20,6 +20,7 @@ npm run prepare:reference
 npm ci
 npm run prepare:board
 npm run prepare:firmware
+npm run prepare:compiler
 npm test
 npx playwright install --with-deps chromium
 npm run test:browser
@@ -34,3 +35,5 @@ See [foundation qualification, coverage and reuse plan](docs/foundation-qualific
 The optional first virtual-board profile reuses a pinned Hazard3 CPU and a qualified reset/GPIO/timer subset. See [the virtual-board coverage and evidence plan](docs/virtual-board.md). Select the GPIO or timer programs in the lab; the reference SIO-only demo remains separately available. All builds still target the virtual program-entry harness, not a hardware firmware image.
 
 The [physical firmware builder](https://snowch.github.io/pico-embedded-lab/firmware/) is implemented separately from the virtual board (available after the corresponding Pages deployment). See [software qualification, native comparator and physical evidence protocol](docs/physical-firmware.md). Physical execution remains unverified.
+
+The [freestanding C course](site/course/) uses a separately qualified RV32 TinyCC WebAssembly build and real GNU linking/disassembly, with an explicit model-entry support stub. See [RV32 C and ISA qualification](docs/rv32-c.md).

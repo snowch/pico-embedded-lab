@@ -8,7 +8,8 @@ SECTIONS {
   .bss : { *(.bss .bss.*) *(COMMON) } > RAM
 }`;
 
-export async function assemble(source, factories, bytes) {
+export async function assemble(source, factories, bytes, {isa="rv32i"}={}) {
+  if(!["rv32i","rv32imac"].includes(isa))throw Error("Unsupported build ISA");
   if (!source.trim() || new TextEncoder().encode(source).length > 65536)
     throw Error('Enter between 1 and 65536 bytes of assembly.');
   let diagnostics = '';
@@ -17,7 +18,7 @@ export async function assemble(source, factories, bytes) {
   try {
     const a = await factories.as({...opts, wasmBinary:bytes.as});
     a.FS.writeFile('program.s', source);
-    if (a.callMain(['-march=rv32i','-mabi=ilp32','-mno-relax','program.s','-o','program.o']))
+    if (a.callMain(['-march='+isa,'-mabi=ilp32','-mno-relax','program.s','-o','program.o']))
       throw Error('Assembly failed');
     const l = await factories.ld({...opts, wasmBinary:bytes.ld});
     l.FS.writeFile('program.o',a.FS.readFile('program.o'));

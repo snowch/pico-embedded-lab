@@ -1,0 +1,84 @@
+diff --git a/riscv32-gen.c b/riscv32-gen.c
+index 83aa383..466487a 100644
+--- a/riscv32-gen.c
++++ b/riscv32-gen.c
+@@ -292,18 +292,10 @@ static void load_lvalue( int r, SValue *sv )
+         lvar_offset = 0;
+     }
+     else if( masked_stack_reg == VT_CONST ) {
+-        int64_t si = sv->c.i;
+-        si >>= 32;
+-        if( si != 0 ) {
+-            printf( "[load_lvalue] 64-bit constant\n" );
+-            load_large_constant( dest_reg, lvar_offset, si );
+-            lvar_offset &= 0xff;
+-        }
+-        else {
+-            // handle constant loads here
+-            emit_LUI( dest_reg, IMM_HIGH( lvar_offset ) );
+-            lvar_offset = IMM_LOW( lvar_offset );
+-        }
++        // RV32 pointer constants may be sign-extended in the generic value stack.
++        // Materialize the low 32 bits, rounding the high part for signed immediate.
++        emit_LUI( dest_reg, IMM_HIGH_LEXT( lvar_offset ) );
++        lvar_offset = IMM_LOW( lvar_offset );
+         rs1 = dest_reg;
+     }
+     else {
+@@ -311,8 +303,8 @@ static void load_lvalue( int r, SValue *sv )
+     }
+     // TODO handle floating pont, 64-bit values, and 128-bit values
+     switch( size ) {
+-        case 1: emit_LB( dest_reg, rs1, lvar_offset ); break;
+-        case 2: emit_LH( dest_reg, rs1, lvar_offset ); break;
++        case 1: if(sv->type.t & VT_UNSIGNED) emit_LBU(dest_reg, rs1, lvar_offset); else emit_LB(dest_reg, rs1, lvar_offset); break;
++        case 2: if(sv->type.t & VT_UNSIGNED) emit_LHU(dest_reg, rs1, lvar_offset); else emit_LH(dest_reg, rs1, lvar_offset); break;
+         case 4: emit_LW( dest_reg, rs1, lvar_offset ); break;
+         default: tcc_error( "unexpected load size: %d", size );
+     }
+@@ -393,9 +385,9 @@ ST_FUNC void load( int r, SValue *sv )
+         int b = ( vtop->cmp_r >> 8 ) & 0xff;
+         // TODO cleanup this code so that it uses more of the pseudo operation
+         switch( op ) {
+-            case TOK_ULE:
+-            case TOK_ULT: emit_SLTU( dest_reg, a, b ); break;
+             case TOK_UGE:
++            case TOK_ULT: emit_SLTU( dest_reg, a, b ); break;
++            case TOK_ULE:
+             case TOK_UGT: emit_SLTU( dest_reg, b, a ); break;
+             case TOK_LT:
+             case TOK_GE: emit_SLT( dest_reg, a, b ); break;
+@@ -422,9 +414,9 @@ ST_FUNC void load( int r, SValue *sv )
+         switch( op ) {
+             default: break;
+             case TOK_ULE:
+-            case TOK_UGT:
++            case TOK_UGE:
+             case TOK_LE:
+-            case TOK_GT:
++            case TOK_GE:
+                 emit_XORI( dest_reg, dest_reg, 1 );
+                 // printf( "[load] comparison generated xori\n" );
+                 break;
+@@ -487,16 +479,11 @@ ST_FUNC void store( int r, SValue *sv )
+         offset = 0; // XXX support offsets regs
+     }
+     else if( stack_reg_type == VT_CONST ) {
+-        uint64_t offset_hi = ( sv->c.i >> 32 );
+-        if( offset_hi != 0 ) {
+-            load_large_constant( loc_reg, offset, offset_hi );
+-            offset &= 0xff;
+-        }
+-        else {
+-            // lui RR, upper(fc)
+-            emit_LUI( loc_reg, IMM_HIGH( offset ) );
+-            offset = IMM_LOW( offset );
+-        }
++        // x5/t0 is reserved scratch, not the live s0 frame pointer.
++        loc_reg = 5;
++        emit_LUI( loc_reg, IMM_HIGH_LEXT( offset ) );
++        offset = IMM_LOW( offset );
++
+     }
+     else {
+         tcc_error( "implement me: %s(!local)", __FUNCTION__ );

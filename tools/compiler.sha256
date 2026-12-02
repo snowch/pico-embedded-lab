@@ -1,0 +1,6 @@
+34d13f79c8898b411fc9715309d091c8f29687d4fb3cf8b9e5f61e78b4f01d36  site/vendor/compiler/tcc-rv32.mjs
+ebe42a3f1eded37e86ffd1a8b3f35ed4820d97769bf225a5af0c2cceb5c1821e  site/vendor/compiler/tcc-rv32.wasm
+512d2d21b6b3384ba64781abb0208a1b87740bc31e2df48e2b206ddb7e4d5779  site/vendor/compiler/COPYING
+77450cf1e9f787c9c2dcb97a83452e5e7f0f2e2b1c500d4e40d7c9f390590707  site/sources/tcc-rv32-source.tar.gz
+dec02b3f1b18cd04efc4ce728b92d392b722dee52dcc1ef1c7e5267b22e1cda8  site/sources/build-rv32-compiler.sh
+f245d4b90b57bb54bce8f6d3451a6e77c939cb877113f98f2ffa7a9bc131121f  site/sources/tcc-rv32-correctness.patch

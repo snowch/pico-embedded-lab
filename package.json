@@ -9,7 +9,8 @@
     "prepare:reference": "bash tools/prepare-reference-tests.sh",
     "test:browser": "playwright test",
     "prepare:board": "bash tools/prepare-board.sh",
-    "prepare:firmware": "bash tools/prepare-firmware.sh"
+    "prepare:firmware": "bash tools/prepare-firmware.sh",
+    "prepare:compiler": "bash tools/prepare-compiler.sh"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

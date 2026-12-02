@@ -12,4 +12,4 @@ export async function tool(name){
 }
 export const factories={as:await tool('as'),ld:await tool('ld')};
 export const bytes={as:await readFile(new URL('as-new.wasm',root)),ld:await readFile(new URL('ld-new.wasm',root))};
-export const build=async (source,Machine=RP2350)=>new Machine((await assemble(source,factories,bytes)).elf);
+export const build=async (source,Machine=RP2350,options)=>new Machine((await assemble(source,factories,bytes,options)).elf);

@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pico Embedded Systems Lab · Course</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="course.css"></head>
+<body><header><div class="wrap"><strong>Pico Embedded Systems Lab</strong><nav aria-label="Lab"><a href="../">Assembly experiments</a> · <a href="../firmware/">Physical firmware</a> · <a href="https://snowch.github.io/labs">All labs</a></nav></div></header>
+<main class="wrap"><p class="eyebrow">Course preview · freestanding RV32 C and assembly</p>
+<h1>Source to silicon</h1>
+<p class="intro">Study complete firmware programs, predict the outcome, compile locally, and examine actual executed instructions, memory-mapped writes and observed state.</p>
+<div class="notice"><strong>Qualification boundary.</strong> These labs run compiled ELF32 in a functional, program-entry model of selected RP2350 behavior. They are not flashable images. Modeled ticks, ideal digital inputs and synthetic fixtures are not physical measurements. <a href="../firmware/">Separate physical-target builder</a>.</div>
+<div class="course-layout">
+<aside><h2>Course modules</h2><label for="lesson">Choose a lab</label><select id="lesson"></select><div id="module-nav" aria-label="Course outline"></div></aside>
+<section class="lesson" aria-labelledby="lesson-title">
+<p id="module" class="eyebrow"></p><h2 id="lesson-title"></h2>
+<p><strong>Learning outcome:</strong> <span id="outcome"></span></p><p id="explanation"></p>
+<p id="challenge" class="challenge"></p>
+<label for="source">Editable C program</label><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div id="assembly-panel" hidden><label for="assembly">Editable assembly companion</label><textarea id="assembly" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+<div class="controls"><button id="build">Build &amp; run</button><button id="start">Build &amp; step</button><button id="step" disabled>Step</button><button id="run" disabled>Run more</button><button id="cancel" disabled>Cancel build</button><button id="restore">Restore starter</button></div>
+<p id="status" role="status" aria-live="polite">Ready to compile locally.</p><pre id="diagnostics" tabindex="0" hidden></pre>
+<section aria-labelledby="observed-heading" class="observation">
+<h3 id="observed-heading">Observed model state</h3>
+<div class="flow"><div><small>CPU · a0</small><strong id="result">—</strong><span>Return register</span></div><span aria-hidden="true">→</span><div><small>SIO output</small><strong id="out">—</strong><span id="oe">Not built</span></div><span aria-hidden="true">→</span><div class="board"><small>GPIO 25</small><div id="led" role="img" aria-label="LED off" class="led"></div><strong id="led-label">OFF</strong></div></div>
+<div id="input-panel" hidden><label for="input">Virtual GPIO3 level (applied during execution)</label><select id="input"><option value="low">Low</option><option value="high">High</option></select></div>
+<p id="model-detail">Build a program to inspect the state.</p><button id="check" disabled>Check challenge</button><p id="feedback" role="status" aria-live="polite"></p>
+<div class="panels"><div><h3>Registers and PC</h3><pre id="registers" tabindex="0">Not built</pre></div><div><h3>Recent MMIO writes</h3><pre id="trace" tabindex="0">No writes yet</pre></div></div>
+</section>
+<section id="artifact-panel" hidden><h3>Actual build artifacts</h3><p><a id="object" download="program.o">Object ELF</a> · <a id="elf" download="model.elf">Model ELF (not flashable)</a> · <a id="source-download" download="program.c">Source</a></p><h3>GNU objdump: sections and instructions</h3><pre id="inspection" tabindex="0"></pre></section>
+<section><h3>Model entry / support code</h3><p>This real assembly is linked with your C program. The model supplies the initial stack pointer; the stub calls main, preserves its result in a0 and provides the byte-copy and fill routines needed by the compiler. It is not Pico SDK startup or boot ROM.</p><pre id="startup" tabindex="0"></pre></section>
+<div class="controls"><button id="prev">Previous lab</button><button id="next">Next lab</button></div>
+</section></div>
+<footer><a href="../NOTICE.md">Toolchain provenance and licence</a> · <a href="https://github.com/snowch/pico-embedded-lab">Repository and coverage</a></footer>
+</main><script type="module" src="page.mjs"></script></body></html>

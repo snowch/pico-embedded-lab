@@ -1,6 +1,6 @@
 // Program-entry harness only: ELF32 little-endian RV32I executables in SRAM.
 // No flash, boot ROM, dynamic linking, relocation, or ELF permission enforcement.
-export function loadElf(elf, ramBase, memory) {
+export function loadElf(elf, ramBase, memory, {allowRvc=false}={}) {
   if (!(elf instanceof Uint8Array)) throw Error('Expected ELF bytes.');
   const d = new DataView(elf.buffer, elf.byteOffset, elf.byteLength);
   const h = (p) => d.getUint16(p, true);
@@ -10,7 +10,8 @@ export function loadElf(elf, ramBase, memory) {
       h(16) !== 2 || h(18) !== 243 || w(20) !== 1 || h(40) !== 52)
     throw Error('Expected little-endian executable RISC-V ELF32.');
   // The current CPU implements only the base integer ISA and ILP32 ABI.
-  if (w(36) !== 0) throw Error('Unsupported RISC-V ELF flags (RV32I/ILP32 only).');
+  if (w(36) !== 0 && !(allowRvc && w(36) === 1)) throw Error('Unsupported RISC-V ELF flags (soft-float ILP32 required).');
+  const alignment=w(36)===1?2:4;
   const ph = w(28), n = h(44), sz = h(42), pc = w(24);
   if (!n || sz !== 32 || ph < 52 || ph + n * sz > d.byteLength)
     throw Error('Invalid ELF header table.');
@@ -30,9 +31,9 @@ export function loadElf(elf, ramBase, memory) {
     if (segments.some(s => addr < s.addr + s.size && s.addr < addr + size))
       throw Error('Overlapping ELF load segments.');
     segments.push({off, addr, files, size});
-    if ((flags & 1) && pc >= addr && pc + 4 <= addr + files) entry = true;
+    if ((flags & 1) && pc >= addr && pc + alignment <= addr + files) entry = true;
   }
-  if (!entry || pc % 4) throw Error('ELF entry is not an aligned executable instruction.');
+  if (!entry || pc % alignment) throw Error('ELF entry is not an aligned executable instruction.');
   // Validate all segments before mutating the memory; zero-fill BSS.
   memory.fill(0);
   for (const {off, addr, files} of segments)

@@ -13,10 +13,10 @@ const update=(old,value,op)=>U(op===1?old^value:op===2?old|value:op===3?old&~val
 // Qualified program-entry profile: selected APB reset, mux, pad, SIO and raw timer registers.
 // Unsupported MMIO faults rather than borrowing permissive behavior from an upstream chip model.
 export class BoardBus {
-  constructor(elf){
+  constructor(elf,options){
     this.mem=new Uint8Array(SIZE);
     this.dv=new DataView(this.mem.buffer);
-    this.entry=loadElf(elf,RAM,this.mem);
+    this.entry=loadElf(elf,RAM,this.mem,options);
     this.ctrl=new Uint32Array(32).fill(0x1f);
     this.pads=new Uint32Array(32).fill(0x116);
     this.external=new Int8Array(32).fill(-1); // -1 = floating; otherwise ideal digital drive

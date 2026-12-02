@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run prepare:board
       - run: npm run prepare:firmware
+      - run: npm run prepare:compiler
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run test:browser
@@ -57,8 +58,12 @@ jobs:
       - run: npm run prepare:tools
       - run: npm run prepare:reference
       - run: npm run prepare:firmware
+      - run: npm run prepare:compiler
+      - run: npm ci
+      - run: npm run prepare:board
       - run: bash tools/prepare-native-tools.sh
       - run: bash tools/check-native-firmware.sh
+      - run: node tools/check-native-course.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -70,4 +75,5 @@ jobs:
             firmware-evidence/*.txt
             firmware-evidence/*.S
             firmware-evidence/SHA256SUMS
+            firmware-evidence/course-native/course-native-results.json
           if-no-files-found: warn
