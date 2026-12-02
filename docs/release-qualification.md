@@ -93,3 +93,23 @@ acquires the real ADC and exports a complete USB serial record for offline
 plot import. No board execution or calibrated instrument claim follows
 from build, simulator or packaging tests. See [scope engineering and
 acceptance](oscilloscope.md).
+
+## Expanded exact-main offline software audit (#16, #24, #27)
+
+On the merged main revision `d0c465f6deebedf89e9215293d4dd6f95808b7c9`
+(shared course UI and oscilloscope batches), a cold, verified service-worker
+cache in Chromium was disconnected from its local server. All 69 canonical
+and four baseline starter/challenge pairs ran using the genuine WASM
+compiler/assembler and functional model. The canonical edited exercises
+passed their complete model challenge checks; baseline variations changed
+the actual LED state or modeled timer interval. All 146 candidate UF2 files
+were genuinely rebuilt offline, had the correct RP2350 architecture family
+and each changed-source pair had distinct SHA-256 bytes.
+
+[Exact-main per-lab evidence and UF2 hashes](evidence/main-offline-d0c465f.json).
+This is **73/73 browser software/artifact pairs**, not 73 hardware passes.
+The full starter/challenge matrix is now a persistent hosted CI test with
+a JSON evidence attachment. Continue exact-head main visual, UX and
+software validation after review of the remaining content batches; only
+the final connected-board task can qualify observed physical operation,
+electrical behavior and timing. All physical board rows remain NOT TESTED.
