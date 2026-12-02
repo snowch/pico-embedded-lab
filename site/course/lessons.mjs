@@ -2,16 +2,18 @@ import {hardwareFor} from './hardware.mjs';
 import {early} from './lessons/early.mjs';
 import {peripherals} from './lessons/peripherals.mjs';
 import {advanced} from './lessons/advanced.mjs';
+import {scopeLessons} from './lessons/scope.mjs';
 import {communications} from './lessons/communications.mjs';
 export const modules=[
   'Source to silicon','Digital I/O','Time and events','Analogue inputs','Output control',
   'Wired interfaces','Memory and storage','DMA','PIO','Multicore','Embedded runtimes',
   'Performance','GNSS','Cellular and telemetry','Systems integration','Embedded AI'
 ];
-export const lessons=[...early,...peripherals,...advanced,...communications].sort((a,b)=>a.module-b.module).map(l=>({...l,hardware:hardwareFor(l)}));
+export const lessons=[...early,...peripherals,...advanced,...communications.flatMap(l=>l.id==='scope-buffer'?[l,...scopeLessons]:[l])].sort((a,b)=>a.module-b.module).map(l=>({...l,hardware:hardwareFor(l)}));
 export function observe(machine){
   const d=machine.bus.devices,p=d.pwm[4];
-  return {result:machine.reg[10]>>>0,led:machine.led,out:machine.out>>>0,
+  const scope=machine.scopeCapture?.();
+  return {...(scope?{scopeInterval:scope.interval,scopeTriggered:scope.trigger!==null}:{}),result:machine.reg[10]>>>0,led:machine.led,out:machine.out>>>0,
     oe:machine.oe>>>0,timer:Number(machine.bus.ticks&0xffffffffn),
     adc:d.adc.result,pwmDuty:Math.floor(Math.min(p.cc>>>16,p.top+1)*1000/(p.top+1)),
     uartTx:String.fromCharCode(...d.uart.tx),i2cTransactions:d.i2c.transactions,i2cAbort:d.i2c.abort,

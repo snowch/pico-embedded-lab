@@ -3,7 +3,7 @@ import {observe} from './lessons.mjs';
 let machine;
 export function snapshot(m){
   const d=m.bus.devices,p=m.bus.advanced.pio;
-  return {observed:observe(m),steps:m.steps,core1Steps:m.core1Steps,pc:m.pc,
+  return {scopeCapture:m.scopeCapture?.(),observed:observe(m),steps:m.steps,core1Steps:m.core1Steps,pc:m.pc,
     reg:Array.from(m.reg),reg1:m.reg1?Array.from(m.reg1):null,cpu1:m.cpu1?{PC:m.cpu1.PC}:null,
     trace:m.trace.map(t=>({...t})),bus:{ticks:m.bus.ticks,
       devices:{modem:{commands:[...d.modem.commands],telemetry:[...d.modem.telemetry]},pwm:Array.from({length:5},(_,i)=>({history:i===4?[...d.pwm[4].history]:[]}))},
@@ -14,7 +14,7 @@ if(typeof self!=='undefined')self.onmessage=({data})=>{
     if(data.type==='init'){
       machine=new BoardMachine(data.elf,data.options);
       machine.setInput(3,data.input);
-      machine.bus.devices.configure(data.fixture);
+      machine.bus.devices.configure({...data.fixture,...(data.scopeWave?{scopeWave:data.scopeWave}:{})});
       if(data.adc!==null)machine.bus.devices.fixture.adc[0]=data.adc;
       if(data.count)machine.run(data.count);
     }else if(!machine)throw Error('No model loaded');

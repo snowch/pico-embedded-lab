@@ -16,7 +16,7 @@ export class AdvancedDevices{
   pin(pin){const p=this.pio,mask=1<<pin;return {output:!!(p.oe&mask),high:!!(p.out&mask)};}
   tick(){
     const d=this.dma;
-    if(d.busy){
+    if(d.busy&&(((d.ctrl>>>17)&63)===63||this.bus.devices.adcDreq())){
       const n=1<<((d.ctrl>>>2)&3);
       const v=this.bus.access(d.read,n);
       this.bus.access(d.write,n,true,v);
@@ -86,15 +86,19 @@ export class AdvancedDevices{
     const v=U(value);
     const record=(field,result)=>{this.bus.record(U(base+off),v,field,U(result));return true;};
     if(base===DMA){
-      const d=this.dma,field={0:'read',4:'write',8:'count',12:'ctrl'}[off];
+      const d=this.dma;
+      if(this.bus.scopeEnabled&&off===0x464&&write&&v===1){d.busy=false;d.count=0;return record('dma_abort',1);}
+      const field={0:'read',4:'write',8:'count',12:'ctrl'}[off];
       if(!field)throw Error('Unimplemented DMA channel register');
       if(!write)return field==='ctrl'?U(d.ctrl|(d.busy?0x4000000:0)):d[field];
       if(d.busy)throw Error('DMA channel busy');
       if(field==='count'&&v>4096)throw Error('DMA count or mode unsupported');
       if(field==='ctrl'){
-        if((v&~0x007e005d)||((v>>>2)&3)===3||((v>>>17)&63)!==63)throw Error('Only unpaced non-chained normal DMA supported');
+        const req=(v>>>17)&63,paced=this.bus.scopeEnabled&&req===48;
+        if((v&~0x007e005d)||((v>>>2)&3)===3||(!paced&&req!==63))throw Error('Only unpaced non-chained normal DMA or scope ADC DREQ supported');
+        if(paced&&(d.read!==0x400a000c||(v&0x5c)!==0x48))throw Error('Scope DMA requires fixed ADC FIFO source, incrementing word destination');
         const n=1<<((v>>>2)&3),sourceEnd=d.read+(v&16?(Math.max(d.count,1)-1)*n:0),destEnd=d.write+(v&64?(Math.max(d.count,1)-1)*n:0);
-        if((v&1)&&d.count&&(!range(d.read,n)||!range(sourceEnd,n)||!range(d.write,n)||!range(destEnd,n)))throw Error('DMA requires aligned SRAM ranges');
+        if((v&1)&&d.count&&((!paced&&(!range(d.read,n)||!range(sourceEnd,n)))||!range(d.write,n)||!range(destEnd,n)))throw Error('DMA requires aligned SRAM ranges');
         d.busy=!!(v&1)&&d.count>0;
       }
       d[field]=v;return record('dma_'+field,v);

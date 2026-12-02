@@ -11,11 +11,12 @@ const range=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 function invalid(name,offset){throw Error('Unimplemented '+name+' access 0x'+offset.toString(16));}
 export class Peripherals{
   constructor(bus){
-    this.bus=bus;this.fixture={adc:[2048,3000,1024,0,876],uart:'',uartChunks:[],i2cPresent:true,modem:null,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
+    this.bus=bus;this.fixture={scopeWave:'square',adc:[2048,3000,1024,0,876],uart:'',uartChunks:[],i2cPresent:true,modem:null,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
     this.reset(0xffffffff);
   }
   configure(fixture={}){
     const f={...this.fixture,...fixture};
+    if(!['square','triangle','dc'].includes(f.scopeWave))throw Error('Invalid scope waveform');
     if(!Array.isArray(f.adc)||f.adc.length!==5||!f.adc.every(v=>range(v,4095)))throw Error('Invalid ADC fixture');
     if(typeof f.uart!=='string'||f.uart.length>1024||[...f.uart].some(c=>c.charCodeAt(0)>255))throw Error('Invalid UART fixture');
     if(!Array.isArray(f.uartChunks)||f.uartChunks.length>32||!f.uartChunks.every((x,i)=>x&&range(x.after,100000)&&(!i||x.after>=f.uartChunks[i-1].after)&&typeof x.data==='string'&&[...x.data].every(c=>c.charCodeAt(0)<=255))||f.uartChunks.reduce((n,x)=>n+x.data.length,0)+f.uart.length>1024)throw Error('Invalid UART chunks');
@@ -26,7 +27,7 @@ export class Peripherals{
     this.uart.rx=Array.from(f.uart,c=>c.charCodeAt(0));this.uart.elapsed=0;this.uart.chunk=0;this.spi.mem=new Uint8Array(256);this.spi.mem.set(f.spi);
   }
   reset(mask){
-    if(mask&ADC_RESET)this.adc={cs:0,result:0,pending:0};
+    if(mask&ADC_RESET)this.adc={cs:0,result:0,pending:0,fcs:0,div:0,fifo:[],over:false,under:false};
     if(mask&PWM_RESET){this.pwm=Array.from({length:12},()=>({csr:0,div:16,ctr:0,cc:0,top:65535,phase:0,wraps:0,history:[],samples:0,high:0}));}
     if(mask&UART_RESET){this.uart={ibrd:0,fbrd:0,lcr:0,cr:0x300,rx:Array.from(this.fixture.uart,c=>c.charCodeAt(0)),tx:[],elapsed:0,chunk:0};this.resetModem();}
     if(mask&I2C_RESET)this.i2c={con:0x65,tar:0x55,enable:0,rx:[],ptr:0,first:true,stop:false,abort:false,transactions:0};
@@ -77,8 +78,16 @@ export class Peripherals{
     const a=this.adc;
     if(a.pending&&!--a.pending){
       const channel=(a.cs>>>12)&15;
-      a.result=this.fixture.adc[channel]??0;
+      a.result=this.bus.scopeEnabled&&channel===0?this.scopeValue():this.fixture.adc[channel]??0;
+      if(this.bus.scopeEnabled&&(a.fcs&1)){
+        if(a.fifo.length===8)a.over=true;else a.fifo.push(a.result);
+      }
       a.cs|=0x100;
+      if(this.bus.scopeEnabled&&(a.cs&8)){
+        // Functional model: integral DIV values, 48 nominal ADC clocks per
+        // model tick. Not a claim of actual ADC or CPU cycle timing.
+        a.pending=Math.max(2,Math.ceil(((a.div>>>8)+1)/48));a.cs&=~0x100;
+      }
     }
     for(const p of this.pwm){
       if(!(p.csr&1))continue;
@@ -91,6 +100,16 @@ export class Peripherals{
     // End SPI transfer when the ideal chip-select pin is released.
     if(this.spi.state&&this.bus.pin(5).high){this.spi.state=0;this.spi.transactions++;}
   }
+  scopeValue(){
+    const t=this.bus.modelTicks%4000;
+    switch(this.fixture.scopeWave){
+      case 'square':return t<2000?500:3500;
+      case 'triangle':return 500+Math.floor(3000*(t<2000?t:4000-t)/2000);
+      default:return 1800;
+    }
+  }
+  adcDreq(){const a=this.adc;return this.bus.scopeEnabled&&this.bus.available(ADC_RESET)&&
+    (a.fcs&9)===9&&a.fifo.length>=((a.fcs>>>24)&15);}
   pwmPin(pin){
     const slice=(pin>>>1)&7,p=this.pwm[slice],level=(pin&1)?p.cc>>>16:p.cc&65535;
     return {output:!!(p.csr&1),high:!!(p.csr&1)&&p.ctr<level};
@@ -106,16 +125,31 @@ export class Peripherals{
     if(base===ADC){
       const a=this.adc;
       if(off===4&&!write)return a.result;
+      if(this.bus.scopeEnabled){
+        if(off===8){
+          if(!write)return a.fcs|(a.fifo.length<<16)|(a.fifo.length===8?0x200:0)|(!a.fifo.length?0x100:0)|(a.over?0x800:0)|(a.under?0x400:0);
+          if(op||(v&~0x01000c09)||((v&9)!==0&&(v&0x01000000)===0))throw Error('Unsupported ADC FIFO configuration');
+          if(v&0x800)a.over=false;if(v&0x400)a.under=false;
+          a.fcs=v&0x01000009;return record('adc_fcs',a.fcs);
+        }
+        if(off===0xc&&!write){if(!a.fifo.length){a.under=true;return 0;}return a.fifo.shift();}
+        if(off===0x10){
+          if(!write)return a.div;
+          if(op||v&~0xffff00)throw Error('Only integral ADC divider supported');
+          a.div=v;return record('adc_div',a.div);
+        }
+      }
       if(off===0){
         if(!write)return a.cs;
         const next=update(a.cs,v,op);
-        if(next&~0xf107)throw Error('Unsupported ADC mode (single conversion only)');
+        if(next&~(this.bus.scopeEnabled?0xf10f:0xf107))throw Error('Unsupported ADC mode (single conversion only outside scope profile)');
+        if((next&8)&&((next&4)||((next>>>12)&15)!==0||!a.div))throw Error('Only divided continuous ADC0 scope capture supported');
         const channel=(next>>>12)&15;
         if(channel>4)throw Error('Unsupported ADC channel');
         if(channel===4&&(next&4)&&!(next&2))throw Error('Temperature channel requires TS_EN');
-        a.cs=next&0xf003;
-        if(!(a.cs&1))a.pending=0;
-        else if(next&4){a.pending=4;a.cs&=~0x100;}
+        const wasContinuous=!!(a.cs&8);a.cs=next&(this.bus.scopeEnabled?0xf00b:0xf003);
+        if(!(a.cs&1)||(wasContinuous&&!(a.cs&8)))a.pending=0;
+        else if(next&12){a.pending=4;a.cs&=~0x100;}
         else if(!a.pending)a.cs|=0x100;
         return record('adc_cs',a.cs);
       }

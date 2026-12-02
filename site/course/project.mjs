@@ -11,7 +11,8 @@ export function parseProject(text){
     throw Error('Project source must be between 1 and 65536 bytes.');
   if((p.assembly&&!l.assembly)||(p.pio&&!l.pio))throw Error('Project contains an unsupported companion editor.');
   if(!['low','high'].includes(p.input)||!Number.isInteger(p.adc)||p.adc<0||p.adc>4095)throw Error('Invalid virtual input value.');
-  return {lesson:p.lesson,source:p.source,assembly:p.assembly,pio:p.pio,input:p.input,adc:p.adc};
+  if(p.scopeWave!==undefined&&(!l.scope||!['square','triangle','dc'].includes(p.scopeWave)))throw Error('Invalid scope waveform');
+  return {...(l.scope?{scopeWave:p.scopeWave??'square'}:{}),lesson:p.lesson,source:p.source,assembly:p.assembly,pio:p.pio,input:p.input,adc:p.adc};
 }
 export function serializeProject(lesson,draft){
   const project={schema,lesson,...draft};
