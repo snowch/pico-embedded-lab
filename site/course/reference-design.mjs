@@ -1,0 +1,130 @@
+// Authored reference designs for modules 1–3 and the scope sequence.
+// The diagram explains relationships; observed values are read from the
+// executing model, never inferred from an expected answer or fixture.
+const ref=(question,prepared,stages,why,metrics,extra={})=>({question,prepared,stages,why,metrics,...extra});
+export const referenceDesigns={
+  'c-return':ref('Where does the integer returned by a C function appear in the machine?',
+    'The starter calls add with two integers. The browser compiles the full program and links the model entry stub.',
+    ['C: add(a, b)','RV32 ADD and return','a0: result'],
+    'The ABI defines a0 as the integer return register. Open the actual disassembly and locate the generated add instruction; the CPU result is not a JavaScript calculation.',
+    [['Returned integer','result']]),
+  'abi-mixed':ref('How can C call an assembly routine without knowing its implementation?',
+    'The C caller passes 52 and 10; the separate assembly companion contains sub and ret. Both editors are part of the real build.',
+    ['C caller','a0, a1: arguments','Assembly: sub a0, a0, a1','a0: return'],
+    'The linker resolves the named difference function. At the call boundary a0/a1 hold the arguments. After ret, a0 is the result; the final a1 value is not evidence of the original argument.',
+    [['Returned difference','result']]),
+  'memory-layout':ref('What is the difference between a file-backed initialized word and BSS?',
+    'The linked ELF supplies initialized=12; its uninitialized zeroed word begins at zero. The compiled program adds five to zeroed.',
+    ['ELF .data and .bss','SRAM: initialized / zeroed','Load, add, return'],
+    'The loader copies file-backed bytes and zero-fills BSS. The two named SRAM words are inspected from the actual ELF symbol locations after execution. Check the GNU section headers independently.',
+    [['Initialized SRAM word','word:initialized'],['Zeroed SRAM word after update','word:zeroed'],['Returned sum','result']],{words:['initialized','zeroed']}),
+  'compare-loop':ref('Does a counted C loop produce the same sum as the separate Thumb program?',
+    'The starter begins at n=5 and adds n before decrementing it. Open the ARM comparison separately; do not compare simulated speed.',
+    ['n and sum','Add n; decrement n','Branch if n ≠ 0','a0: sum'],
+    'The generated instructions execute the branch until the count reaches zero. The model instruction budget is not real elapsed time; compare actual disassembly and final return values.',
+    [['Returned sum','result'],['Executed model instructions (including hold loop)','steps']]),
+  'compare-memory':ref('What happens to the actual writable SRAM word when it is incremented?',
+    'The volatile global starts at 35; the starter adds seven. Compare the separate Thumb exercise and its load/store sequence.',
+    ['ELF word value','Load → add 7 → store','SRAM updated','a0: same value'],
+    'Volatile keeps observable accesses in the source. The reported SRAM word is read at its ELF symbol address, rather than reconstructed from the return register.',
+    [['Actual SRAM value','word:value'],['Returned a0','result']],{words:['value']}),
+  'led-c':ref('Why are GPIO mux and pad settings needed before a SIO write can light the LED?',
+    'The starter releases reset, selects SIO for GPIO25, enables output and sets the latch.',
+    ['GPIO25 mux + pad','SIO OUT / OE','Modeled GPIO25 LED'],
+    'A high latch alone is not a pin voltage. The functional model drives the LED only when the mux, pad and output-enable allow it; no actual voltage is measured.',
+    [['GPIO25 function','pin25:mux'],['GPIO25 isolation','pin25:iso'],['SIO output latch','out'],['SIO output enable','oe'],['Modeled LED state','led']],{gpio:true,trace:true}),
+  'pad-isolation':ref('Can an output latch be high while the pad is isolated?',
+    'The starter enables GPIO25 and sets its latch; then it writes the ISO bit to disconnect the pad.',
+    ['SIO latch high','Pad isolation switch','LED drive blocked'],
+    'The latch holds its value regardless of isolation. The modeled pad gate is a separate state; compare the actual latch and LED before and after clearing ISO.',
+    [['GPIO25 isolation','pin25:iso'],['SIO output latch','out'],['SIO output enable','oe'],['Modeled LED state','led']],{gpio:true,trace:true}),
+  'button-c':ref('How does the selected input bit control a separate output?',
+    'Choose the virtual GPIO3 level. The source configures the input, reads GPIO_IN & 8, and sets or clears GPIO25.',
+    ['Virtual GPIO3','GPIO_IN bit 3','if (v)','GPIO25 output'],
+    'The GPIO input is an ideal modeled digital level, not switch voltage or bounce. The branch consumes the actual input bit and the LED follows the resulting latch.',
+    [['Model GPIO3 input','pin3:input'],['Returned input test','result'],['Modeled LED state','led']],{gpio:true,trace:true}),
+  'counter':ref('Which output bits contain the final four-bit count?',
+    'The loop clears the low four latch bits, then sets the current i value. It does not drive GPIO25.',
+    ['Loop counter i','OUT_CLR / OUT_SET','GPIO0–3 latch bits'],
+    'SET and CLR affect selected bits only. Inspect the low four bits of the actual SIO latch as binary and decimal. The optional external LEDs are not modeled as onboard LED25.',
+    [['Low four latch bits','low4'],['Returned low-bit count','result'],['SIO output latch','out']],{latch:true,trace:true}),
+  'traffic-state':ref('Why must each traffic state set one output bit instead of leaving the previous bit on?',
+    'The state table contains red/amber/green masks; each transition clears the old low three bits before applying the next mask.',
+    ['State table','Clear previous mask','Set next mask','GPIO0–2 latch'],
+    'The named color is decoded from the actual low three latch bits, not a scripted animation. This is an educational state machine, not a physical traffic-control system.',
+    [['Actual low-three mask','low3'],['Decoded modeled state','traffic'],['Returned mask','result']],{latch:true,trace:true}),
+  'timer-c':ref('Does a timer threshold correspond exactly to the time until the next output write?',
+    'TIMER0 advances on retired model instructions after release. The starter loops until unsigned elapsed ticks reach 64.',
+    ['TIMER0 raw-low read','Elapsed subtraction','Wait ≥ 64','GPIO25 OUT write'],
+    'The starter returns a fixed delay constant, not a measured duration. Compare the trace-derived interval between timer release and the latch write; instruction overhead can increase it. Model ticks are not microseconds.',
+    [['Returned delay constant','result'],['Release → OUT write (model ticks)','timerTrace'],['Modeled LED state','led']],{gpio:true,trace:true}),
+  'debounce-fixture':ref('How many state changes survive a requirement for consecutive identical samples?',
+    'A synthetic sample array in SRAM contains bouncing transitions. The C algorithm accumulates a candidate run length and only accepts stable changes.',
+    ['Synthetic sequence','Candidate + run count','Accept stable state','Count transitions'],
+    'The final count is returned by the executed firmware. The sequence is a test fixture, not measured switch bounce or a real time duration.',
+    [['Accepted transition count','result']]),
+  'machine-timer-irq':ref('What runs when the machine timer comparator fires?',
+    'The assembly helper programs mtimecmp and enables machine timer interrupts. The C main waits until the ISR increments fired.',
+    ['SIO mtime ≥ mtimecmp','Machine timer trap','Handler: acknowledge and count','MRET → main'],
+    'The actual model trap trace records cause 0x80000007. The model uses instruction ticks; IRQ latency and external controller timing are not qualified. The physical candidate has a separate SDK-compatible vector adapter.',
+    [['Machine trap count','traps'],['Last model trap cause','trapCause'],['Actual ISR count in SRAM','word:fired'],['Returned integer','result']],{trace:true,words:['fired']}),
+  'scope-buffer':ref('How is a spatial buffer of different ADC channels different from a waveform?',
+    'The starter reads four different channels into SRAM, copies four words via DMA, then scans the copied buffer.',
+    ['ADC0–3 values','SRAM source array','DMA copy','Span: max − min'],
+    'DMA moves actual words. These are different channels, not samples in time; the next two labs build a one-input scope and plot a time-series.',
+    [['DMA word transfers','dmaCount'],['Returned span in counts','result']],{trace:true}),
+  'scope-poll':ref('What changes if a single ADC input is sampled less often?',
+    'Choose a synthetic waveform. The compiled program waits on TIMER0, starts ADC0 conversions, and writes the sample and timestamp pairs to bounded SRAM.',
+    ['Time-varying fixture','ADC0 conversion','TIMER0-paced CPU read','SRAM capture and plot'],
+    'The waveform is drawn from actual captured SRAM, not the input generator. Longer sample intervals cover a wider duration with the same count but can miss transitions. Model ticks do not establish physical sample rate.',
+    [['Returned span in counts','result'],['Captured samples','captureCount'],['Programmed interval (model ticks)','captureInterval']],{scope:true}),
+  'scope-dma':ref('How does ADC FIFO pacing let DMA fill the waveform buffer without a per-sample CPU copy?',
+    'Program ADC0 DIV and FIFO request threshold one; DMA channel 0 reads the fixed FIFO and writes successive SRAM addresses.',
+    ['ADC0 continuous conversions','FIFO → DREQ_ADC','DMA channel 0','SRAM capture → trigger'],
+    'The bus moves a word only when the ADC FIFO requests it. The CPU stops conversion and scans the actual samples after completion. DMA timestamps are nominal positions; no matching crossing is reported honestly.',
+    [['DMA word transfers','dmaCount'],['Captured samples','captureCount'],['Returned span in counts','result']],{scope:true,trace:true})
+};
+export function referenceFor(id){return Object.hasOwn(referenceDesigns,id)?referenceDesigns[id]:null;}
+const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
+function value(key,s){
+  if(!s)return '—';const o=s.observed;
+  if(key.startsWith('word:')){const w=s.words?.[key.slice(5)];return w?String(w.value)+' @ '+hex(w.address):'Symbol unavailable';}
+  if(key==='pin25:mux')return s.pins?.[25]?.mux===5?'SIO (5)':String(s.pins?.[25]?.mux??'—');
+  if(key==='pin25:iso')return s.pins?.[25]?.pad&0x100?'Isolated':'ISO clear';
+  if(key==='pin3:input')return s.pins?.[3]?.input?'High':'Low';
+  if(key==='led')return o.led?'On':'Off';
+  if(key==='out'||key==='oe')return hex(o[key]);
+  if(key==='low4')return '0b'+(o.out&15).toString(2).padStart(4,'0');
+  if(key==='low3')return '0b'+(o.out&7).toString(2).padStart(3,'0');
+  if(key==='traffic')return ({0:'None',1:'Red',2:'Amber',4:'Green'})[o.out&7]??'Multiple bits set';
+  if(key==='steps')return String(s.steps);
+  if(key==='trapCause')return s.traps?.length?hex(s.traps.at(-1).cause):'None';
+  if(key==='timerTrace'){
+    const r=s.trace.find(t=>t.field==='reset'&&!(t.result&0x800000)),w=s.trace.find(t=>t.field==='out'&&r&&t.tick>=r.tick);
+    return r&&w?String(w.tick-r.tick):'Not yet observed / trace unavailable';
+  }
+  if(key==='captureInterval')return s.scopeCapture?String(s.scopeCapture.interval):'No completed capture';
+  if(key==='captureCount')return s.scopeCapture?String(s.scopeCapture.count):'No completed capture';
+  return o[key]===undefined?'—':String(o[key]);
+}
+export function referenceValues(design,snapshot){return design.metrics.map(([label,key])=>({label,value:value(key,snapshot)}));}
+export function renderReferenceConcept(host,design){
+  host.replaceChildren();host.hidden=!design;if(!design)return;
+  const h=document.createElement('h3');h.textContent=design.question;host.append(h);
+  const p=document.createElement('p');p.textContent=design.prepared;host.append(p);
+  const flow=document.createElement('ol');flow.className='concept-flow';flow.setAttribute('aria-label','Concept signal or data path, not a hardware measurement');
+  for(const stage of design.stages){const li=document.createElement('li');li.textContent=stage;flow.append(li);}
+  host.append(flow);
+  const action=document.createElement('p');action.textContent='Predict the outcome, then click Build & run. Inspect the observed fields below before attempting the challenge.';host.append(action);
+}
+export function renderReferenceResult(host,whyHost,design,snapshot){
+  host.replaceChildren();whyHost.replaceChildren();host.hidden=whyHost.hidden=!design;if(!design)return;
+  const state=document.createElement('p');state.className='reference-state';
+  state.textContent=!snapshot?'Not built.':snapshot.pc===0x20000008?'Program returned to the model hold loop.':'Current model state; program may still be running.';
+  host.append(state);
+  const list=document.createElement('dl');list.className='reference-metrics';
+  for(const {label,value} of referenceValues(design,snapshot)){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);list.append(div);}
+  host.append(list);
+  const h=document.createElement('h3');h.textContent='What happened, and why?';
+  const p=document.createElement('p');p.textContent=design.why;whyHost.append(h,p);
+}

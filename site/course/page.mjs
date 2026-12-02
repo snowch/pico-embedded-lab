@@ -1,3 +1,4 @@
+import {referenceFor,renderReferenceConcept,renderReferenceResult} from './reference-design.mjs';
 import {createLessonChrome,rvEntries} from '../shared/outline.mjs';
 import {renderScope} from './scope-view.mjs';
 import {parseSerialCapture} from './scope-data.mjs';
@@ -6,7 +7,7 @@ import {renderHardware} from './hardware.mjs';
 import {parseProject,serializeProject} from './project.mjs';
 import {startup} from './build-c.mjs';
 const $=id=>document.getElementById(id),source=$('source'),assembly=$('assembly'),pio=$('pio');
-let lesson=lessons[0],machine=null,worker=null,runner=null,busy=false,timeout=null,runTimeout=null,generation=0,fault=false,urls=[];
+let lesson=lessons[0],reference=referenceFor(lessons[0].id),machine=null,worker=null,runner=null,busy=false,timeout=null,runTimeout=null,generation=0,fault=false,urls=[];
 let chrome;const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
 const status=t=>{$('status').textContent=t;};
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
@@ -15,6 +16,7 @@ function clearArtifacts(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('art
 function clear(){generation++;stop();runner?.terminate();clearTimeout(runTimeout);runner=null;busy=false;machine=null;fault=false;clearArtifacts();$('diagnostics').hidden=true;$('diagnostics').textContent='';$('feedback').textContent='';render();}
 function render(){
   const m=machine,o=m?.observed;
+  renderReferenceResult($('reference-results'),$('reference-why'),reference,m);
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=o?hex(o.out):'—';
   $('oe').textContent=o?'SIO OE '+hex(o.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
@@ -55,7 +57,7 @@ function launchModel(data,revision,run){
     render();
   };
   status('Loading model in worker…');runTimeout=setTimeout(()=>fail('Execution timed out.'),30000);
-  r.postMessage({type:'init',elf:data.elf,options:lesson.machine,fixture:lesson.fixture,input:$('input').value==='high',
+  r.postMessage({type:'init',elf:data.elf,options:{...lesson.machine,inspectWords:reference?.words??[]},fixture:lesson.fixture,input:$('input').value==='high',
     scopeWave:lesson.scope?$('scope-waveform').value:null,adc:lesson.adcInput?+($('adc-input').value):null,count:run?lesson.budget??2000:0},[data.elf.buffer]);
 }
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
@@ -94,7 +96,7 @@ function currentDraft(){return {source:source.value,assembly:assembly.value,pio:
 function save(){drafts.set(lesson.id,currentDraft());try{localStorage.setItem('pico-course:'+lesson.id,JSON.stringify(drafts.get(lesson.id)));}catch{}}
 function select(id,initial=false){
   const next=lessons.find(l=>l.id===id);if(!next)return;
-  if(!initial)save();clear();lesson=next;
+  if(!initial)save();clear();lesson=next;reference=referenceFor(next.id);
   let draft=drafts.get(id);if(!draft)try{draft=JSON.parse(localStorage.getItem('pico-course:'+id));}catch{}
   source.value=typeof draft?.source==='string'?draft.source:lesson.source;
   assembly.value=typeof draft?.assembly==='string'?draft.assembly:lesson.assembly??'';
@@ -102,10 +104,22 @@ function select(id,initial=false){
   $('pio-panel').hidden=!lesson.pio;$('advanced-panel').hidden=lesson.module<8&&!lesson.machine;$('assembly-panel').hidden=!lesson.assembly;$('input-panel').hidden=!lesson.input;
   $('adc-panel').hidden=!lesson.adcInput;
   $('adc-input').value=Number.isInteger(draft?.adc)?draft.adc:lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;
-  $('device-panel').hidden=lesson.module<4||!!lesson.scope;
-  $('advanced-panel').hidden=$('advanced-panel').hidden||!!lesson.scope;
+  $('device-panel').hidden=lesson.module<4||!!lesson.scope||!!reference;
+  $('advanced-panel').hidden=$('advanced-panel').hidden||!!lesson.scope||!!reference;
   $('scope-controls').hidden=$('scope-panel').hidden=!lesson.scope;
-  document.querySelector('.observation').classList.toggle('scope-active',!!lesson.scope);
+  const observation=document.querySelector('.observation');
+  observation.classList.toggle('scope-active',!!lesson.scope);
+  observation.classList.toggle('reference-active',!!reference);
+  observation.classList.toggle('reference-gpio',!!reference?.gpio);
+  observation.classList.toggle('reference-latch',!!reference?.latch);
+  $('explanation').hidden=!!reference;
+  $('scope-path').hidden=!!reference;
+  (reference&&lesson.input?$('reference-inputs'):$('input-anchor')).append($('input-panel'));
+  (reference?$('challenge-after'):$('challenge-anchor')).append($('challenge'));
+  $('technical-inspection').open=!reference||!!reference.trace;
+  $('support-details').open=!reference;
+  renderReferenceConcept($('reference-concept'),reference);
+  renderReferenceResult($('reference-results'),$('reference-why'),reference,null);
   if(lesson.scope){
     $('scope-path').textContent=lesson.id==='scope-poll'?'Synthetic generator → ADC0 → CPU timer-paced reads → SRAM → trigger and plot':'Synthetic generator → ADC0 → 8-word FIFO → DREQ_ADC → DMA channel 0 → SRAM → CPU trigger and plot';
     $('scope-waveform').value=waves.includes(draft?.scopeWave)?draft.scopeWave:'square';

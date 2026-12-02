@@ -43,3 +43,18 @@ The shared browser regression validates home and links, actual edits/build,
 open outline preserving state, progress/prediction/draft retention, theme and
 dialogs, and screenshots at 320/390/820/1440 in both schemes. Broader
 lesson-specific visual audit and actual board acceptance remain on main.
+
+## Reference lesson educational batch
+
+Modules 1–3 (source-to-silicon, digital I/O, time/events) and the scope
+prerequisite + two scope labs now have authored specific questions, prepared
+setup, concept-path diagrams and interpretation after the observed result.
+The original exact challenge is presented after the initial observation.
+For these 16 lessons, unrelated peripheral panels and irrelevant LED
+state are suppressed; focused cards read actual worker snapshots (including
+named ELF SRAM words for memory and ISR examples, pin mux/isolation and
+trace-derived timing). An unavailable edited symbol is left unavailable,
+not inferred from expected results. The scope trace is still the actual
+captured buffer. Register and MMIO inspection remain discoverable, with
+relevant trace examples open initially. The other lessons retain their
+existing learning content until migrated in coherent, reviewed batches.
