@@ -13,3 +13,4 @@ test "$(git -C "$src" rev-parse HEAD)" = "$ref"
 mkdir -p site/vendor/binutils site/sources
 cp "$src"/site/vendor/binutils/{as-new.wasm,ld-new.wasm,riscv64-linux-gnu-as.js,riscv64-linux-gnu-ld.js,COPYING3,LICENSE-riscv-online-asm} site/vendor/binutils/
 cp "$src"/site/sources/{binutils-2.46.0.tar.xz,build-binutils.sh} site/sources/
+sha256sum --check tools/toolchain.sha256

@@ -24,6 +24,6 @@ export async function assemble(source, factories, bytes) {
     l.FS.writeFile('model.ld',script);
     if (l.callMain(['-melf32lriscv','--no-relax','--require-defined=main','-T','model.ld','program.o','-o','program.elf']))
       throw Error('Linking failed');
-    return {elf:l.FS.readFile('program.elf').slice(),diagnostics};
+    return {elf:Uint8Array.from(l.FS.readFile('program.elf')),diagnostics};
   } catch (e) { throw Error(diagnostics.trim() || String(e.message || e)); }
 }

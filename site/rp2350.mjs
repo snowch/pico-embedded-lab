@@ -1,3 +1,5 @@
+import {loadElf} from './elf.mjs';
+
 // First functional slice: a single RV32I core, banked SRAM backing, SIO GPIO0–31.
 // This starts after a *modelled* setup: GPIO function selection/pads are assumed.
 export const RAM = 0x20000000, SIZE = 520*1024, SIO = 0xd0000000;
@@ -10,31 +12,13 @@ export class RP2350 {
     this.mem=new Uint8Array(SIZE); this.dv=new DataView(this.mem.buffer);
     this.reg=new Uint32Array(32); this.reg[2]=RAM+SIZE;
     this.out=0; this.oe=0; this.input=0; this.steps=0; this.trace=[]; this.last=null;
-    const d=new DataView(elf.buffer,elf.byteOffset,elf.byteLength);
-    if(d.byteLength<52||d.getUint32(0,true)!==0x464c457f||d.getUint8(4)!==1||
-       d.getUint8(5)!==1||d.getUint16(16,true)!==2||d.getUint16(18,true)!==243)
-      throw Error('Expected little-endian executable RISC-V ELF32.');
-    const ph=d.getUint32(28,true), n=d.getUint16(44,true), sz=d.getUint16(42,true);
-    if(sz!==32||ph+n*sz>d.byteLength) throw Error('Invalid ELF header table.');
-    this.pc=d.getUint32(24,true);
-    let entry=false;
-    for(let i=0;i<n;i++){
-      const p=ph+i*sz;
-      if(d.getUint32(p,true)!==1) continue;
-      const off=d.getUint32(p+4,true),addr=d.getUint32(p+8,true),
-        files=d.getUint32(p+16,true),mem=d.getUint32(p+20,true),flags=d.getUint32(p+24,true);
-      if(!mem)continue;
-      if(files>mem||off+files>d.byteLength||addr<RAM||addr+mem>RAM+SIZE)
-        throw Error('ELF segment is outside model SRAM.');
-      this.mem.set(elf.subarray(off,off+files),addr-RAM);
-      if((flags&1)&&this.pc>=addr&&this.pc+4<=addr+files)entry=true;
-    }
-    if(!entry||this.pc%4)throw Error('ELF entry is not an aligned executable instruction.');
+    this.pc=loadElf(elf,RAM,this.mem);
   }
   get led(){return !!(this.out & this.oe & (1<<25));}
   setInput(pin,high){if(!Number.isInteger(pin)||pin<0||pin>31)throw Error('Invalid GPIO'); this.input=u(high?this.input|(1<<pin):this.input&~(1<<pin));}
   memory(a,n,write=false,v=0){
-    a=u(a);
+    if(![1,2,4].includes(n))throw Error('Unsupported memory access width '+n);
+    if(!Number.isInteger(a)||a<0||a>0xffffffff)throw Error('Invalid memory address');
     if(a%n)throw Error('Misaligned access at '+hex(a));
     if(a>=RAM&&a+n<=RAM+SIZE){
       const p=a-RAM;

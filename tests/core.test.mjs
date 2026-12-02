@@ -1,21 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import vm from 'node:vm';
-import {createRequire} from 'node:module';
-import {assemble} from '../site/assemble.mjs';
+import {build} from './build-fixture.mjs';
 import {RP2350,RAM,SIO} from '../site/rp2350.mjs';
 import {demo} from '../site/demo.mjs';
-const require=createRequire(import.meta.url);
-const root=new URL('../site/vendor/binutils/',import.meta.url);
-async function tool(name){
-  const context={require,module:{exports:{}},exports:{},process:{...process,exitCode:0},console,__dirname:'/tmp'};
-  vm.runInNewContext(await readFile(new URL('riscv64-linux-gnu-'+name+'.js',root),'utf8'),context);
-  return context.module.exports;
-}
-const factories={as:await tool('as'),ld:await tool('ld')};
-const bytes={as:await readFile(new URL('as-new.wasm',root)),ld:await readFile(new URL('ld-new.wasm',root))};
-const build=async source=>new RP2350((await assemble(source,factories,bytes)).elf);
 test('real GNU ELF32 executes SIO writes and lights LED',async()=>{
   const m=await build(demo);assert.equal(m.led,false);m.run(20);assert.equal(m.led,true);
   assert.deepEqual(m.trace.map(x=>x.address),[SIO+0x38,SIO+0x18]);

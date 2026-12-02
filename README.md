@@ -16,9 +16,15 @@ The first lab uses the actual GNU assembler and linker compiled to WebAssembly, 
 
 ```sh
 npm run prepare:tools
+npm run prepare:reference
+npm ci
 npm test
+npx playwright install --with-deps chromium
+npm run test:browser
 npm run serve
 # http://localhost:8000
 ```
 
 The prepared toolchain is pinned to the RISC-V Assembly Lab source revision and copied into the static site alongside its corresponding sources and notices. GitHub Actions tests the real compiler and model before deploying to Pages. See [provenance](site/NOTICE.md).
+
+See [foundation qualification, coverage and reuse plan](docs/foundation-qualification.md) for the independent instruction vectors, SDK register checks, browser matrix and hardware limitations.
