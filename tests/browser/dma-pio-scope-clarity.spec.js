@@ -32,6 +32,15 @@ test('fresh DMA, PIO, dual-core and scope learner navigates and edits twelve lab
   const select=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),check=page.getByRole('button',{name:'Check challenge'}),guide=page.locator('#foundation-guide'),scope=page.locator('#scope-model');
   const metric=label=>page.locator('#reference-results dt').filter({hasText:label}).locator('..').locator('dd').first();
   const records=[];
+  // Wait for actual completion or a terminal build/worker error, rather than
+  // masking a resource failure behind a missing-observation assertion.
+  async function buildAndRun(){
+    await build.click();
+    const status=page.locator('#status'),diagnostics=page.locator('#diagnostics');
+    await expect.poll(()=>status.textContent(),{timeout:65000}).toMatch(/^(Paused after|Build failed|Execution stopped|Execution timed out)/);
+    const message=await status.textContent();
+    expect(message,'Build/run terminal status; diagnostics: '+await diagnostics.textContent()).toMatch(/^Paused after/);
+  }
   for(const [i,[id,fields]] of Object.entries(cases).entries())await test.step(id,async()=>{
     if(id==='scope-buffer')await select.selectOption(id);
     else if(i)await page.getByRole('link',{name:/^Next lesson/}).click();
@@ -49,17 +58,17 @@ test('fresh DMA, PIO, dual-core and scope learner navigates and edits twelve lab
     await prediction.fill('I predict the actual execution fields from this original code.');
     if(id==='pio-input'){
       const input=page.getByLabel('Virtual GPIO3 level');
-      await input.selectOption('low');await build.click();
+      await input.selectOption('low');await buildAndRun();
       await expect(metric('Modeled GPIO3 input')).toHaveText('Low');await expect(metric('Returned captured word')).toHaveText('0');
       await input.selectOption('high');await expect(check).toBeDisabled();
     }
     if(l.scope){
       const waveform=page.getByLabel('Synthetic time-varying input');
-      await waveform.selectOption('dc');await build.click();
+      await waveform.selectOption('dc');await buildAndRun();
       await expect(scope).toContainText('peak-to-peak 0 counts');await expect(scope).toContainText('no crossing found');
       await waveform.selectOption('square');await expect(check).toBeDisabled();
     }
-    await build.click();
+    await buildAndRun();
     const observed={};
     for(const [label,values] of Object.entries(fields)){
       await expect(metric(label)).toHaveText(values[0]);observed[label]=[await metric(label).textContent()];
@@ -80,7 +89,7 @@ test('fresh DMA, PIO, dual-core and scope learner navigates and edits twelve lab
     const [from,to]=await challenge.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);
     await challenge.getByRole('button',{name:'Go to '+name}).click();await expect(editor).toBeFocused();
     await editor.fill(original.replace(from,to));await expect(check).toBeDisabled();
-    await build.click();
+    await buildAndRun();
     for(const [label,values] of Object.entries(fields)){
       await expect(metric(label)).toHaveText(values[1]);observed[label].push(await metric(label).textContent());
     }
