@@ -1,3 +1,5 @@
+import {comparisonNotes} from '../shared/architecture-notes.mjs';
+import {appendStarterGuide} from '../shared/starter-guide.mjs';
 import {communicationsStationNotes} from './communications-station-notes.mjs';
 import {runtimeInferenceNotes} from './runtime-inference-notes.mjs';
 import {dmaPioScopeNotes} from './dma-pio-scope-notes.mjs';
@@ -119,17 +121,8 @@ export function renderFoundation(host,id){
     host.append(el('h3',heading),el('p',body));
     if(id==='boot-first'&&heading.startsWith('Physical boot'))host.append(bootDiagram());
   }
-  const notes=starterNotes[id]??gpioEventNotes[id]??analogueInterfaceNotes[id]??dmaPioScopeNotes[id]??runtimeInferenceNotes[id]??communicationsStationNotes[id];
-  if(notes){
-    host.append(el('h3','Read the starter'),el('p','These excerpts explain the original starter, not the current draft or a measured result.'));
-    const list=el('dl','');list.className='starter-notes';
-    for(const [origin,code,note] of notes.snippets){
-      const dt=el('dt',''),dd=el('dd',note);
-      const label=origin==='startup'?'Prepared startup (read-only)':origin==='assembly'?'Assembly companion':origin==='pio'?'PIO editor':id==='boot-first'?'Assembly editor':'C editor';
-      dt.append(el('small',label),el('code',code));list.append(dt,dd);
-    }
-    host.append(list,el('h3','Predict and compare'),el('p',notes.prediction));
-  }
+  const notes=starterNotes[id]??gpioEventNotes[id]??analogueInterfaceNotes[id]??dmaPioScopeNotes[id]??runtimeInferenceNotes[id]??communicationsStationNotes[id]??comparisonNotes[id];
+  if(notes)appendStarterGuide(host,notes,{sourceLabel:id==='boot-first'?'Assembly editor':'C editor'});
   if(id==='boot-stack'||id==='sections-layout'){
     const title=el('h4',id==='boot-stack'?'Prepared model startup (read-only)':'Model linker script (read-only)');
     const pre=el('pre',id==='boot-stack'?startupFor(id).split('# Freestanding byte helpers')[0]:modelLinker);pre.tabIndex=0;host.append(title,pre);

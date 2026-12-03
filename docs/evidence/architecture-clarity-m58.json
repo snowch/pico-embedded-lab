@@ -1,0 +1,388 @@
+{
+  "baseCommit": "76a56f07cdeaa670600ff322dafb188ecb573c78",
+  "status": "Source wording audit; executable starters and challenge edits unchanged",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "abi-mixed",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "4afc263e8e23db6ab3a234750137d163297ac2b7ef50d89828adb0221c1893cb",
+        "assembly": "48e36506bfe372e676ac46389da0e8f574599ca8b41010c03b2a7b73b8864a0c"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "894bb627dfb374f0ccc39a6495f5a8500c38ba8a6cf4cd9ff9bf67e0fe702b7b",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "extern int difference(int a, int b);",
+          "note": "The declaration specifies the name and two integer arguments without defining the function in this C source. The separately assembled companion defines it; the linker resolves the call."
+        },
+        {
+          "origin": "source",
+          "code": "int main(void) { return difference(52, 10); }",
+          "note": "The RV32 integer calling convention places the first argument in a0 and the second in a1. C main returns the result of the call rather than doing the subtraction itself."
+        },
+        {
+          "origin": "assembly",
+          "code": "difference:\n    sub a0, a0, a1\n    ret",
+          "note": "At this linked label, SUB subtracts the second argument from the first and stores the result in a0. RET jumps through the return address register ra; the result remains in a0 for the caller."
+        }
+      ],
+      "prediction": "Predict Returned difference with arguments 52 and 10, then Build & run. Change only the second argument to 20. Observe the genuine returned value and compare with the separate Thumb call exercise (r0/r1 and LR). Model calls are not physical boot or measured performance.",
+      "observedFields": [
+        "Returned difference"
+      ]
+    },
+    {
+      "id": "compare-loop",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "8a3ebd96d588418a2b9eaf6d731de471d389b10435907c048b1a4c4b62a650ea"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "e8c7b23c2fe3e908e5c70b7175c0087d4018758bc0c2bb2aad026e1803ef3bb2",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned n=5,sum=0;",
+          "note": "Start the unsigned count at five and the accumulator at zero. Both are local integer variables, not independent device timers."
+        },
+        {
+          "origin": "source",
+          "code": "while(n){sum+=n;n--;}\n    return sum;",
+          "note": "While n is nonzero, add it to sum, then decrement it. The C compiler emits actual instructions and a conditional branch; the loop stops when n becomes zero. The returned sum is in a0."
+        }
+      ],
+      "prediction": "Predict Returned sum for n=5. Build & run; inspect the disassembly and Executed model instructions (including hold loop). Change only n to 4; compare the result with the Thumb version. The model instruction count includes the hold loop and is not physical time, speed or a direct count of loop iterations.",
+      "observedFields": [
+        "Returned sum",
+        "Executed model instructions (including hold loop)"
+      ]
+    },
+    {
+      "id": "compare-memory",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "346871f9faae73d62c929e6c0d00a4b73a0fcd08ce5ff46342ba191a3b08ea0a"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "e0ca4a7fadac9488c7d0679328d41f44f36f85d04781bd2491f1dff866cab8bd",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "volatile unsigned value=35;",
+          "note": "This initialized named word is placed in the linked SRAM image. Volatile tells the compiler that accesses are observable and cannot be replaced by a cached constant."
+        },
+        {
+          "origin": "source",
+          "code": "value+=7;\n    return value;",
+          "note": "Load the current word, add seven and store the result. Read the word again for the return. The model reads the real symbol location for the SRAM observation, independently of the returned register."
+        }
+      ],
+      "prediction": "Predict Actual SRAM value and Returned a0. Build & run, inspect the actual word and disassembly, then start the word at 23 for the challenge. Compare with the independent Thumb load/store/reload example. No physical memory timing is established.",
+      "observedFields": [
+        "Actual SRAM value",
+        "Returned a0"
+      ]
+    },
+    {
+      "id": "arm-add",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "2fd7c3bdfe21e57cd3b8a24f1910a5718009d4c224c8a1bcaf934528f2bc4982"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "52ee7a9e36cabc0ec249de3a92ec349a66ed48772f101d14d08969f710792e4f",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": ".syntax unified\n.cpu cortex-m33\n.thumb\n.text\n.global main\n.thumb_func",
+          "note": "Assembler directives select unified syntax, Cortex-M33 Thumb instruction encodings, the code section and the entry symbol. They are not executed CPU instructions. The model loads at the linked entry, not the physical reset vector."
+        },
+        {
+          "origin": "source",
+          "code": "movs r0,#21\n    adds r0,#21",
+          "note": "MOVS initializes r0 with the immediate 21; ADDS adds another immediate to the current r0. The S forms update condition flags. N/Z describe sign/zero; ADDS also sets C (carry) and V (signed overflow)."
+        },
+        {
+          "origin": "source",
+          "code": "hold: b hold",
+          "note": "Branch to the named hold label repeatedly, leaving the integer in r0. The ABI uses r0 to return an integer, comparable with a0 in RV32."
+        }
+      ],
+      "prediction": "Predict Actual r0 integer and APSR NZCV bits (N/Z/C/V in bits 31–28). Build & run, then change only the second addend to 9. Compare the actual result and flags with the original. The separate model is not a physical boot or full Cortex-M33 qualification.",
+      "observedFields": [
+        "Actual r0 integer",
+        "APSR NZCV bits"
+      ]
+    },
+    {
+      "id": "arm-loop",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "2a02b74c583d9e60705b0bb81b1d49c696490c7dad0745866fb66eb436c6167f"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "7480621334a98c3cbc572989f008c1e25a23952b5f2b37aeaa1e47e2c7d4fbb4",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "movs r0,#0\n    movs r1,#5",
+          "note": "Initialize r0 as the accumulator and r1 as the count. The next label marks the start of the repeated work."
+        },
+        {
+          "origin": "source",
+          "code": "adds r0,r1\n    subs r1,#1\n    bne loop",
+          "note": "Add current r1 to r0, then subtract 1 from r1. SUBS updates NZCV; in particular Z becomes set when the new count is zero. BNE branches if Z is clear, rather than comparing two explicit registers as RV32 commonly does."
+        }
+      ],
+      "prediction": "Predict Actual r0 sum, Final r1 loop count and APSR NZCV bits after the final decrement. Build & run; then change the starting count to four. Compare actual flags and result, not physical timing.",
+      "observedFields": [
+        "Actual r0 sum",
+        "Final r1 loop count",
+        "APSR NZCV bits"
+      ]
+    },
+    {
+      "id": "arm-call",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "f4d4a5492e28c915cc743feeda4bff3a9097d0cfb6c242bb1b4bcdd4e725d014"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "703f3ba1d39cb569ed1613576799d274f45c0ae5bf796e8eddf89167071011f4",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "movs r0,#52\n    movs r1,#10\n    bl difference",
+          "note": "The integer ABI passes the first two arguments in r0/r1. BL branches to the subroutine and places the return address (with Thumb state bit) in the link register LR."
+        },
+        {
+          "origin": "source",
+          "code": "push {r4,lr}\n    subs r4,r0,r1\n    adds r0,r4,#0",
+          "note": "Save r4 and LR on the downward-growing stack (SP decreases by eight bytes). Compute the difference in r4, then copy it into the integer result register r0."
+        },
+        {
+          "origin": "source",
+          "code": "pop {r4,pc}",
+          "note": "Restore the saved r4 and load the saved return address into PC. SP returns to its original value; this actual starter returns through POP, not a separate BX LR instruction."
+        }
+      ],
+      "prediction": "Predict Actual r0 difference; note Final stack pointer and Final link register after Build & run. Use Build & step / Step to inspect SP at entry and after PUSH/POP if desired. Change the second argument to 20 for the challenge. SP and LR come from executed model instructions, not physical startup.",
+      "observedFields": [
+        "Actual r0 difference",
+        "Final stack pointer",
+        "Final link register"
+      ]
+    },
+    {
+      "id": "arm-gpio",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "642972c4f2a9256a5c1e6f37febdccaf28fa221014cf66ebc522b6f1ba11bb46"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "1d25138522652b468aead29ae11dc6e54aba206bb8ea872d802c8e7fff95b168",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "ldr r1,=0x40023000\n    movw r0,#0x240\n    str r0,[r1]",
+          "note": "The assembler resolves the literal address, MOVW sets the reset mask, and STR writes a word to the register addressed by r1. This releases reset for the modeled I/O bank and pads."
+        },
+        {
+          "origin": "source",
+          "code": "ldr r1,=0x400280cc\n    movs r0,#5\n    str r0,[r1]\n    ldr r1,=0x40038068\n    movs r0,#0x56\n    str r0,[r1]",
+          "note": "Select function 5 (SIO) for GPIO25 and write the pad control word 0x56 with isolation clear. These are actual scoped bus writes, not pin voltage measurements."
+        },
+        {
+          "origin": "source",
+          "code": "movw r1,#0\n    movt r1,#0xd000\n    movs r0,#1\n    lsls r0,r0,#25",
+          "note": "MOVW and MOVT form the 32-bit SIO base address in r1. Shift the value one left by 25 to select only GPIO25."
+        },
+        {
+          "origin": "source",
+          "code": "str r0,[r1,#0x38]\n    str r0,[r1,#0x18]",
+          "note": "Store the mask to OE_SET to enable output and OUT_SET to set the latch. These are separate from pad isolation and mux. Changing the final offset to OUT_CLR clears the selected bit."
+        }
+      ],
+      "prediction": "Predict GPIO25 mux, GPIO25 isolation, Actual SIO latch and Modeled LED state. Build & run, then edit only the last store offset to 0x20. Compare actual latch and output enable with the unchanged configuration. No actual voltage or physical GPIO operation is measured.",
+      "observedFields": [
+        "GPIO25 mux",
+        "GPIO25 isolation",
+        "Actual SIO latch",
+        "Modeled LED state"
+      ]
+    },
+    {
+      "id": "arm-memory",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "starterHashes": {
+        "source": "30c289094b9b5d21fc53628d2b5e3fec130f609c2d16a8a2a0264024d1620e3d"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "00b3b492452d06e74339de49e1f0f34febcf313b23f49e3ed1e39f36a5f32070",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": ".data\n.align 2\nvalue: .word 35",
+          "note": "The data section holds the named initialized word. In this ARM assembler .align 2 aligns to a 4-byte boundary; .word emits 32 bits. The model loader places the word in SRAM."
+        },
+        {
+          "origin": "source",
+          "code": "ldr r1,=value\n    ldr r0,[r1]",
+          "note": "The first pseudo-instruction loads the linked address of value into r1, not its contents. The second loads the word at that address into r0. The assembler may emit a literal pool (placed by .ltorg)."
+        },
+        {
+          "origin": "source",
+          "code": "adds r0,#7\n    str r0,[r1]\n    ldr r0,[r1]",
+          "note": "Add seven, store the updated word to SRAM, then load it again. The actual SRAM observation reads the named ELF symbol; the reloaded result is independently in r0."
+        }
+      ],
+      "prediction": "Predict Actual SRAM word and Actual r0 reload. Build & run; compare the actual symbol and register. Change only the initialized .word to 23 for the challenge, then compare with the RV32 volatile example. No physical SRAM timing is measured.",
+      "observedFields": [
+        "Actual SRAM word",
+        "Actual r0 reload"
+      ]
+    },
+    {
+      "id": "baseline",
+      "architecture": "RV32",
+      "kind": "manual",
+      "starterHashes": {
+        "source": "764a946534e68820a04ff24f6a258df5807e0c13de1b1496fb8ee8d7d07b89f0"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "38471b4106308d625ea881575a16feccb949ab9938e7a4763ee27ed4f6c55263",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "li t0, 0xd0000000     # SIO register base\n    li t1, 1 << 25       # GPIO 25 bit mask",
+          "note": "LI is an assembler pseudo-instruction that loads a constant. t0 holds the SIO address, t1 a mask selecting bit 25. The small reference RV32I model preconfigures the mux and pad for SIO; this is not how a board boots."
+        },
+        {
+          "origin": "source",
+          "code": "sw t1, 0x38(t0)      # GPIO_OE_SET: enable output\n    sw t1, 0x18(t0)      # GPIO_OUT_SET: set output high",
+          "note": "SW stores a 32-bit word at the base register plus an immediate offset. The first write sets output enable (OE) and the second sets the output latch. They are distinct register aliases, not SRAM."
+        },
+        {
+          "origin": "source",
+          "code": "hold:\n    j hold",
+          "note": "The final jump repeatedly branches to the same linked label. The instruction-budget pause leaves the latch observable."
+        }
+      ],
+      "prediction": "Predict the SIO latch, GPIO 25 SIO OE and LED state from the two stores. Build & run, then manually replace only the output-set offset 0x18 with 0x20 (OUT_CLR). Compare actual latch and LED with the same OE. No physical pin or boot behavior is verified.",
+      "observedFields": [
+        "SIO latch",
+        "GPIO 25 SIO OE",
+        "LED"
+      ]
+    },
+    {
+      "id": "led",
+      "architecture": "RV32",
+      "kind": "manual",
+      "starterHashes": {
+        "source": "7a23f89d0e5679c19a7245f41de873721c5be883f55ef19a0693252a80a829a1"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "ae7b809064640801152d4f2ce91cfc2cc76ef2aed64488a9516bdfbb5b0b8754",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "li t0, 0x40023000    # RESETS atomic CLR alias\n    li t1, 0x240\n    sw t1, 0(t0)",
+          "note": "Release modeled I/O and pad reset by writing the selected mask at the reset-clear alias. This is explicit setup rather than the preconfigured reference."
+        },
+        {
+          "origin": "source",
+          "code": "li t1, 5\n    sw t1, 0xcc(t0)     # GPIO25_CTRL",
+          "note": "Select SIO function 5 for GPIO25 in its control register."
+        },
+        {
+          "origin": "source",
+          "code": "li t0, 0x40038000    # PADS_BANK0\n    li t1, 0x56\n    sw t1, 0x68(t0)     # GPIO25: IE on, ISO and OD off",
+          "note": "Write the GPIO25 pad word. The isolation bit is bit 8 (0x100); 0x156 sets isolation while 0x56 clears it. The separate later SIO stores set both OE and latch."
+        }
+      ],
+      "prediction": "Predict GPIO25 mux/pad/drive in the configuration line, SIO latch, GPIO 25 SIO OE and LED. Build & run; manually change only 0x56 to 0x156. Compare latch and OE with actual modeled drive and LED. No physical voltage or external lamp is measured.",
+      "observedFields": [
+        "SIO latch",
+        "GPIO 25 SIO OE",
+        "LED",
+        "GPIO25 mux/pad/drive"
+      ]
+    },
+    {
+      "id": "input",
+      "architecture": "RV32",
+      "kind": "manual",
+      "starterHashes": {
+        "source": "6e6b220cea6092ca043d549f388beb53ec845b62c2fc9fafc777b4a6b5cf187b"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "492defed214d073b21065b296254a565b27abec9a2b4b87c21bf1569d34431f2",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "lw t2, 4(t0)        # SIO GPIO_IN\n    andi t2, t2, 8",
+          "note": "Load the SIO input register then bitwise AND with 8 (1 shifted left 3); only GPIO3 remains. The selector supplies an ideal virtual level rather than a physical switch waveform."
+        },
+        {
+          "origin": "source",
+          "code": "beqz t2, low\n    sw t1, 0x18(t0)\n    j poll\nlow:\n    sw t1, 0x20(t0)\n    j poll",
+          "note": "Branch to low when the selected bit is zero. Otherwise set GPIO25 and repeat. The low path clears the latch. The branches and actual stores keep polling, independently of the instruction budget."
+        }
+      ],
+      "prediction": "Build & step to enable Virtual GPIO3 level; predict SIO latch and LED when Low, then run and compare. Select High and Run 2,000 instructions again. Keep High for the manual change from BEQZ to BNEZ; predict the inverted output. The modeled input is not an electrical waveform.",
+      "observedFields": [
+        "SIO latch",
+        "GPIO 25 SIO OE",
+        "LED",
+        "GPIO25 mux/pad/drive"
+      ]
+    },
+    {
+      "id": "timer",
+      "architecture": "RV32",
+      "kind": "manual",
+      "starterHashes": {
+        "source": "3be24605e06946b5bcdda8aec1e6856399e15745259b2bfdf1d13c9fc3b39486"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "b7f94e71586435f5d73bc23b665554db813f6dcb353fa81ac6355b2f2374198f",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "li t3, 0x800000\n    sw t3, 0(t2)        # Release TIMER0\n    li t2, 0x400b0000\n    lw t3, 0x28(t2)     # TIMERAWL\n    li t4, 64",
+          "note": "Release TIMER0 from modeled reset, then read its raw-low counter. Keep the starting counter in t3 and the threshold in t4. In this model the counter advances by instruction ticks."
+        },
+        {
+          "origin": "source",
+          "code": "lw t5, 0x28(t2)\n    sub t5, t5, t3\n    bltu t5, t4, wait",
+          "note": "Read the counter again, subtract the starting value modulo 2^32, and wait while the unsigned difference is below the threshold. BLTU compares unsigned registers, not signed values or an elapsed hardware clock."
+        },
+        {
+          "origin": "source",
+          "code": "sw t1, 0x28(t0)     # GPIO_OUT_XOR\n    lw t3, 0x28(t2)\n    j wait",
+          "note": "XOR toggles only the selected latch bit; read a new starting counter and repeat. The observed interval includes extra instructions around the poll, not just the threshold."
+        }
+      ],
+      "prediction": "Predict whether Total transitions since build is nonzero and Last interval is at least 64 modeled ticks. Build & run; note the trace and compare equal instruction budgets after manually changing the threshold to 128. Predict longer intervals and fewer transitions, not measured microseconds or physical frequency.",
+      "observedFields": [
+        "Total transitions since build",
+        "Last interval",
+        "SIO latch",
+        "GPIO 25 SIO OE",
+        "LED"
+      ]
+    }
+  ]
+}

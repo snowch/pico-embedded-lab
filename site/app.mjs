@@ -1,3 +1,5 @@
+import {baselineNotes} from './shared/architecture-notes.mjs';
+import {appendStarterGuide} from './shared/starter-guide.mjs';
 import {renderManualChallenge} from './shared/challenge-flow.mjs';
 import {baselineDesigns} from './shared/assembly-designs.mjs';
 import {renderReferenceConcept} from './course/reference-design.mjs';
@@ -70,10 +72,10 @@ $('build').onclick=()=>start(true);$('physical-build').onclick=()=>start(false,t
 $('stop').onclick=()=>{generation++;clearWorker();clearArtifacts();machine=null;render();state('Build cancelled. Build again to continue.');};
 $('step').onclick=()=>execute(1);$('run').onclick=()=>execute(2000);
 src.addEventListener('input',()=>{generation++;drafts.set(profile,src.value);try{localStorage.setItem('pico-assembly:'+profile,src.value);}catch{}clearWorker();clearArtifacts();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
-render();renderManualChallenge($('experiment'),profile);renderHardware($('hardware'),assemblyHardware(profile));renderReferenceConcept($('baseline-concept'),baselineDesigns[profile]);
+render();renderManualChallenge($('experiment'),profile);renderHardware($('hardware'),assemblyHardware(profile));renderReferenceConcept($('baseline-concept'),baselineDesigns[profile]);$('foundation-guide').replaceChildren();appendStarterGuide($('foundation-guide'),baselineNotes[profile],{sourceLabel:'RISC-V assembly editor'});
 
 profiles.addEventListener('change',()=>{
-  drafts.set(profile,src.value);profile=profiles.value;renderReferenceConcept($('baseline-concept'),baselineDesigns[profile]);$('diagram').textContent=baselineDesigns[profile].observationTitle;renderHardware($('hardware'),assemblyHardware(profile));
+  drafts.set(profile,src.value);profile=profiles.value;renderReferenceConcept($('baseline-concept'),baselineDesigns[profile]);$('foundation-guide').replaceChildren();appendStarterGuide($('foundation-guide'),baselineNotes[profile],{sourceLabel:'RISC-V assembly editor'});$('diagram').textContent=baselineDesigns[profile].observationTitle;renderHardware($('hardware'),assemblyHardware(profile));
   const lesson=boardLessons[profile];
   let saved;try{saved=localStorage.getItem('pico-assembly:'+profile);}catch{}src.value=drafts.get(profile)??saved??lesson?.source??demo;
   $('lesson-title').textContent=lesson?.title??'Light an LED using CPU instructions';

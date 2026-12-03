@@ -12,7 +12,7 @@ loop:
     bne loop
 hold: b hold
 `,expect:{result:15},challenge:{task:'Sum 1 through 4 instead; observe r0 = 10.',from:'movs r1,#5',to:'movs r1,#4',expect:{result:10}}},
-{id:'arm-call',title:'Compare calls and stack conventions',outcome:'BL writes LR and a callee returns with BX LR. Save and restore selected registers on the stack; r0/r1 carry arguments.',compare:'abi-mixed',source:prefix+`    movs r0,#52
+{id:'arm-call',title:'Compare calls and stack conventions',outcome:'BL writes LR; this callee saves r4 and LR, then restores r4 and returns through POP into PC. r0/r1 carry arguments.',compare:'abi-mixed',source:prefix+`    movs r0,#52
     movs r1,#10
     bl difference
 hold: b hold
