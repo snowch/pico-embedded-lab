@@ -5,7 +5,7 @@ import {referenceDesigns} from '../../site/course/reference-design.mjs';
 import {armDesigns,baselineDesigns} from '../../site/shared/assembly-designs.mjs';
 
 // Exact-course geometry checks, not a claim of human learning effectiveness.
-test('all 592 course configurations retain focused layout and actionable challenge hints',async({browser,baseURL},info)=>{
+test('all 624 course configurations retain focused layout and actionable challenge hints',async({browser,baseURL},info)=>{
   test.skip(info.project.name!=='desktop-light','Complete layout matrix runs once, at explicit viewports and color schemes.');
   test.setTimeout(360000);
   const jobs=[320,390,820,1440].flatMap(width=>['light','dark'].map(theme=>({width,theme})));
@@ -17,6 +17,11 @@ test('all 592 course configurations retain focused layout and actionable challen
       await expect(page.locator('#hardware')).toBeVisible();
     }
     if(design){
+      if(id==='boot-first'){
+        await expect(page.locator('.boot-path li')).toHaveCount(5);
+        const physical=await page.locator('.boot-path li').evaluateAll(es=>es.map(e=>{const b=e.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].every(t=>t.left>=b.left-1&&t.right<=b.right+1&&t.top>=b.top-1&&t.bottom<=b.bottom+1);}));
+        expect(physical.every(Boolean),id+' physical boot diagram text bounds').toBe(true);
+      }
       const flow=page.locator('.concept-flow');
       await expect(flow.locator('li')).toHaveCount(design.stages.length);
       const boxes=await flow.locator('li').evaluateAll(es=>es.map(e=>{
@@ -45,7 +50,7 @@ test('all 592 course configurations retain focused layout and actionable challen
     const heights=await page.locator('header button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().height));
     expect(heights.every(h=>h>=48),id+' header target size').toBe(true);
     records.push({id,width,theme,pass:true});
-    if(['home','c-return','scope-dma','arm-memory','baseline:timer'].includes(id)){
+    if(['home','boot-first','boot-stack','sections-layout','uf2-transfer','c-return','scope-dma','arm-memory','baseline:timer'].includes(id)){
       await page.screenshot({path:info.outputPath(id.replace(':','-')+'-'+width+'-'+theme+'.png')});
       if(design)await page.locator(manual?'#experiment':'#challenge').screenshot({path:info.outputPath(id.replace(':','-')+'-challenge-'+width+'-'+theme+'.png')});
     }
@@ -58,7 +63,7 @@ test('all 592 course configurations retain focused layout and actionable challen
         await page.goto('/course/');
         for(const l of lessons){
           await page.getByLabel('Choose a lab').selectOption(l.id);
-          await inspect(page,l.id,width,theme,referenceDesigns[l.id],'Editable C program',!!referenceDesigns[l.id].gpio);
+          await inspect(page,l.id,width,theme,referenceDesigns[l.id],l.language==='assembly'?'Editable RISC-V assembly':'Editable C program',!!referenceDesigns[l.id].gpio);
         }
         await page.goto('/arm/');
         for(const l of armLessons){
@@ -73,6 +78,6 @@ test('all 592 course configurations retain focused layout and actionable challen
       }finally{await context.close();}
     }
   }
-  try{await Promise.all([worker(),worker(),worker()]);expect(records).toHaveLength(592);}
+  try{await Promise.all([worker(),worker(),worker()]);expect(records).toHaveLength(624);}
   finally{await info.attach('course-layout-audit.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});}
 });

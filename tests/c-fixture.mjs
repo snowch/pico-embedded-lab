@@ -8,8 +8,8 @@ const assets={...bytes,pio:await readFile(new URL('../site/vendor/pioasm/pioasm.
   c:await readFile(new URL('../site/vendor/compiler/tcc-rv32.wasm',import.meta.url)),
   objdump:await readFile(new URL('../site/vendor/binutils/objdump.wasm',import.meta.url))};
 const tools={...factories,c:createTcc,pio:createPio,objdump:await tool('objdump')};
-export const compileC=(source,assembly='',pioSource='')=>buildC({source,assembly,pioSource},tools,assets);
-export const buildCourse=async(source,assembly='',pioSource='',options)=>{
-  const result=await compileC(source,assembly,pioSource);
+export const compileC=(source,assembly='',pioSource='',id)=>buildC({id,source,assembly,pioSource},tools,assets);
+export const buildCourse=async(source,assembly='',pioSource='',options,id)=>{
+  const result=await compileC(source,assembly,pioSource,id);
   return {...result,machine:new BoardMachine(result.elf,options)};
 };

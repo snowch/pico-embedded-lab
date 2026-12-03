@@ -113,3 +113,7 @@ a JSON evidence attachment. Continue exact-head main visual, UX and
 software validation after review of the remaining content batches; only
 the final connected-board task can qualify observed physical operation,
 electrical behavior and timing. All physical board rows remain NOT TESTED.
+
+## Module 0 / seven foundational topics (#42)
+
+The proposed curriculum adds four canonical RV32 labs and reorganises three existing IDs without deleting previous learning outcomes. Current preview scope: 68 RV32 + five Thumb canonical labs, plus four original assembly experiments; 73 canonical SDK-linked candidates and four additional assembly candidates. The browser matrices cover 77 starter/challenge pairs and 624 responsive configurations. See [boot/startup engineering, official references and qualification boundaries](boot-and-startup.md). The first-instruction, stack and section observations are SRAM program-entry evidence, never boot ROM or physical measurements. Actual connected-board acceptance remains zero / NOT TESTED.

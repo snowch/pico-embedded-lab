@@ -5,21 +5,41 @@ import {systemsDesigns} from './systems-design.mjs';
 import {peripheralDesigns} from './peripheral-design.mjs';
 const ref=(question,prepared,stages,why,metrics,extra={})=>({question,prepared,stages,why,metrics:metrics.map(([label,key,format])=>[label,key,format??(key==='result'?'u32':null)]),...extra});
 export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
-  'c-return':ref('Where does the integer returned by a C function appear in the machine?',
-    'The starter calls add with two integers. The browser compiles the full program and links the model entry stub.',
-    ['C: add(a, b)','RV32 ADD and return','a0: result'],
-    'The ABI defines a0 as the integer return register. Open the actual disassembly and locate the generated add instruction; the CPU result is not a JavaScript calculation.',
-    [['Returned integer','result','i32']]),
+  'boot-first':ref('Where does the first observed instruction come from?',
+    'The browser assembles the actual RV32 instructions and loads the linked SRAM ELF. The model PC is its entry, not the reset PC of a physical Pico.',
+    ['Assembly source','GNU object → ELF','Model entry: PC','ADDI writes a0'],
+    'Build & step observes the entry without executing. After one Step the actual first instruction, next PC and a0 are recorded; Run more reaches the explicit hold. The physical boot diagram above describes a separate path, not an executed trace.',
+    [['Model ELF entry','entryPc'],['Current next PC','currentPc'],['First executed PC','firstPc'],['First instruction bits','firstWord'],['a0 after first instruction','firstA0'],['Current a0','result']]),
+  'boot-stack':ref('Why does a C function need a prepared stack and a return address?',
+    'The model enters with sp=0. A real linked model startup instruction sets sp; the following call branches to C main.',
+    ['ELF entry','Set stack pointer','call main → ra','Return a0 → hold'],
+    'The lowest nonzero sp records the actual stack use during the modeled call. Inspect sp and ra at entry and after stepping or running. The SDK uses its own startup for physical firmware.',
+    [['Entry sp','entrySp'],['Current sp','currentSp'],['Lowest observed nonzero sp','minSp'],['Current return address (ra)','returnAddress'],['Model first instruction','firstWord'],['Returned integer','result','u32']]),
+  'c-return':ref('How do C and assembly become one executable?',
+    'The C compiler makes a relocatable object. GNU as makes the startup and companion object. The linker joins them and assigns addresses.',
+    ['C → C object','Assembly → object','Link → ELF','CPU instructions → a0'],
+    'Both integer additions execute. The assembly sum is read from an actual SRAM symbol; the C result is in a0. If an older saved draft lacks the new companion or symbol, it is unavailable rather than invented. The actual object files and disassembly are available below.',
+    [['Assembly sum in SRAM','word:assembly_sum'],['Returned integer','result','i32']],{words:['assembly_sum']}),
+  'sections-layout':ref('Where does the linker place code, constants and writable data?',
+    'The C globals and the assembly helper load real linked symbols. Compare the actual model section table with the physical SDK candidate table.',
+    ['.text instructions','.rodata constants','.data / .bss SRAM','Linked load + result'],
+    'In the model every allocated section is placed in SRAM. Physical SDK flash addresses and SRAM runtime addresses are distinct. Actual ELF section and segment evidence is below; it does not imply execution from flash in the model.',
+    [['Read-only word','word:readonly_word'],['Initialized SRAM word','word:initialized'],['Updated BSS word','word:zeroed'],['Returned sum','result']],{words:['readonly_word','initialized','zeroed']}),
+  'uf2-transfer':ref('How is a physical transfer file different from a model executable?',
+    'A small C caller invokes an assembly marker routine. Both targets execute or package real instructions; the physical build uses the SDK runtime.',
+    ['C + assembly objects','Model ELF → model','Separate SDK ELF','UF2 → BOOTSEL transfer'],
+    'The model return is actual execution. The candidate metadata comes from actual physical ELF and UF2 bytes. Neither file construction nor a successful model run is a board observation.',
+    [['Returned marker','result']]),
   'abi-mixed':ref('How can C call an assembly routine without knowing its implementation?',
     'The C caller passes 52 and 10; the separate assembly companion contains sub and ret. Both editors are part of the real build.',
     ['C caller','a0, a1: arguments','Assembly: sub a0, a0, a1','a0: return'],
     'The linker resolves the named difference function. At the call boundary a0/a1 hold the arguments. After ret, a0 is the result; the final a1 value is not evidence of the original argument.',
     [['Returned difference','result','i32']]),
   'memory-layout':ref('What is the difference between a file-backed initialized word and BSS?',
-    'The linked ELF supplies initialized=12; its uninitialized zeroed word begins at zero. The compiled program adds five to zeroed.',
-    ['ELF .data and .bss','SRAM: initialized / zeroed','Load, add, return'],
+    'The model ELF loader prepares initialized=12 and zeroed=0 before the first instruction. Build & step and compare the entry words with the current words after Run more.',
+    ['ELF file / memory bytes','Loader: copy / zero','SRAM entry words','Executed add → return'],
     'The loader copies file-backed bytes and zero-fills BSS. The two named SRAM words are inspected from the actual ELF symbol locations after execution. Check the GNU section headers independently.',
-    [['Initialized SRAM word','word:initialized'],['Zeroed SRAM word after update','word:zeroed'],['Returned sum','result']],{words:['initialized','zeroed']}),
+    [['Initialized word before execution','entryWord:initialized'],['BSS word before execution','entryWord:zeroed'],['Initialized SRAM word','word:initialized'],['Zeroed SRAM word after update','word:zeroed'],['Returned sum','result']],{words:['initialized','zeroed']}),
   'compare-loop':ref('Does a counted C loop produce the same sum as the separate Thumb program?',
     'The starter begins at n=5 and adds n before decrementing it. Open the ARM comparison separately; do not compare simulated speed.',
     ['n and sum','Add n; decrement n','Branch if n ≠ 0','a0: sum'],
@@ -101,6 +121,16 @@ function value(key,s,format){
   if(!s)return '—';const o=s.observed;
   if(key.startsWith('signedArray:')){const w=s.words?.[key.slice(12)];return w?JSON.stringify(w.values.map(x=>x|0)):'Symbol unavailable';}
   if(key.startsWith('array:')){const w=s.words?.[key.slice(6)];return w?JSON.stringify(w.values):'Symbol unavailable';}
+  if(key.startsWith('entryWord:')){const w=s.entryWords?.[key.slice(10)];return w?String(w.value)+' @ '+hex(w.address):'Symbol unavailable';}
+  if(key==='entryPc')return s.entry===undefined?'—':hex(s.entry);
+  if(key==='currentPc')return hex(s.pc);
+  if(key==='firstPc')return s.first?hex(s.first.pc):'Not executed';
+  if(key==='firstWord')return s.first?hex(s.first.word):'Not executed';
+  if(key==='firstA0')return s.first?String(s.first.a0):'Not executed';
+  if(key==='entrySp')return hex(s.entrySp);
+  if(key==='currentSp')return hex(s.reg[2]);
+  if(key==='minSp')return s.minSp==null?'Not observed':hex(s.minSp);
+  if(key==='returnAddress')return hex(s.reg[1]);
   if(key.startsWith('word:')){const w=s.words?.[key.slice(5)];return w?String(w.value)+' @ '+hex(w.address):'Symbol unavailable';}
   if(key==='pin25:mux')return s.pins?.[25]?.mux===5?'SIO (5)':String(s.pins?.[25]?.mux??'—');
   if(key==='pin25:iso')return s.pins?.[25]?.pad&0x100?'Isolated':'ISO clear';

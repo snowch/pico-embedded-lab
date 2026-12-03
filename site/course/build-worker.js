@@ -28,6 +28,6 @@ self.onmessage=async({data:source})=>{
       postMessage(result,[result.elf.buffer,result.object.buffer,result.firmware.buffer]);return;
     }
     const result=await buildC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb});
-    postMessage(result,[result.elf.buffer,result.object.buffer]);
+    postMessage(result,[result.elf.buffer,result.object.buffer,...(result.assemblyObject?[result.assemblyObject.buffer]:[])]);
   }catch(e){postMessage({error:String(e.message||e)});}
 };

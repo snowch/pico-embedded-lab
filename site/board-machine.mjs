@@ -39,7 +39,7 @@ function compressed(w){
   return false;
 }
 export class BoardMachine{
-  constructor(elf,{dual=false,machineTimer=false,scope=false,inspectWords=[]}={}){
+  constructor(elf,{dual=false,machineTimer=false,scope=false,inspectWords=[],prepareStack=true,inspectStartup=false}={}){
     this.bus=new BoardBus(elf,{allowRvc:true});
     this.extended=new DataView(elf.buffer,elf.byteOffset,elf.byteLength).getUint32(36,true)===1;
     this.privileged=!!machineTimer;this.dual=!!dual;this.traps=[];
@@ -74,7 +74,7 @@ export class BoardMachine{
         if(this.traps.length>32)this.traps.shift();
         upstream(cause,fromStep);
       };
-      cpu.PC=pc;cpu.regs[2]=RAM+SIZE-index*4096;return cpu;
+      cpu.PC=pc;cpu.regs[2]=prepareStack?RAM+SIZE-index*4096:0;return cpu;
     };
     this.cpu=create(0,b.entry);
     this.cpu1=this.dual?create(1,findElfSymbol(elf,'_core1_start')):null;
@@ -83,6 +83,11 @@ export class BoardMachine{
     this.reg=new Uint32Array(this.cpu.regs.buffer);
     this.reg1=this.cpu1?new Uint32Array(this.cpu1.regs.buffer):null;
     this.steps=0;this.core1Steps=0;this.last=null;
+    this.entry=this.pc;this.entrySp=this.reg[2];this.first=null;this.inspectStartup=inspectStartup;this.minSp=this.entrySp||null;
+    this.entryWords=this.readInspectedWords();
+    this.holdAddress=null;
+    try{const addr=findElfSymbol(elf,'hold');if(addr>=RAM&&addr<RAM+SIZE)this.holdAddress=addr;}catch{}
+
   }
   readInspectedWords(){return Object.fromEntries(Object.entries(this.inspectWords).map(([name,{address,count}])=>[name,{address,value:this.bus.access(address,4),values:Array.from({length:count},(_,i)=>this.bus.access(address+i*4,4))}]));}
   scopeCapture(){
@@ -123,6 +128,10 @@ export class BoardMachine{
   }
   step(){
     this.last=this.execute(this.cpu);this.steps++;
+    if(this.inspectStartup){
+      if(this.steps===1)this.first={...this.last,a0:this.reg[10],sp:this.reg[2]};
+      if(this.reg[2]&&this.reg[2]!==this.entrySp)this.minSp=Math.min(this.minSp??this.reg[2],this.reg[2]);
+    }
     if(this.cpu1){this.execute(this.cpu1);this.core1Steps++;}
     return this.last;
   }

@@ -12,14 +12,15 @@ Learners should be able to:
 - Measure and distinguish functional observations, simulated time and actual hardware timing/power. Debug using actual registers, memory and disassembly.
 - Build, flash, validate and independently extend complete embedded applications.
 
-Prerequisites: basic C and reading simple assembly; link to C Foundry and RISC-V/ARM assembly courses rather than reteaching them. Provide short bridging explanations where necessary.
+Recommended preparation: basic programming experience in C or another language. The RISC-V Assembly Lab introductory modules are recommended, not required, for new assembly learners; all Pico labs provide self-contained local bridging explanations. Optional deep links teach instructions, registers, stack and ABI, while Pico focuses on embedded boot, firmware and peripherals.
 
-## Curriculum (target 50–70 labs, expand by learning objective rather than quota)
+## Curriculum (73 canonical labs in the current preview; expand by learning objective rather than quota)
 
 | Module | Projects | Language emphasis |
 |---|---|---|
-| 1. Source to silicon | Hello world, LED, boot and flash | RV32 assembly, C comparison |
-| 2. Digital I/O | Button, binary counter, traffic light | Both for basic operations; C state machine |
+| 0. Boot and startup | Reset/ROM vs ELF entry, stack and main | RV32 assembly, C |
+| 1. Source to silicon | Compile/assemble/link, sections, data/BSS, UF2, ABI and ISA comparisons | Both |
+| 2. Digital I/O | Onboard LED, button, binary counter, traffic light | Both for basic operations; C state machine |
 | 3. Time and events | Stopwatch, reaction timer, debounce | Both, interrupts |
 | 4. Analogue inputs | Thermometer, light meter | C, fixed-point comparison |
 | 5. Output | Dimming, servo, audio tone | C and register-level assembly |
@@ -34,6 +35,8 @@ Prerequisites: basic C and reading simple assembly; link to C Foundry and RISC-V
 | 14. Cellular and telemetry | Modem serial state machine, registration, reconnect, authenticated telemetry to a practice endpoint | C; virtual modem then optional regional LTE-M/NB-IoT-capable module and SIM |
 | 15. Systems integration | Scope, environmental station with GNSS and cellular uploads | Mixed languages |
 | 16. Embedded AI | Sensor classification and quantised inference | C and targeted kernels |
+
+The foundational prerequisite order is 0.1 reset/first instruction, 0.2 stack/main, 1.1 compiling/assembling/linking, 1.2 sections/Flash/SRAM, 1.3 initialising data/BSS, 1.4 UF2 transfer, then 2.1 onboard LED (with ABI and ISA comparisons following the Module 1 prerequisites). See [the detailed seven-lab plan and boundaries](boot-and-startup.md).
 
 GNSS is receive-only in the proposed exercises; external modules are not built into Pico 2. Use synthetic coordinates in the virtual exercises and avoid recording personal location without consent. Cellular labs should teach network compatibility, SIM provisioning, authentication, encrypted transport, retry/backoff, offline buffering, and modem power-supply requirements; no real SIM or network required for browser exercises. Physical module selection must check UK network/module compatibility. The advanced integrated project should be a location-aware environmental monitoring station using synthetic or consented test locations.
 

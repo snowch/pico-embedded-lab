@@ -1,3 +1,4 @@
+import {bootLessons,sectionsLesson,uf2Lesson} from './foundations.mjs';
 export const gpioSetup=`#define REG(a) (*(volatile unsigned *)(a))
 #define RESET_CLR 0x40023000u
 #define IO 0x40028000u
@@ -14,11 +15,40 @@ static void init_pin(unsigned pin, unsigned output) {
 }
 `;
 export const early=[
-  {id:'c-return',module:1,title:'From C source to an instruction',outcome:'Read a return value in a0 and locate the generated ADD instructions.',
+  ...bootLessons,
+  {id:'c-return',module:1,title:'Compiling, assembling and linking firmware',outcome:'Inspect actual C and assembly objects, the linked ELF and generated ADD instructions; compare the two real results.',
     explanation:'The model startup stub calls main and parks at a loop. The RV32 ABI returns an integer in a0; no operating system or flash boot is involved.',
-    source:`int add(int a, int b) { return a + b; }
-int main(void) { return add(21, 21); }`,
+    source:`extern int add_asm(int a, int b);
+volatile int assembly_sum;
+int add(int a, int b) { return a + b; }
+int main(void) {
+    assembly_sum = add_asm(21, 21);
+    return add(21, 21);
+}`,
+    assembly:`.text
+.globl add_asm
+add_asm:
+    add a0, a0, a1
+    ret`,
     challenge:{from:'add(21, 21)',to:'add(21, 9)',task:'Change the second argument to 9. Observe 30 in a0.',expect:{result:30}},expect:{result:42}},
+  sectionsLesson,
+  {id:'memory-layout',module:1,title:'Initialising .data and .bss',outcome:'Explain the difference between .data and .bss in the linked ELF.',
+    explanation:'A file-backed initialized value and a zero-filled uninitialized global live in SRAM. Inspect section headers, then compare the returned sum.',
+    source:`volatile unsigned initialized = 12;
+volatile unsigned zeroed;
+extern unsigned load_initialized(void);
+int main(void) {
+    zeroed += 5;
+    return load_initialized() + zeroed;
+}`,
+    assembly:`.text
+.globl load_initialized
+load_initialized:
+    la t0, initialized
+    lw a0, 0(t0)
+    ret`,
+    challenge:{from:'zeroed += 5',to:'zeroed += 8',task:'Change the increment to 8; observe the sum 20.',expect:{result:20}},expect:{result:17}},
+  uf2Lesson,
   {id:'abi-mixed',module:1,title:'Call assembly from C',outcome:'Pass two ILP32 integer arguments in a0/a1 and return through a0.',
     explanation:'GNU as builds the companion function; TinyCC builds the caller. The linker resolves the relocation. No source-to-instruction mapping is fabricated.',
     source:`extern int difference(int a, int b);
@@ -29,15 +59,6 @@ difference:
     sub a0, a0, a1
     ret`,
     challenge:{from:'difference(52, 10)',to:'difference(52, 20)',task:'Change the second argument to 20 and observe 32.',expect:{result:32}},expect:{result:42}},
-  {id:'memory-layout',module:1,title:'Initialized data and zero-filled BSS',outcome:'Explain the difference between .data and .bss in the linked ELF.',
-    explanation:'A file-backed initialized value and a zero-filled uninitialized global live in SRAM. Inspect section headers, then compare the returned sum.',
-    source:`volatile unsigned initialized = 12;
-volatile unsigned zeroed;
-int main(void) {
-    zeroed += 5;
-    return initialized + zeroed;
-}`,
-    challenge:{from:'zeroed += 5',to:'zeroed += 8',task:'Change the increment to 8; observe the sum 20.',expect:{result:20}},expect:{result:17}},
   {id:'compare-loop',module:1,title:'Equivalent counted loop in C and Thumb',outcome:'Compare integer arithmetic, condition branches, code size and the return register with the separate ARM exercise.',
     explanation:'The same sum is computed by a real compiled RV32 C program and a Thumb assembly example. Compare disassembly, not physical timing.',
     source:`int main(void){
@@ -52,7 +73,7 @@ int main(void){
     value+=7;
     return value;
 }`,challenge:{from:'value=35',to:'value=23',task:'Change the initial SRAM word to 23; compare a0=30 with r0=30.',expect:{result:30}},expect:{result:42}},
-  {id:'led-c',module:2,title:'GPIO from bare-metal C',outcome:'Configure mux and pad before writing SIO.',
+  {id:'led-c',module:2,title:'Lighting the onboard LED',outcome:'Configure mux and pad before writing SIO.',
     explanation:'The volatile stores execute through the bus. The latch and enabled output together drive the virtual LED only when the pin is connected.',
     source:gpioSetup+`int main(void) {
     init_pin(25, 1);

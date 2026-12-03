@@ -1,7 +1,7 @@
 # M4: real freestanding RV32 C, C/assembly ABI and expanded ISA
 
 Refs #5 / epic #1. This is a model-target C compiler profile, distinct from
-the SDK physical assembly builder. It does not produce physical C firmware.
+the SDK physical assembly builder. The original M4 model-only implementation did not produce physical C firmware. The current course has a separate SDK-linked physical candidate path; see [boot and startup](boot-and-startup.md) and [release qualification](release-qualification.md).
 
 ## Reproducible toolchain
 

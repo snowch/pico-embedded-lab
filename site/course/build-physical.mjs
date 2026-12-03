@@ -1,3 +1,4 @@
+import {physicalBootFirst,bootFirstPhysicalC} from './lessons/foundations.mjs';
 // Physical candidate: actual TinyCC RV32 object + GNU link with pinned Pico SDK
 // runtime + the sister course UF2 converter. Never packages the virtual ELF.
 import {pico2Uf2} from '../vendor/pico2/uf2.js';
@@ -29,6 +30,7 @@ int main(void) {
 `;
 export function physicalBody(id,source){
   const l=lessons.find(x=>x.id===id);
+  if(id==='boot-first')return bootFirstPhysicalC;
   if(!l||l.hardware.profile==='none')throw Error('Matching physical profile unavailable.');
   if(scopeIds.has(id))return source+'\n'+scopeReport;
   if(concurrencyProfiles.has(id))return concurrencyBody(id,source);
@@ -56,6 +58,7 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
   const lesson=lessons.find(l=>l.id===id);
   if(requiresExtendedRuntime(id)&&!bytes.extendedRuntime)throw Error('Extended physical SDK runtime required.');
   const runtime=requiresExtendedRuntime(id)?bytes.extendedRuntime:bytes.runtime,script=requiresExtendedRuntime(id)?bytes.extendedScript:bytes.script;
+  if(id==='boot-first')assembly=physicalBootFirst(source);
   if(concurrencyProfiles.has(id))assembly=concurrencyAssembly(id,assembly,lesson.assembly);
   if(Boolean(lesson?.pio)!==Boolean(pioSource))throw Error('Physical PIO profile requires its editable PIO source.');
   const pio=pioSource?await assemblePio(pioSource,factories.pio,bytes.pio):null;
@@ -84,6 +87,12 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
     const o=await factories.objdump({noInitialRun:true,wasmBinary:bytes.objdump,print:dump,printErr:log});
     o.FS.writeFile('physical.elf',elf);
     if(o.callMain(['-h','--disassemble=lab_main','physical.elf']))throw Error('Physical disassembly failed');
-    return {elf,object,firmware,fullSource,physicalAssembly:assembly,diagnostics,inspection};
+    const helper={ 'boot-first':'boot_first','c-return':'add_asm','sections-layout':'read_word','memory-layout':'load_initialized','uf2-transfer':'add_marker'}[id];
+    if(helper){
+      const a=await factories.objdump({noInitialRun:true,wasmBinary:bytes.objdump,print:dump,printErr:log});
+      a.FS.writeFile('physical.elf',elf);
+      if(a.callMain(['--disassemble='+helper,'physical.elf']))throw Error('Physical helper disassembly failed');
+    }
+    return {elf,object,firmware,fullSource,physicalAssembly:assembly,diagnostics,inspection,linkerScript:script};
   }catch(e){throw Error(diagnostics.trim()||String(e.message||e));}
 }

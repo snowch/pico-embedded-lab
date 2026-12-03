@@ -79,7 +79,7 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     const starter=await virtual(l.expect);
     expect(l.hardware.profile).not.toBe('none');
     const uf2=await candidate(0xe48bff5a);
-    const target=l.challenge.target??'source',name={source:'Editable C program',assembly:'Editable assembly companion',pio:'Editable PIO assembly'}[target];
+    const target=l.challenge.target??'source',name=l.language==='assembly'?'Editable RISC-V assembly':{source:'Editable C program',assembly:'Editable assembly companion',pio:'Editable PIO assembly'}[target];
     const guide=page.locator('#challenge');await expect(guide).toContainText('Edit '+name);
     await guide.getByText('Show exact edit hint').click();
     const [from,to]=await guide.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);

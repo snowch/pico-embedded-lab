@@ -2,7 +2,12 @@
 // Exact edit hints reuse the existing executable challenge metadata, not a
 // second answer key. The grader still checks executed state.
 const prompts={
-  'c-return':['Change the second argument of add from 21 to 9.','Predict the sum; inspect Returned integer (the contents of a0).'],
+  'boot-first':['Change the immediate in the first ADDI from 7 to 9; leave the entry and hold labels unchanged.','Use Build & step, then Step: predict a0 after first instruction and Current next PC. Run more and compare Current a0.'],
+  'boot-stack':['Change the volatile local initializer from 21 to 29; keep the prepared startup intact.','Compare Entry sp, Current sp, Lowest observed nonzero sp, Current return address (ra), and Returned integer.'],
+  'sections-layout':['Change readonly_word from 9 to 15 in the C editor; do not modify the assembly loader.','Inspect Read-only word, Updated BSS word and Returned sum. Compare actual .rodata and .bss section addresses.'],
+  'uf2-transfer':['Call add_marker with 11 instead of 7; leave the assembly increment unchanged.','Predict Returned marker; Check challenge after running. Then separately Build physical candidate UF2 and inspect/download the new actual file.'],
+
+  'c-return':['Change the second argument of add from 21 to 9.','Predict the sum; inspect Returned integer (a0) and compare Assembly sum in SRAM, which uses the unchanged assembly call.'],
   'abi-mixed':['In the C caller, pass 20 rather than 10 as the second argument to difference; leave the assembly companion unchanged.','Predict the subtraction; inspect Returned difference (a0).'],
   'memory-layout':['Increase the amount added to zeroed from 5 to 8.','Compare Initialized SRAM word, Zeroed SRAM word after update and Returned sum. Which word changes?'],
   'compare-loop':['Start the countdown at 4 instead of 5.','Predict the sum of 4 through 1; compare Returned sum with the Thumb exercise, not execution speed.'],
@@ -78,7 +83,7 @@ export function challengeGuide(lesson,arm=false){
   const {from,to,target='source'}=lesson.challenge;
   const original=lesson[target];
   if(typeof original!=='string'||original.split(from).length!==2)throw Error('Challenge edit must identify one unique starter occurrence: '+lesson.id);
-  return {action,evidence,target,editor:arm?'Editable Thumb assembly':editorNames[target],from,to,line:original.slice(0,original.indexOf(from)).split('\n').length};
+  return {action,evidence,target,editor:arm?'Editable Thumb assembly':lesson.language==='assembly'?'Editable RISC-V assembly':editorNames[target],from,to,line:original.slice(0,original.indexOf(from)).split('\n').length};
 }
 export function focusEditor(id,from){
   const textarea=document.getElementById(id);
