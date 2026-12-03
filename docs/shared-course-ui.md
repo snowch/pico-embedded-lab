@@ -107,3 +107,7 @@ The course now starts at Boot and startup (module zero), with the seven practica
 ### Beginner clarity follow-up (#44)
 
 The first seven foundations now pair exact original-starter excerpts with concise operand, label, stack, linker, section, UF2 and GPIO explanations before the learner's prediction. The [source audit](beginner-clarity.md) and fresh offline seven-journey test provide a pattern for the remaining sentence-by-sentence educational review under #29; no build or physical qualification change.
+
+### GPIO and time/event follow-up (#48)
+
+The seven [Module 2/3 introductory annotations](gpio-event-clarity.md) reuse the foundation guide for exact code excerpts and meaningful predictions. Explicit GPIO/latch/mask/ideal-input distinctions and timer/ISR execution observations support the broader #29 educational review. No hardware claim or change to compiled sources.
