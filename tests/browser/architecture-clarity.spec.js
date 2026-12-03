@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {comparisonNotes,armNotes,baselineNotes} from '../../site/shared/architecture-notes.mjs';
 import {lessons} from '../../site/course/lessons.mjs';
@@ -18,13 +18,13 @@ const armFields={
   'arm-gpio':{'GPIO25 mux':['SIO (5)','SIO (5)'],'GPIO25 isolation':['ISO clear','ISO clear'],'Actual SIO latch':['0x02000000','0x00000000'],'Modeled LED state':['On','Off']},
   'arm-memory':{'Actual SRAM word':[/^42 @ 0x[0-9a-f]+$/,/^30 @ 0x[0-9a-f]+$/],'Actual r0 reload':['42','30']}
 };
-test('fresh offline learner compares three RV32, five Thumb and four standalone assembly guides',async({page,context},info)=>{
+test('fresh offline learner compares three RV32, five Thumb and four standalone assembly guides',async({page,context,originGate},info)=>{
   test.setTimeout(300000);
   const remote=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))remote.push(r.url());});
-  await page.goto('/course/?lab=abi-mixed');
+  await page.goto(originGate.url('/course/?lab=abi-mixed'));
   await page.getByRole('button',{name:'App status and offline access'}).click();await page.getByRole('button',{name:'Prepare offline use'}).click();
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
-  await page.locator('#offline-dialog').getByRole('button',{name:'Close'}).click();await context.setOffline(true);await page.reload();
+  await page.locator('#offline-dialog').getByRole('button',{name:'Close'}).click();originGate.deny();await context.setOffline(true);await page.reload();
   const records=[],build=page.getByRole('button',{name:'Build & run'}),check=page.getByRole('button',{name:'Check challenge'}),guide=page.locator('#foundation-guide'),status=page.locator('#status');
   const metric=(host,label)=>page.locator(host+' dt').filter({hasText:label}).locator('..').locator('dd').first();
   async function annotations(notes,sourceLabel){
@@ -56,11 +56,12 @@ test('fresh offline learner compares three RV32, five Thumb and four standalone 
     if(l.id==='arm-call'){
       // BL and PUSH actually execute before inspecting the stack. Run more restores it.
       await page.getByRole('button',{name:'Build & step'}).click();await expect(status).toContainText('Paused at entry');
-      await expect(metric(host,'Final stack pointer')).toHaveText('0x20082000');
+      await expect(metric(host,'Current stack pointer')).toHaveText('0x20082000');
+      await expect(metric(host,'Current result register (not completed)')).toHaveText('0');
       for(let i=0;i<4;i++)await page.getByRole('button',{name:'Step',exact:true}).click();
-      await expect(metric(host,'Final stack pointer')).toHaveText('0x20081ff8');
-      await expect(metric(host,'Final link register')).toHaveText('0x20000009');
-      observed.stackDuringCall=await metric(host,'Final stack pointer').textContent();
+      await expect(metric(host,'Current stack pointer')).toHaveText('0x20081ff8');
+      await expect(metric(host,'Current link register')).toHaveText('0x20000009');
+      observed.stackDuringCall=await metric(host,'Current stack pointer').textContent();
       await page.getByRole('button',{name:'Run more'}).click();
     }else await build.click();
     for(const [label,v] of Object.entries(fields)){await expect(metric(host,label)).toHaveText(v[0]);observed[label]=[await metric(host,label).textContent()];}
@@ -79,12 +80,12 @@ test('fresh offline learner compares three RV32, five Thumb and four standalone 
     await canonical(armLessons.find(l=>l.id===armId),armNotes[armId],armFields[armId],'ARM');
     await page.locator('#compare').click();await expect(page.getByLabel('Choose a lab')).toHaveValue(id);
   });
-  await page.goto('/arm/?lab=arm-add');
+  await page.goto(originGate.url('/arm/?lab=arm-add'));
   for(const id of ['arm-add','arm-gpio'])await test.step(id,async()=>{
     await page.getByLabel('Choose an ARM comparison').selectOption(id);await canonical(armLessons.find(l=>l.id===id),armNotes[id],armFields[id],'ARM');
   });
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
-  await page.goto('/assembly/?profile=baseline');
+  await page.goto(originGate.url('/assembly/?profile=baseline'));
   for(const l of rvCases)await test.step('baseline:'+l.id,async()=>{
     await page.getByLabel('Program / model').selectOption(l.id);await annotations(baselineNotes[l.id],'RISC-V assembly editor');
     const manual=page.locator('#experiment'),g=baselineGuides[l.id],observed={};
@@ -124,5 +125,5 @@ test('fresh offline learner compares three RV32, five Thumb and four standalone 
   });
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
   expect(records).toHaveLength(12);expect(remote).toEqual([]);
-  await info.attach('architecture-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});await context.setOffline(false);
+  await info.attach('architecture-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});await context.setOffline(false);
 });

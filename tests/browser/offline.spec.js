@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {test as originTest} from './origin-denial.mjs';
 async function prepare(page){
   if(!await page.locator('#offline-dialog').isVisible())await page.getByRole('button',{name:'App status and offline access'}).click();
   await page.getByRole('button',{name:'Prepare offline use'}).click();
@@ -11,7 +12,7 @@ test('explicit release cache supports genuine fresh offline C, PIO, ARM and UF2 
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);
   await context.setOffline(true);
-  // Cold navigations and fresh workers while physically disconnected from the test server.
+  // Cold navigations and fresh workers with Chromium context offline. The origin-denied matrix separately blocks SW fallback.
   await page.reload();
   await page.getByRole('button',{name:'Build & run'}).click();
   await expect(page.locator('#result')).toHaveText('0x0000002a');
@@ -41,13 +42,13 @@ test('explicit release cache supports genuine fresh offline C, PIO, ARM and UF2 
 import {lessons} from '../../site/course/lessons.mjs';
 import {armLessons} from '../../site/arm/lessons.mjs';
 import {rvCases} from '../assembly-physical-cases.mjs';
-test('all canonical and baseline starter/challenge pairs build and execute offline',async({page,context},info)=>{
+originTest('all canonical and baseline starter/challenge pairs build and execute offline with origin denied',async({page,context,originGate},info)=>{
   test.skip(info.project.name!=='desktop-light','Full course offline matrix runs once; representative tests run every viewport/theme.');
   test.setTimeout(600000);
-  await page.goto('/course/');await prepare(page);
+  await page.goto(originGate.url('/course/'));await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);
-  await context.setOffline(true);await page.reload();
+  originGate.deny();await context.setOffline(true);await page.reload();
   const result=page.locator('#result'),status=page.locator('#status'),records=[],diagnosticsRecords=[];
   const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
   async function auditDiagnostics(target,variant){
@@ -95,7 +96,7 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff5a,'edited');
     expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
-  await page.goto('/arm/');
+  await page.goto(originGate.url('/arm/'));
   for(const l of armLessons)await test.step(l.id,async()=>{
     await page.getByLabel('Choose an ARM comparison').selectOption(l.id);
     const starter=await virtual(l.expect),uf2=await candidate(0xe48bff59);
@@ -107,7 +108,7 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff59,'edited');
     expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'ARM',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
-  await page.goto('/assembly/');
+  await page.goto(originGate.url('/assembly/'));
   for(const l of rvCases)await test.step('baseline:'+l.id,async()=>{
     await page.getByLabel('Program / model').selectOption(l.id);
     if(l.id==='input'){
@@ -126,12 +127,12 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     if(l.id==='timer')expect(Number(challenge.interval)).toBeGreaterThan(Number(starter.interval));else expect(challenge.led).not.toBe(starter.led);
     records.push({id:'baseline:'+l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
-  await page.goto('/coverage/');await expect(page.locator('#summary')).toContainText((lessons.length+armLessons.length)+' SDK-linked physical candidate profiles');
+  await page.goto(originGate.url('/coverage/'));await expect(page.locator('#summary')).toContainText((lessons.length+armLessons.length)+' SDK-linked physical candidate profiles');
   await expect(page.locator('#baseline-rows tr')).toHaveCount(rvCases.length);
   expect(records).toHaveLength(lessons.length+armLessons.length+rvCases.length);
   expect(diagnosticsRecords).toHaveLength(records.length*4);
-  await info.attach('offline-source-diagnostics.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records:diagnosticsRecords},null,2),contentType:'application/json'});
-  await info.attach('offline-starter-challenge-matrix.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});
+  await info.attach('offline-source-diagnostics.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records:diagnosticsRecords},null,2),contentType:'application/json'});
+  await info.attach('offline-starter-challenge-matrix.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);
 });
 test('interrupted first offline preparation is not falsely reported as ready',async({page,context},info)=>{

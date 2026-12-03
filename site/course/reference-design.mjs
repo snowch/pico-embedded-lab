@@ -173,6 +173,18 @@ function value(key,s,format){
   return o[key]===undefined?'—':String(o[key]);
 }
 export function referenceValues(design,snapshot){return design.metrics.map(([label,key,format])=>({label,value:value(key,snapshot,format)}));}
+// Endpoint labels describe completed results only. A step or budget pause
+// exposes current register/word state, never a completed comparison or return.
+export function displayReferenceValues(design,snapshot){
+  const partial=snapshot&&!(snapshot.returned??snapshot.pc===0x20000008);
+  return design.metrics.map(([label,key,format])=>{
+    if(partial&&key==='booleanResult')return {label:'Comparison not yet complete',value:'—'};
+    if(partial&&key==='result'&&!label.startsWith('Current '))label='Current result register (not completed)';
+    else if(partial&&label.startsWith('Final '))label='Current '+label.slice(6);
+    return {label,value:value(key,snapshot,format)};
+  });
+}
+
 export function renderReferenceConcept(host,design){
   host.replaceChildren();host.hidden=!design;if(!design)return;
   const h=document.createElement('h3');h.textContent=design.question;host.append(h);
@@ -199,7 +211,7 @@ export function renderReferenceResult(host,whyHost,design,snapshot,{phase='pause
   state.textContent=referenceState(snapshot,phase);
   host.append(state);
   const list=document.createElement('dl');list.className='reference-metrics';
-  for(const {label,value} of referenceValues(design,snapshot)){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);list.append(div);}
+  for(const {label,value} of displayReferenceValues(design,snapshot)){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);list.append(div);}
   host.append(list);
   const h=document.createElement('h3');h.textContent='What happened, and why?';
   const p=document.createElement('p');p.textContent=design.why;whyHost.append(h,p);

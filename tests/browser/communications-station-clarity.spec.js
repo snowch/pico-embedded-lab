@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {communicationsStationNotes} from '../../site/course/communications-station-notes.mjs';
 import {lessons} from '../../site/course/lessons.mjs';
@@ -19,17 +19,17 @@ const cases={
   'station-storage':{'ADC conversion code':['2080','2080'],'Completed SPI transactions':['2','2'],'Readback value':['130','65']},
   'station-location':{'Observed practice commands':['["AT+CREG?","AT+AUTH=LAB","AT+SEND=42"]','[]'],'Accepted practice records':['[42]','[]'],'Returned response flag':['1','0']}
 };
-test('fresh communication and station learner navigates and edits fourteen labs offline',async({page,context},info)=>{
+test('fresh communication and station learner navigates and edits fourteen labs offline',async({page,context,originGate},info)=>{
   test.setTimeout(300000);
   const remote=[];
   page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))remote.push(r.url());});
-  await page.goto('/course/?lab=gnss-checksum');
+  await page.goto(originGate.url('/course/?lab=gnss-checksum'));
   await page.getByRole('button',{name:'App status and offline access'}).click();
   await page.getByRole('button',{name:'Prepare offline use'}).click();
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
   await page.locator('#offline-dialog').getByRole('button',{name:'Close'}).click();
-  await context.setOffline(true);await page.reload();
+  originGate.deny();await context.setOffline(true);await page.reload();
   const select=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),check=page.getByRole('button',{name:'Check challenge'}),guide=page.locator('#foundation-guide');
   const metric=label=>page.locator('#reference-results dt').filter({hasText:label}).locator('..').locator('dd').first();
   const records=[];
@@ -87,6 +87,6 @@ test('fresh communication and station learner navigates and edits fourteen labs 
   });
   expect(records).toHaveLength(14);expect(remote).toEqual([]);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
-  await info.attach('communications-station-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});
+  await info.attach('communications-station-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);
 });

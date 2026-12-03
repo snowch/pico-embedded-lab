@@ -1,0 +1,1161 @@
+{
+  "commit": "32122bcbf8b85717381518d62186328558bf1ae0",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "boot-first",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000000c",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000000e",
+        "led": "OFF"
+      },
+      "uf2": "6507f0052b2f7e341cbf87de5a90855ce17797e93961970c4c5b86b2bac6e0b7",
+      "uf2Edit": "3e3cff3d289429fb111a0c5a379b701b3037c1b331c901caadb9afeb6708fca5",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "boot-stack",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000018",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000020",
+        "led": "OFF"
+      },
+      "uf2": "b7e37f32b0544580d4175420e369408f7133d54915fc29113d77439fe2617956",
+      "uf2Edit": "aeebe2850b9b6ced74d6b6e4d41e4df043a03baa8e22124954b8d61839a3c7b4",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "c-return",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000001e",
+        "led": "OFF"
+      },
+      "uf2": "b9c4c40a24d67850db5eeb9e950e714a313589c47c57aec2dae649f776f37552",
+      "uf2Edit": "c503fc9e7a741c988bd768cf11ff3413d780e721636b4a04cad9de9349d6d060",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "sections-layout",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000015",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000001b",
+        "led": "OFF"
+      },
+      "uf2": "3bed7dfff22ccd0ec08c899bf125685c8548ed4aeca76dd4ad829002ea34e478",
+      "uf2Edit": "8caccc574141bd38845589ef8b7dfeb5ea3ced137900689a32d657ba8ebffed5",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "memory-layout",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000011",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000014",
+        "led": "OFF"
+      },
+      "uf2": "9d0e2523d7ae99ddfa81e29639fe8a1612c3bb880d46dd7f75df188c29a48c72",
+      "uf2Edit": "38995f5b3acdcd5f61711ccea4a53433af6271e1f01e84f567a73240fad13b06",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "uf2-transfer",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000008",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000000c",
+        "led": "OFF"
+      },
+      "uf2": "0cf408558f7c1829acc12d6b1367b0f07a1c07649c713cb205f98a993417470b",
+      "uf2Edit": "3bb792c43785f6af839c640084d04af0d19cbd30aa1eb06e48a234faeddfa498",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "abi-mixed",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000020",
+        "led": "OFF"
+      },
+      "uf2": "5aca4d744fc13e6c99e0043ec7c59355c1b120e3be2c89fb63c23a839f9fbe46",
+      "uf2Edit": "7b068be3281737dc44b1f0af651d54cc250f14466562c6e9b0f230b5bfcdb868",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "compare-loop",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000000f",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000000a",
+        "led": "OFF"
+      },
+      "uf2": "4dd5f0f7012a8a909821bd294410a7c9df69418fb9e3a18055765a04bad96523",
+      "uf2Edit": "e7d0b2eccf52d0e0406935732df4e5dee03558de6f9c4f36751e82b023d625ba",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "compare-memory",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000001e",
+        "led": "OFF"
+      },
+      "uf2": "0338861851f5ff2cffb0e434105cbb1d935f8028430b2a4ab0bb37d231890149",
+      "uf2Edit": "41f1962cbaa5a030d432f8b4ee9317219bbc679bd6b6956322f1729e2fafc634",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "led-c",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000000",
+        "led": "ON"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "aa2e348055a6c76c02ab52ed697bf8c9f99c52e691380af341562b2ea47bd4ea",
+      "uf2Edit": "7018fedae024d29f472368612e9f61a15b35ef3a076805a953cb2d21bd4528ce",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pad-isolation",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "ON"
+      },
+      "uf2": "6b7ad9fcd08349272acc10a46bec0c94218793158683375e0aa078c89f63ffc7",
+      "uf2Edit": "8f408986f6a13ddd1cb36e37662ca1ca2eb8cc32e4dbe58d3fdebb3bdfde4d42",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "button-c",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "ON"
+      },
+      "challenge": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "uf2": "5d1d950e6bd3969426fc2c7b067496b2240d742a1c72bb47bb79bd6b202291a7",
+      "uf2Edit": "68eaa68e6ebfa27f7056d988b1a958f8c49f1808d63bfe5fd091c5eee6409f59",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "counter",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000005",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000009",
+        "led": "OFF"
+      },
+      "uf2": "cc15d8b00a1c9e29297eb282b15a611e05507a9b5e960cddba4608a65edece71",
+      "uf2Edit": "8e550bfea90e2c1cd12cf9570f019e8a4111b88a3d8525ad7f4b567b53b084c9",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "traffic-state",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000004",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "uf2": "96e09829a2174e8453495f0e6d13a02a4f5a49bac6e273955cc9f10c02c96f81",
+      "uf2Edit": "d92063d38438f254bbe64f189249de12808da09befc68f9fa8767af82ddf76d7",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "timer-c",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000040",
+        "led": "ON"
+      },
+      "challenge": {
+        "result": "0x00000040",
+        "led": "OFF"
+      },
+      "uf2": "cb98b91ad609f8c7b54e788be018f5eabd455332f902c35b62a346796f4f0731",
+      "uf2Edit": "7e88b4d81d620297267883fcc1d4a741b57f6c305cf268e60acf7c35b7c10865",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "debounce-fixture",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000006",
+        "led": "OFF"
+      },
+      "uf2": "b11f970e19e65a0f6cfca04049ac8d3498b1acf2cf9eb4931a6f64398ffb93f6",
+      "uf2Edit": "26ece80cb2b56e1a4aaafa100c9e045c33f6b606d76cd8515afa7c615d8d1b3d",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "machine-timer-irq",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "uf2": "600c5800c2de1dcac8c8de5cb719e9b5aaf091e43ada3f0c2b193a39f38110ab",
+      "uf2Edit": "7925b3d9beca14c24c3a0f175c622f4147cc89952e9a35578fbbcbd841e1fb32",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "adc-one-shot",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000800",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000bb8",
+        "led": "OFF"
+      },
+      "uf2": "fa7c4554d58e805a8501cba3cacc0ebe6fb087e01962a9fe2aebcd40501d53cb",
+      "uf2Edit": "9d08e2925342a914cadcb25f4dbfa0165a50c559d7988638f92cdba1e0082fe9",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "adc-scale",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000672",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x000005dc",
+        "led": "OFF"
+      },
+      "uf2": "e55dd712cabaee68fec2f8461f1ccd23ccc2dec27ca14ed234f5863ca16bd121",
+      "uf2Edit": "093cb354dcd60538a4fd9a082befc4ba8d37cfb2325fed1035690e592b6b0e96",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "photo-threshold",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000800",
+        "led": "ON"
+      },
+      "challenge": {
+        "result": "0x00000800",
+        "led": "OFF"
+      },
+      "uf2": "7333e0da1a5fcd5db10e7ad4844a52e32b0616e657656ee275d2dac33899d48f",
+      "uf2Edit": "8e227555617e200c84ddce20c664735a1a1a4e5ea11fd1027e98ac32392a1d52",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "temperature-fixed",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000012a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000142",
+        "led": "OFF"
+      },
+      "uf2": "73bb72aefd4e00ccbbe4d4088e920568ad1f8b4c7c78aec4e30b68f318a7c22b",
+      "uf2Edit": "75236ea287e369b02c32e65a5fa659f60331b5dfaa5d2c918f4ce9c2cde7668a",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pwm-dimmer",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000019",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000004b",
+        "led": "OFF"
+      },
+      "uf2": "1a74ef0d16d09c0e276521b23e58cacf13f777c6d7f9aecb9e3631c8b52fd690",
+      "uf2Edit": "dd22981a7d894eea0ee120d312840310473700e1871804a6dd58600deeecaac8",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pwm-period",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000020",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000010",
+        "led": "OFF"
+      },
+      "uf2": "53c22186949d1edef2edd9bfdb180de8c61e6d7a789fec58106139764de96a82",
+      "uf2Edit": "d4626257524bab052a5577b6c8ad4c70dc583b685b355bede7c1459a6e2c2245",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "servo-counts",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000000c",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000004",
+        "led": "OFF"
+      },
+      "uf2": "6db747397d1fd66a716e970dd3e2a25f28b3852eb8981355d63c0dc98d24db55",
+      "uf2Edit": "28ea06b928ff4f288c1c916ccc6f7094c60c1bb052ddcd6edd428ec6b18aa1fc",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "uart-terminal",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000004",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000003",
+        "led": "OFF"
+      },
+      "uf2": "1e53bc4b2a5a6ea64d64b15898192dafa135dc80c0c84a87b1ba0a48b94cc005",
+      "uf2Edit": "1c79ae1b00706776c71ba738a778d91dd0963988aaf630c903861c35f770580a",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "uart-parser",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000006",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000003",
+        "led": "OFF"
+      },
+      "uf2": "d6e0b6f7cb73f8e0db3b71d67ce6035eba78c12edc7c74a0020e42eebef57d45",
+      "uf2Edit": "7f03cbd71f0ee7a5a633eeae082bca2121aa4e0bfcd006ee2cebaedde2d27e4d",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "i2c-sensor",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000019",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000080",
+        "led": "OFF"
+      },
+      "uf2": "099958ca4068459150bf9b4c97ec33ff14876dcc95aa6b40d3db83593a82d651",
+      "uf2Edit": "3753fee6bcf9d38970ff95cc2719075c81fbccadb87e67bbd8e3e6a2fb517143",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "i2c-nack",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000ffff",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000019",
+        "led": "OFF"
+      },
+      "uf2": "ef7d795e806d51a7efa46bca26745f9ccf36605fdcd995e4de015d83fa0c34c2",
+      "uf2Edit": "099958ca4068459150bf9b4c97ec33ff14876dcc95aa6b40d3db83593a82d651",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "spi-read",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000012",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000056",
+        "led": "OFF"
+      },
+      "uf2": "ec06a06f2f2d246859c1800bdebf9b68f1c97cf9772fd6c2ff88a418c4543069",
+      "uf2Edit": "339af7dea26f29715ceb768e72942e1a7805a50fd6012a9c8f94f5b9a7d3dcd9",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "spi-log",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000063",
+        "led": "OFF"
+      },
+      "uf2": "49f0894a8133a57a2721063779d8dd29e37f83188ca82000e47072f7fc5a94b3",
+      "uf2Edit": "55a8bb4e4e0e107397b8f488bf55edc7346817de81619d75fb24897e548060ba",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ring-buffer",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000038",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000034",
+        "led": "OFF"
+      },
+      "uf2": "34c395f8ebc2b4bfec5fd63c72ed2ba31f1e537f8bcb2fed291c29e9ef4e04aa",
+      "uf2Edit": "2f502daad1365545a5737f19e39e8d5cdaa17fe703ffac6e87041dd2b0630fb7",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "logger-checksum",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "1e4c00c303e73ad73d190cae239c3b9fe1e962b64c501df6485ab8f35a94e85c",
+      "uf2Edit": "5d5da5e95f8f6d0ce9c7cfa5e383ced3876e446994f784e8a7921841a17b8511",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-copy",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000022",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000015",
+        "led": "OFF"
+      },
+      "uf2": "40eeae1a16e9cd8fb39414736cb651a740bffe783c6addc354d70e2605630bd5",
+      "uf2Edit": "90c42b1dfbadec9ada8266b16dad6962a097983e1d63c4da7de2a37a1340f00e",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-fill",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000012",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000001a",
+        "led": "OFF"
+      },
+      "uf2": "82d8117339c5060ec3c65bf8550f4bd18d4f17cf817c981300c08c59a73637ee",
+      "uf2Edit": "53abbf8d60dad632b3c61217b2698f48f11b6de763f1d860974405300c40cd33",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-capture",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000008",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000000b",
+        "led": "OFF"
+      },
+      "uf2": "d311c2e5bc44a0c4ddd8fc994f0b3e7541a4b4352ec1c57bf8178738848e2afc",
+      "uf2Edit": "3e44dfbad8215229fb539c10ffa85c1b6733388bf0b5c366428f0114e4385b7b",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-wave",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000003",
+        "led": "ON"
+      },
+      "challenge": {
+        "result": "0x00000003",
+        "led": "OFF"
+      },
+      "uf2": "49e57cb0fdafe556fda9055ee77fba63ea367ab03c95b2416b0fdcbbfff3806e",
+      "uf2Edit": "728d3a13520f77cd0c49a35873fc817827d5b4c3434912d6cb4201daff4c5a23",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-fifo",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000003",
+        "led": "ON"
+      },
+      "challenge": {
+        "result": "0x00000003",
+        "led": "OFF"
+      },
+      "uf2": "a6d7ee43352ddf792da156360baddedb540d9aa5af433986ac07f5bb1ba1beb6",
+      "uf2Edit": "aba3a24c86dac10c3edb99ea860da5d9577a4dde2c0d4169c8e88865c0dfecd7",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-input",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "uf2": "16415917f09e80f24cf643d461d31fe0baca9568cba68c26e1e3c6d161adfb6c",
+      "uf2Edit": "73549f63391a1c5ebed880f32beb5a3f0980708aa34fd30cc00d0114e5c36d56",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-mailbox",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000004d",
+        "led": "OFF"
+      },
+      "uf2": "f671b467d6432145c1d08b474a6dba8e41692ef8defd40c1574ecbfd4dbab768",
+      "uf2Edit": "ac65736e90ad9607f34cbcaa7985ec72c6290526803efb6281d107fa5bd27aa6",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-atomic",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000012",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000014",
+        "led": "OFF"
+      },
+      "uf2": "080344d0b9955bb2ef487697777240a4c69f4698435cb085b9509faf8e2e9862",
+      "uf2Edit": "2e04fafdb0be2369d8f9ad8c0d4a91b36c5503609b1a135b68ea1275c59dbaef",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-reduce",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000024",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000002e",
+        "led": "OFF"
+      },
+      "uf2": "89f1dedd7d003879702a2ef8f56eceb302787ea2221056f357c69b3535b9bd5e",
+      "uf2Edit": "9bc4d7d9808f69e040c03d6dd9adaaac3cb50d3861bc65eaea03c65aace00426",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "cooperative-ticks",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000040",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000003f",
+        "led": "OFF"
+      },
+      "uf2": "62a745e35b020bb4e8636d004e8410a15139eb5c1a38fce83abb9f0470326a98",
+      "uf2Edit": "d534c6d97d870bc6d680acec56a7a2c168b4691178220e695abe5634b456d781",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "deadline-budget",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "uf2": "da6c3106f00a60b9261655d0eaf89e9c5beaa65cc2cea3f1583018fa72bb4568",
+      "uf2Edit": "03ca58c15386746e414dd59cf506b2bc817dc9025dcefa28617c46315dcef4d0",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "runtime-state",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000003",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "uf2": "9e04e203aeef27f2ceebc3b0207b370d336c09132efa1c756e4ed9dc0b1920a5",
+      "uf2Edit": "10c7203fa51dec189885005f5a1e2d217305ff04064e2e228a2cd7f592c67f56",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "fixed-point-filter",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000000e",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000000f",
+        "led": "OFF"
+      },
+      "uf2": "7d2a95eb34ff4488bb8ed9890166a5bde241eb2473b1349a526c97c3bc862ebd",
+      "uf2Edit": "2f9bb9e068e7bdc0eba281fb109d239c4045f5f75611b6afae4a9e2a4ef37193",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "mixed-kernel",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "16b828769bd4f3991134645faf3cb38f3fa6d7153d0b674df09a64a3870d1afa",
+      "uf2Edit": "9afaea5612271c748eb5bc54607adb11b2864c73dcb980c2f256f18eb82a4a8b",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "audio-table",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000003",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000005",
+        "led": "OFF"
+      },
+      "uf2": "e2eebb55187ca9f35efaaa50e2464864d379f9eecc577002a6d77d69d980eec1",
+      "uf2Edit": "5c5c65e467b6bb1793bb2de4180f9aca300cfc4f27942df87543c5e0832014d7",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-checksum",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "uf2": "23b669d00083b074f64135d841e5e8748e830c61ccdb17c96b674f6f908f1eae",
+      "uf2Edit": "ca0ee69c9ed54ce561821e9cc9d99d898dac957a594a32387462945bb2e705e3",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "972e4caaaf19331ff2da8190da4a889de76748b6b22c28400f64e23b0a373db4",
+      "uf2Edit": "0ab038637fc0b47b296b036a25572913ded16c1f8a9122a5dd56b243b3d45089",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-stream",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "08f501c4ea9ce090fe5ec57a14c866630f4ed7f70d7cffa29224990edd03c7fd",
+      "uf2Edit": "4edff6969c979a672313b5a81889eff1c0d376a7f857407f26dda8e3cec6db7d",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-fix",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "uf2": "22b43ba00afa341df38e8c7086d90b35903338d2dd2a5295782450d3c96bdec5",
+      "uf2Edit": "ab6bf0c64d6bcc20549e1d45b53f2c1dc5daec58d49c1374539c0c89f695dba1",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-utc",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000a8c0",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x000002d0",
+        "led": "OFF"
+      },
+      "uf2": "62d336848a7f3f5d96bef7b0560b2680d436fc6685f0bb39d713ba96b97c84db",
+      "uf2Edit": "6103bd8508af88ceade67d6bc830268dab5fd1279868b66e0a163eacbe28d2f7",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-position",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000bbf5",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00001b7e",
+        "led": "OFF"
+      },
+      "uf2": "8c92e4ef660d33c09118a2fd095b61c486818e798c2b4b8c089b104c3a42326d",
+      "uf2Edit": "df8a6192bb40c2b52e26463c31442abbd98d01c05b14d988e096c83f4af8cb7e",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-attention",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "698336c3ee6c8d78adc16866071fdf5232e078b69e673bfb20e1efe42d38e2e0",
+      "uf2Edit": "48257a53d9a3166776cb4411d4d17fb6f7c209836cd5577b5bc84af6d9fd9f25",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-retry",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "408b44d692759e196c90f3867ea06919890477aa7f303785f5f51e70bbb1a4d5",
+      "uf2Edit": "9617962685a9d8517534d8e13f41586989f970b6c599d37d764073c7d79d53f0",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-timeout",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000002",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "81eb6ec9a8f4726dbe561db67269cba88d8480e3daf2047854f87b3ea62038bd",
+      "uf2Edit": "31c5c5360ebb26a43c8a0f786415c206ff8a26e552112538c58ecdef6bdb272f",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "telemetry-auth",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "e8d442ad0edd11d430895d84237e0cffc43d514b21272bade68ad0d1f7634011",
+      "uf2Edit": "44264f5dbe90a295a07c54a75b16668f86e5dc2fe02f4b0ecbe3e16e4917450a",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "telemetry-interruption",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "uf2": "9223fa1e25c43a7e08fea933c3fe0357d293f3c75a5de8a3cc9b3ea81836423f",
+      "uf2Edit": "82e4c89d4d239e4daafc6a4335bf2f1d9095354583d0a933253839c18e1c8969",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-buffer",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x000007d0",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000bb8",
+        "led": "OFF"
+      },
+      "uf2": "50985875f5946c9311a2da92501802fa972799d2ab122c26c564cdec04b295de",
+      "uf2Edit": "dd7da1eb5662e28468c9ea5512f3bd86b85f40701a9ddb8a7f842a8e3cf7af81",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-poll",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000bb8",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000bb8",
+        "led": "OFF"
+      },
+      "uf2": "da685bb60de7f4a56029c9e759d74adfbb857c233b912588bd6ebcffa2221748",
+      "uf2Edit": "b97ec9c91dbcde992c7ef156ff969b7dc56e947de38ab56ecec837558c4f1ef2",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-dma",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000bb8",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000bb8",
+        "led": "OFF"
+      },
+      "uf2": "d43fc7377c363d57be5c6674652a2ed02f8b1995bcfea572b331cd0c4547f93e",
+      "uf2Edit": "db7feb5022e9baded4c7d58ad30b15844878b64e5e297b792fd742ef58538876",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "synth-pwm",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000004",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000000c",
+        "led": "OFF"
+      },
+      "uf2": "03fce8be494375c47d2c79a710c0eb75474893e680ccebe601820f572de0192f",
+      "uf2Edit": "12ae57b6366cc70b0381e25f0de5f4639809162eb46ac2fe24fcb5be53675d07",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-sensor",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x000009c4",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x000009c4",
+        "led": "OFF"
+      },
+      "uf2": "7989a6f60ad556aeff4dc7b001a17d648ff6c16105037ba06b5e43f3466dd6b4",
+      "uf2Edit": "040c3624e7593422f1f94264ed43d06803392bb67a7e321a865cf02302fd1628",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-storage",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000082",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000041",
+        "led": "OFF"
+      },
+      "uf2": "02360fb4dec945c4a19dcc735227078cc023491d7725b48969bdc43be01cd73d",
+      "uf2Edit": "5927dee666fc83ecbcb72452d8f3e2c1d9fa37fa0ffec204c8c7f16fa5aa815f",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-location",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "b29f579fb8dbe8b5b5f1bad5dbaacf3530ef4d5282a1cf21e49070d3401fde9c",
+      "uf2Edit": "28d6ea60a41950cbc8df8d17aedfb6118a115b3f129fcb33fdbd050957a84375",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-features",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000005",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000006",
+        "led": "OFF"
+      },
+      "uf2": "f00283c5dbcd84f30e7483aa4869fc5e56847191223759311ca3709fbdb29e5e",
+      "uf2Edit": "2d1b74c136c759614e06574e563b5cada434a96c26c17e4b97b7e19793250aec",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-quantized",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x0000000a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000006",
+        "led": "OFF"
+      },
+      "uf2": "08c5d08e485183a98338f836381084f38b025d82fffe26e7e773fb27d7be16c0",
+      "uf2Edit": "f553d63d923380e80dcc7fd439ccb65f7413d7ff351b8aa30d75afca95246b75",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-classifier",
+      "architecture": "RV32",
+      "starter": {
+        "result": "0x00000001",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000000",
+        "led": "OFF"
+      },
+      "uf2": "ce5757e659d38cdb29f00af5ad1e25f9b982978e6eab002f314d69fee40294d6",
+      "uf2Edit": "873e005fe3ff57d7b455b8945432d6e14457da01441a903495058b01f9eedae9",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-add",
+      "architecture": "ARM",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000001e",
+        "led": "OFF"
+      },
+      "uf2": "64d057e60c560650d177638ab9797d351271aedc2ce4dfea741844dbecf844da",
+      "uf2Edit": "b07d5f11bf21af82fe81245502a6bf2dfca15ef10ebb5d253b4fecca83d82b6f",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-loop",
+      "architecture": "ARM",
+      "starter": {
+        "result": "0x0000000f",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000000a",
+        "led": "OFF"
+      },
+      "uf2": "6e18572d0d3fd503be93470c0ffc72757d4ba93c7cb9408754cbadd523384b6b",
+      "uf2Edit": "fb36ee7ec579903a82b3f6a1f8debb9a17b3d00fa389f72c7235707f16247208",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-call",
+      "architecture": "ARM",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x00000020",
+        "led": "OFF"
+      },
+      "uf2": "8215a1e3227b783bddbb0fa56defa0e7a4ceba4084b37efc6a3ac17fd14cc88f",
+      "uf2Edit": "ebc89b739a7b9f5a1f1fd425aa40c9022fa5f5484342fe62d4e6cc70d62138f4",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-gpio",
+      "architecture": "ARM",
+      "starter": {
+        "result": "0x02000000",
+        "led": "ON"
+      },
+      "challenge": {
+        "result": "0x02000000",
+        "led": "OFF"
+      },
+      "uf2": "7d5f7c67bdbc3dee7fcc1caf9acdd14b793a607602a2e082c9dbcb4e09e22908",
+      "uf2Edit": "17c5ab15c26db55929bbd41899d6cd9babb0fd38eba1c46bc12f86bee3544d10",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-memory",
+      "architecture": "ARM",
+      "starter": {
+        "result": "0x0000002a",
+        "led": "OFF"
+      },
+      "challenge": {
+        "result": "0x0000001e",
+        "led": "OFF"
+      },
+      "uf2": "027b20734d579b8cf67b44d117d7bea9e8f06f91986133037e2e5be904fc63af",
+      "uf2Edit": "9d5e208da814ab32c5f45e7bbbebff27e4cc3712fd9fb83261cf9b3ce4de69db",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:baseline",
+      "architecture": "RV32",
+      "starter": {
+        "led": "ON",
+        "interval": "—"
+      },
+      "challenge": {
+        "led": "OFF",
+        "interval": "—"
+      },
+      "uf2": "bbb2582740ceeeb147bf2d159b404334ee1ba711610dff4fad1ae4c141229092",
+      "uf2Edit": "2da6e2bd586e90591dea27d4e35e0125624732ea02e68bbb426bff804b33efe3",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:led",
+      "architecture": "RV32",
+      "starter": {
+        "led": "ON",
+        "interval": "—"
+      },
+      "challenge": {
+        "led": "OFF",
+        "interval": "—"
+      },
+      "uf2": "73eb3d4fe7be8b788c7b805cf01a789c4d3bc8bd063000d097fb963d7b1c0750",
+      "uf2Edit": "46b341cb1563f88611d8a43728551a0dfb9437d80566b29d5e7076b8544be043",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:input",
+      "architecture": "RV32",
+      "starter": {
+        "led": "ON",
+        "interval": "—"
+      },
+      "challenge": {
+        "led": "OFF",
+        "interval": "—"
+      },
+      "uf2": "025b187e30bc4495665bdb0e67a51b2cb6440f3caf6ad0f152beb1ac270da778",
+      "uf2Edit": "1389416d1889bf8ab15445fdebc49720e7d4eb6406c5f4d8db7b339526c1987d",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:timer",
+      "architecture": "RV32",
+      "starter": {
+        "led": "OFF",
+        "interval": "69"
+      },
+      "challenge": {
+        "led": "ON",
+        "interval": "132"
+      },
+      "uf2": "901c50fa374e507e8a15a9a19b8f9b7a23b50065b0856251c0aa985201c929e1",
+      "uf2Edit": "085afd8eeead32724f6b15f93c1178be08c9caaa9c508353ac482402f7329be5",
+      "physicalBoardTested": false
+    }
+  ]
+}
