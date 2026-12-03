@@ -1,0 +1,294 @@
+{
+  "baseCommit": "47622bf23d1b5ddb2534b67082e9e2d427fea013",
+  "status": "Source wording audit; executable starters and challenge edits unchanged",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "cooperative-ticks",
+      "module": 11,
+      "starterHashes": {
+        "source": "8a45b57e6072e94729e0bd964bd810f9e84f165f4a03c4819051231c1eda39db"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "d18ed418d13382301cdc3cd348c16ef3e4a2320bbcea27e536377376e80aae95",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "for(ticks=1;ticks<=12;ticks++){",
+          "note": "The loop visits the integers 1 through 12 inclusive. Each is a logical scheduler opportunity, not a hardware timer reading."
+        },
+        {
+          "origin": "source",
+          "code": "if(ticks%2==0)fast++;\n        if(ticks%3==0)slow++;",
+          "note": "The remainder operator % gives zero when ticks is divisible by the interval. Each independent if can increment its counter; both may run on the same turn. Here dispatch means counting opportunities, not executing separate tasks."
+        },
+        {
+          "origin": "source",
+          "code": "return fast*10+slow;",
+          "note": "Encode the two one-digit counts in one decimal integer: fast in the tens place and slow in the units place. This encoding is only unambiguous while each count is a single digit."
+        }
+      ],
+      "prediction": "List the turns divisible by two and by three, then predict Returned encoded dispatch count. Build & run and decode the result. For the challenge change only the slow interval to four; predict both counts again. These are logical turns, not an RTOS or measured scheduling latency.",
+      "observedFields": [
+        "Returned encoded dispatch count"
+      ]
+    },
+    {
+      "id": "deadline-budget",
+      "module": 11,
+      "starterHashes": {
+        "source": "f1059b9323ded4385359bd78422e9fd395cdb1b1a3f20a9091ef4dca63266dab"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "132d0b318c444842865e2b9936709ed6004e8731bc20c4e487f977cbb571a8fa",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned durations[]={2,6,3,5};",
+          "note": "The four values are synthetic job durations already stored in SRAM; the program does not measure CPU running time. They share an abstract unit with the deadline."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=0;i<4;i++)if(durations[i]>4)missed++;",
+          "note": "Inspect each duration once. Strict greater-than counts only jobs that exceed the deadline, not jobs exactly on it. Increment missed for each true comparison."
+        }
+      ],
+      "prediction": "Predict Synthetic duration words in SRAM and Missed-deadline count at deadline 4. Build & run, then change only the deadline to 5. Does a duration equal to 5 count as missed? No real latency or real-time guarantee is measured.",
+      "observedFields": [
+        "Synthetic duration words in SRAM",
+        "Missed-deadline count"
+      ]
+    },
+    {
+      "id": "runtime-state",
+      "module": 11,
+      "starterHashes": {
+        "source": "a8e623d966f0a0209bde5a4d74d67ecb58893625ebc021748bf276154b105ae3"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "c9c2e758cb3169019d83444ca2618d6baee127bc90d60de476611114d6a0b551",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned state=0,cycles=0,tick;",
+          "note": "Keep the state between turns. Interpret 0 as INIT, 1 as SAMPLE and 2 as SAVE in this educational state-machine example. These numbers represent progress, not actual I/O work."
+        },
+        {
+          "origin": "source",
+          "code": "for(tick=0;tick<9;tick++){\n        if(state==2){cycles++;state=0;}\n        else state++;",
+          "note": "Execute exactly one transition per logical turn. From state 0, advance to 1, then 2, then on the third turn count a completed record and return to 0. The loop stops before tick 9."
+        }
+      ],
+      "prediction": "Track state and cycles for nine turns; predict Completed record cycles. Build & run, then reduce the exclusive bound to six. How many complete three-turn cycles remain? This is a state-machine policy, not a preemptive scheduler or timed record capture.",
+      "observedFields": [
+        "Completed record cycles"
+      ]
+    },
+    {
+      "id": "fixed-point-filter",
+      "module": 12,
+      "starterHashes": {
+        "source": "00590b54b686878acf6d2c2cac28f34d492316de2353c8ec3bfd1e7b5afe5b73"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "2105a34abd7694461482c54abd25b2deb0debd394c70ba638ea0a02c2749b0da",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned samples[]={8,12,16,20};",
+          "note": "The four unsigned integers form a bounded sample window in SRAM. No analogue signal is being sampled here."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=0;i<4;i++)total+=samples[i];\n    return total/4;",
+          "note": "Sum the four values, then divide by the number of samples to obtain the integer mean. Unsigned integer division drops any remainder; dividing each sample separately would lose precision."
+        }
+      ],
+      "prediction": "Predict Actual source words and Returned integer mean, then Build & run. Replace only the last sample with 24 and recompute the mean. The window and result are real model memory/arithmetic, not measured signal filtering or analogue calibration.",
+      "observedFields": [
+        "Actual source words",
+        "Returned integer mean"
+      ]
+    },
+    {
+      "id": "mixed-kernel",
+      "module": 12,
+      "starterHashes": {
+        "source": "a704cbcb575bce6fc907b6d76a466e60b1a6467ee57c1914b3ad1de31cbebc31",
+        "assembly": "be09ff45a9b436caab23e6c1a669d4f2e11e60ddd3a139ddd1b91dc92cbe0112"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "caa0ad6668933ceee6c92bcf51ae26edff2b3097096259f77a382314fc00d864",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned c=7*9+3;\n    unsigned a=mac(7,9,3);",
+          "note": "Compute a multiply-accumulate (MAC) expression in C and call the separately assembled function with the same operands. The RV32 calling convention passes these three integers in a0, a1 and a2."
+        },
+        {
+          "origin": "assembly",
+          "code": "mul a0,a0,a1\n    add a0,a0,a2\n    ret",
+          "note": "MUL writes the low 32 bits of the product to a0. ADD adds the third operand to that result, also in a0. RET returns to the C caller, with a0 carrying the unsigned integer result."
+        },
+        {
+          "origin": "source",
+          "code": "return c==a;",
+          "note": "The equality operator compares the two computed values and yields 1 for true or 0 for false. The returned flag is not either MAC result."
+        }
+      ],
+      "prediction": "Calculate both expressions, predict Computed equality flag and Returned flag, then Build & run. Change only the third operand in the function call to 4. Compare the Boolean result again. No physical performance comparison is claimed.",
+      "observedFields": [
+        "Computed equality flag",
+        "Returned flag"
+      ]
+    },
+    {
+      "id": "audio-table",
+      "module": 12,
+      "starterHashes": {
+        "source": "3d186c3bc94d4f8cc4c928d2d5615cf18e685eb0ef03644ddac8d2877a75715e"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "4ea9cfc0d2d9795a7e207f9e73cb305a6a4a77fef85ad604e8051b1c99637294",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "int wave[]={0,3,6,3,0,-3,-6,-3};",
+          "note": "The signed integer table represents one illustrative quantized waveform period. Negative, zero and positive entries are distinct; the array is not acquired audio."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=0;i<8;i++)if(wave[i]>0)n++;",
+          "note": "Visit all eight indices. The signed greater-than comparison accepts only values strictly above zero, so both zero entries are excluded. The counter tracks qualifying entries, not their sum."
+        }
+      ],
+      "prediction": "Predict Actual signed table and Returned qualifying count. Build & run, then change only > to >= so zero qualifies as well. Compare the count with the unchanged signed SRAM values. No playback or physical audio signal is measured.",
+      "observedFields": [
+        "Actual signed table",
+        "Returned qualifying count"
+      ]
+    },
+    {
+      "id": "synth-pwm",
+      "module": 15,
+      "starterHashes": {
+        "source": "6a6d778712216b6e6820b12bc62c1385a052494789673ab5cbacba1d3f4b950b"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "cb3ba22ed3475c3ec2ae3a7034e5dd0eac0cb0abc5c8a7482fa64488455a5c4c",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned wave[]={8,12,15,12,8,4,0,4};",
+          "note": "Eight illustrative amplitudes are stored as integer words. They are intended compare counts, not measured sound samples."
+        },
+        {
+          "origin": "source",
+          "code": "pwm(15,8);\n    for(i=0;i<8;i++)REG(PWM+12)=wave[i]<<16;",
+          "note": "Configure TOP=15 (16 period counts) and initial B compare 8. Write each table entry into the upper 16 bits of the compare register. There is no pacing delay between the writes, so this does not synthesize a time-calibrated audio waveform."
+        },
+        {
+          "origin": "source",
+          "code": "return REG(PWM+12)>>16;",
+          "note": "Read back the actual final compare B value. The programmed duty fraction is that high count divided by 16; it is not sound amplitude or frequency."
+        }
+      ],
+      "prediction": "Predict Actual amplitude table, Final compare B (counts) and Programmed duty, then Build & run. Change only the final table value from 4 to 12. Compare the final register and duty; no speaker, frequency or audible waveform is verified.",
+      "observedFields": [
+        "Actual amplitude table",
+        "Final compare B (counts)",
+        "Programmed duty"
+      ]
+    },
+    {
+      "id": "ml-features",
+      "module": 16,
+      "starterHashes": {
+        "source": "b50a79341ca8c8acfbecfa6ad68b1d09ecb4e68c410aa1e500842d25ddbab40d"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "c71d1102615266e8a664b2f9755445d2ffbe6e718daa17156481076c9dc3e28c",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "int samples[]={-4,2,-6,8};",
+          "note": "The input window contains four signed integers. This handcrafted example extracts a feature (a summary of input values), not a trained model."
+        },
+        {
+          "origin": "source",
+          "code": "int x=samples[i];\n        total+=x<0?-x:x;",
+          "note": "The conditional expression tests the sign of each sample. For a negative value use its negation, otherwise use the original value. For these small values the result is the absolute magnitude, so opposite signs do not cancel."
+        },
+        {
+          "origin": "source",
+          "code": "return total/4;",
+          "note": "Divide the sum of the four magnitudes by four to return an integer mean absolute amplitude; any fractional remainder is discarded."
+        }
+      ],
+      "prediction": "Predict Actual signed samples and Returned mean absolute amplitude, then Build & run. Change only the last amplitude to 12. Calculate the new feature; this does not establish a trained classifier or real-world recognition accuracy.",
+      "observedFields": [
+        "Actual signed samples",
+        "Returned mean absolute amplitude"
+      ]
+    },
+    {
+      "id": "ml-quantized",
+      "module": 16,
+      "starterHashes": {
+        "source": "9041d07139384b8325fb3d3d713b837c269115712c17b6d12e611afe4d913101"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "8a23be9b8dc07c9b9763bf5cc3ecd286a45181da855cb0af55a84e8765ef2fa5",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "int x[]={3,5,2},w[]={2,-1,4};",
+          "note": "Pair each input with the weight at the same index. Weights are signed integers, so a negative weight can reduce the score. These are hand-specified practice values, not calibrated or trained parameters."
+        },
+        {
+          "origin": "source",
+          "code": "int i,acc=1;\n    for(i=0;i<3;i++)acc+=x[i]*w[i];",
+          "note": "Start the accumulator at one (the bias), then add each input-weight product. This is an integer dot product plus bias, sometimes used as a small inference kernel. The small values fit in signed int."
+        },
+        {
+          "origin": "source",
+          "code": "return acc;",
+          "note": "The returned signed integer is the computed score. It is not a probability or class label."
+        }
+      ],
+      "prediction": "Predict Actual input words, Actual signed weights and Returned accumulator, then Build & run. Change the third weight from 4 to 2 and recompute the score. No training, calibrated inference or physical performance is established.",
+      "observedFields": [
+        "Actual input words",
+        "Actual signed weights",
+        "Returned accumulator"
+      ]
+    },
+    {
+      "id": "ml-classifier",
+      "module": 16,
+      "starterHashes": {
+        "source": "d70d31473a3dad10e65efa2a415f5bb8a5a4edba373fdec5d9c6d5ea8420ac5a"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "ffa083ff0cf15975997f0a1d73934ccab926bebd631d2b04935f22ba0cd5993f",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "int i,acc=1;\n    for(i=0;i<3;i++)acc+=x[i]*w[i];",
+          "note": "Calculate the same three-pair integer dot product plus bias as in the previous lab. The source operands stay unchanged in the challenge."
+        },
+        {
+          "origin": "source",
+          "code": "return acc>=8;",
+          "note": "The inclusive comparison returns 1 when the local score is at least eight, otherwise 0. This is a binary class flag rather than the score itself. The local accumulator is not independently exposed in the observation panel."
+        }
+      ],
+      "prediction": "Calculate the score on paper, then predict Actual input words, Actual signed weights and Returned class flag. Build & run; change only the threshold from 8 to 12. The score expression has not changed, but the Boolean decision can change. No real-world class accuracy is established.",
+      "observedFields": [
+        "Actual input words",
+        "Actual signed weights",
+        "Returned class flag"
+      ]
+    }
+  ]
+}
