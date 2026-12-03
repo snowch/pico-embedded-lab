@@ -1,0 +1,374 @@
+{
+  "baseCommit": "ff71e7f2e040155c3ae4448a46e6b4730a9469fe",
+  "status": "Source wording audit; executable starters and challenge edits unchanged",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "adc-one-shot",
+      "module": 4,
+      "starterSourceSha256": "719340ecbe6ae8689e36a4c2e10fa694f1e5d1415a5c92d66c805d679bc88c8e",
+      "challengeSourceSha256": "18cad2463d6157d52d265036192b8f7b3a6d7b1341ba6ae6af8e903ecfb60579",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned cfg=1 | (channel<<12);",
+          "note": "Bit 0 enables the ADC (analogue-to-digital converter); shifting channel left 12 places the channel number in the input-selection field. The helper also enables the internal sensor for channel 4."
+        },
+        {
+          "origin": "source",
+          "code": "REG(ADC)=cfg|4; // START_ONCE\n    while(!(REG(ADC)&0x100)){}",
+          "note": "Bit 2 starts one conversion. Poll bit 8 (READY) until it becomes nonzero; only then read the result register."
+        },
+        {
+          "origin": "source",
+          "code": "return REG(ADC+4)&4095;",
+          "note": "4095 is 0xfff: keep twelve result bits, representing a code from 0 to 4095, not a voltage."
+        }
+      ],
+      "prediction": "Choose Synthetic ADC channel 0 count, predict ADC conversion code and Returned code, then Build & run. Try another count and rebuild. Restore 2048 before the challenge, which selects channel 1 instead of 0; the channel 1 fixture supplies 3000 independently of the channel 0 slider. No analogue voltage is observed.",
+      "observedFields": [
+        "ADC conversion code",
+        "Returned code"
+      ]
+    },
+    {
+      "id": "adc-scale",
+      "module": 4,
+      "starterSourceSha256": "15bb01d0853c7378ae75643990f22bd15a6d2f51034bc7c8d5dce8f00b66d2d9",
+      "challengeSourceSha256": "4b1f5aae27d754b60d87db7f0db75b0d0efc0f9323c63eae70c241ff7d9d457e",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned raw=sample(0);",
+          "note": "Read channel 0 through the same READY-polled conversion helper; raw is the completed twelve-bit integer code."
+        },
+        {
+          "origin": "source",
+          "code": "return (raw*3300u)/4095u;",
+          "note": "Assume full-scale code 4095 corresponds to 3300 millivolts (mV). Multiply before dividing to retain precision; unsigned integer division drops the fractional remainder. This is an assumed conversion, not calibration."
+        }
+      ],
+      "prediction": "Set Synthetic ADC channel 0 count to 2048; predict ADC conversion code and Computed estimate (mV). Build & run, then try full-scale 4095 and compare. Restore 2048 and change only the reference multiplier to 3000 for the challenge. Which field changes at the same code? No reference voltage is measured.",
+      "observedFields": [
+        "ADC conversion code",
+        "Computed estimate (mV)"
+      ]
+    },
+    {
+      "id": "photo-threshold",
+      "module": 4,
+      "starterSourceSha256": "45dd84da3aed8d4e293242c015b4a13b07c9e01139a18e947298d781d333114b",
+      "challengeSourceSha256": "4533cf1bd167653530345851e4619569e75e3d3ff7c62477500abc2d47f1bedb",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(RESET_CLR)=1;REG(ADC)=5;\n    while(!(REG(ADC)&256)){}",
+          "note": "Release ADC reset and write enable plus START_ONCE (1 | 4); 256 is READY bit 8. The default channel is zero. The synthetic input substitutes a code for a light sensor."
+        },
+        {
+          "origin": "source",
+          "code": "unsigned raw=REG(ADC+4);\n    if(raw>=2000)REG(SIO+0x18)=LED;",
+          "note": "Read the result and compare it with an inclusive threshold. If true, set the GPIO25 output latch through OUT_SET; otherwise the fresh starter leaves it clear. The return is raw, not the branch result."
+        }
+      ],
+      "prediction": "Predict ADC conversion code, Returned code and Modeled LED state with the default 2048 count. Build & run; compare also a count below 2000. Restore 2048, raise only the threshold to 2500 and predict the LED again. This is a modeled branch, not a light or voltage measurement.",
+      "observedFields": [
+        "ADC conversion code",
+        "Modeled LED state",
+        "Returned code"
+      ]
+    },
+    {
+      "id": "temperature-fixed",
+      "module": 4,
+      "starterSourceSha256": "78026adc953a00747c72657e4729cb2493603cc413bc742df347104fbd0a16cb",
+      "challengeSourceSha256": "af67ac05b85700f6ac506ac76a56d479274838fa70eadab7a7f26c873c2c197d",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "if(channel==4)cfg=cfg|2;",
+          "note": "Channel 4 selects the internal sensor path; bit 1 enables the sensor in the ADC control word. This model supplies an ideal fixed code."
+        },
+        {
+          "origin": "source",
+          "code": "int raw=sample(4);\n    return 250 + (900-raw)*2; // tenths of a degree, illustrative calibration",
+          "note": "Signed int permits negative differences when raw exceeds 900. Add a baseline of 250 tenths to twice the difference; one integer unit represents one tenth in this illustrative formula, not a qualified RP2350 temperature conversion."
+        }
+      ],
+      "prediction": "Predict ADC channel 4 code and Illustrative result (tenths) using the prepared channel 4 count of 876. Build & run, then change only the slope from 2 to 3; does the conversion code change? The result is calculated, not measured temperature.",
+      "observedFields": [
+        "ADC channel 4 code",
+        "Illustrative result (tenths)"
+      ]
+    },
+    {
+      "id": "pwm-dimmer",
+      "module": 5,
+      "starterSourceSha256": "721eb48ccf9f21c4f229ef313699e468975b2f7b87569850242dff77e7c5dee8",
+      "challengeSourceSha256": "e54861d47843c71c75b930db86f22efdea1fdbad0b2576a50ebffd359aabd9b7",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(PWM+16)=top;\n    REG(PWM+12)=level<<16;",
+          "note": "PWM (pulse-width modulation) counts from 0 through TOP inclusive. The compare word packs A in the low half and B in the high half; shift level left 16 to set channel B high counts. GPIO25 is muxed to this channel."
+        },
+        {
+          "origin": "source",
+          "code": "pwm(15,4);\n    return (REG(PWM+12)>>16)*100/(REG(PWM+16)+1);",
+          "note": "TOP=15 means 16 period counts, not 15. Read B by shifting right 16 and compute integer percent as 100 times high counts divided by TOP+1."
+        }
+      ],
+      "prediction": "Predict Programmed period (counts), Compare B (counts), Programmed duty and Returned integer percent. Build & run, then choose 12 high counts instead of 4 for the challenge. Counts and the functional model waveform are not measured brightness or frequency.",
+      "observedFields": [
+        "Programmed period (counts)",
+        "Compare B (counts)",
+        "Programmed duty",
+        "Returned integer percent"
+      ]
+    },
+    {
+      "id": "pwm-period",
+      "module": 5,
+      "starterSourceSha256": "a0107bfa9862a0a57e55d0de58b03a5694b811fc30d6b17d547d8553d431f7fc",
+      "challengeSourceSha256": "2ed364e0d7c4457d83da1eb59789b4f230be13bfa8f4d1d3dbc1def01d95a2a0",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(PWM+16)=top;\n    REG(PWM+12)=level<<16;",
+          "note": "TOP is the last included counter value. Channel B compare occupies the high 16 bits, and fixes the number of high counts for this configuration."
+        },
+        {
+          "origin": "source",
+          "code": "pwm(31,8);\n    return REG(PWM+16)+1;",
+          "note": "TOP=31 yields 32 counts per period. The starter returns the period count; duty is the separate ratio 8/32, not that return value."
+        }
+      ],
+      "prediction": "Predict Programmed period (counts), Compare B (counts) and Programmed duty, then Build & run. Change only TOP from 31 to 15; with B still 8, predict the new high-count fraction. Neither period nor duty here measures physical time or frequency.",
+      "observedFields": [
+        "Programmed period (counts)",
+        "Compare B (counts)",
+        "Programmed duty"
+      ]
+    },
+    {
+      "id": "servo-counts",
+      "module": 5,
+      "starterSourceSha256": "d4ffca0b85a5b7b2d0e38dc9b1a376597e5e33934d4295fb7b3e7da9dc3c69f0",
+      "challengeSourceSha256": "ba2536ac9728fedf6cfa7c54910449a72d52fc15f9b7ce9bbe0a2de006745c71",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned request=40;\n    if(request<4)request=4;\n    if(request>12)request=12;",
+          "note": "Clamp means limit a requested value to a closed interval: anything below 4 becomes 4, anything above 12 becomes 12, and values in between remain unchanged."
+        },
+        {
+          "origin": "source",
+          "code": "pwm(99,request);\n    return request;",
+          "note": "TOP=99 gives 100 normalized counts; the clamped number is written into compare B and returned. These are deliberately normalized counts, not servo pulse widths in microseconds."
+        }
+      ],
+      "prediction": "Predict Returned clamped count, Actual compare B and Programmed duty for request 40. Build & run. Change only request to 1 for the challenge and compare the lower bound. No servo is connected or safe motion established.",
+      "observedFields": [
+        "Returned clamped count",
+        "Actual compare B",
+        "Programmed duty"
+      ]
+    },
+    {
+      "id": "uart-terminal",
+      "module": 6,
+      "starterSourceSha256": "29a1018898e7aa0fbc732c4c368e092f9e91cf680bc5d99ae5053099a83ef1ed",
+      "challengeSourceSha256": "e8225695f34affa848c78767659404874ccf39cbc36ffe404ebdab297c839871",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "while(REG(UART+0x18)&0x20){}\n    REG(UART)=c;",
+          "note": "UART sends and receives serial bytes. The flag bit 0x20 means the transmit FIFO (first-in, first-out queue) is full; wait for space, then write one byte to the data register."
+        },
+        {
+          "origin": "source",
+          "code": "const char *s=\"Pico\";\n    unsigned n=0;\n    while(*s){put(*s);s++;n++;}",
+          "note": "s points to the first character of a NUL-terminated C string. Until the zero terminator, send the current character, advance the pointer and increment the count. The terminator is not sent."
+        }
+      ],
+      "prediction": "Predict UART TX bytes and Returned character count, then Build & run. Replace only the string with Lab for the challenge. Compare the actual modeled byte stream to the returned count; serial bit timing and the physical loopback are unverified.",
+      "observedFields": [
+        "UART TX bytes",
+        "Returned character count"
+      ]
+    },
+    {
+      "id": "uart-parser",
+      "module": 6,
+      "starterSourceSha256": "27a2980340b1c167f06a953b73ea8615847e5fbedeacdef421860fd3b376fa26",
+      "challengeSourceSha256": "2dd933922225ec843465458a890466541c746a2e2bf1bbad828eab6f064501e9",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "if(REG(UART+0x18)&0x10)return -1;\n    return REG(UART)&255;",
+          "note": "RXFE (bit 4) signals an empty receive FIFO. Return -1 as a sentinel when there is no byte; otherwise mask the data register to eight bits (0–255)."
+        },
+        {
+          "origin": "source",
+          "code": "while((c=get())>=0){\n        if(c>='0' && c<='9')sum+=c-'0';",
+          "note": "Read the finite fixture until the sentinel. ASCII digit codes are contiguous; subtract the code for 0 to obtain the numeric digit. Ignore non-digits, including x."
+        }
+      ],
+      "prediction": "For fixture 12x3, predict RX bytes remaining and Returned sum or count. Build & run; change only the digit accumulation to add 1 for the challenge. Which result counts digits rather than sums them? Physical firmware replays input bytes; external receiver timing is not verified.",
+      "observedFields": [
+        "RX bytes remaining",
+        "Returned sum or count"
+      ]
+    },
+    {
+      "id": "i2c-sensor",
+      "module": 6,
+      "starterSourceSha256": "8722f733b4c64cb95b6716267fd0080d4f978bd982172abe07ce328097102bd6",
+      "challengeSourceSha256": "4ad1bf03b2b0cfc3b8b2aff0fad41d14bbadbfcc438ea25025ce4dfc3d39138b",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(I2C+0x6c)=0;\n    REG(I2C+4)=addr;\n    REG(I2C+0x6c)=1;",
+          "note": "Disable the I2C controller, configure the seven-bit target address, then enable it. This address selects the device on the shared bus, not a register within the device."
+        },
+        {
+          "origin": "source",
+          "code": "REG(I2C+0x10)=ptr;",
+          "note": "Write the register pointer to the selected device using the controller data/command register. The pointer selects a byte within the fixture."
+        },
+        {
+          "origin": "source",
+          "code": "REG(I2C+0x10)=0x700; // READ | RESTART | STOP",
+          "note": "Bit 8 requests read, bit 9 stop and bit 10 repeated start. The next check handles abort; read the low eight bits of DATA_CMD for the returned byte."
+        }
+      ],
+      "prediction": "At target 0x48, predict Configured target, Completed modeled transactions and Returned byte for fixture register 0. Build & run, then select register 1 (0x80) without changing the target. These are modeled register transactions, not verified TMP102 wiring or temperature.",
+      "observedFields": [
+        "Configured target",
+        "Completed modeled transactions",
+        "Returned byte"
+      ]
+    },
+    {
+      "id": "i2c-nack",
+      "module": 6,
+      "starterSourceSha256": "95b81c687cc3492f7ffb37073dac5e922271070c2ee8562b4449a14d291daeb0",
+      "challengeSourceSha256": "8722f733b4c64cb95b6716267fd0080d4f978bd982172abe07ce328097102bd6",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "i2c_init(0x49);\n    return read_sensor(0);",
+          "note": "Select the target 0x49, which is absent from the model fixture, then attempt to read register zero. NACK means the addressed device did not acknowledge."
+        },
+        {
+          "origin": "source",
+          "code": "if(REG(I2C+0x34)&0x40)return 0xffff;",
+          "note": "Check the transmit-abort status bit 6 after the pointer write and again after issuing the read command. Return 0xffff (65535), outside the byte range, as an error sentinel instead of reading invalid sensor data."
+        }
+      ],
+      "prediction": "Predict Configured target, Transmit abort observed and Returned value for absent 0x49. Build & run, then change only the target to 0x48 for the challenge. Does the abort clear and a real modeled byte replace the sentinel? No physical bus acknowledgement is observed.",
+      "observedFields": [
+        "Configured target",
+        "Transmit abort observed",
+        "Returned value"
+      ]
+    },
+    {
+      "id": "spi-read",
+      "module": 6,
+      "starterSourceSha256": "794658641c392feb5a328ba8bd267225762db6387eb33df43d6b03808eaae783",
+      "challengeSourceSha256": "d29bab2e6879990e47e41ec6fc33ba4a49e28ad2e006d6f2c6085ab2ca7691b8",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "static void select_device(void){REG(SIO+0x20)=CS;}\nstatic void deselect_device(void){REG(SIO+0x18)=CS;}",
+          "note": "SPI exchanges bytes while a device is selected. Here GPIO5 is active-low chip select (CS): clear its latch to select, set it to end the transaction."
+        },
+        {
+          "origin": "source",
+          "code": "xfer(3);xfer(0);\n    unsigned v=xfer(0);",
+          "note": "Command 3 means READ for this memory fixture; the second byte selects address 0. The third transmitted zero is a dummy byte: its transfer clocks in the reply. SPI sends and receives simultaneously."
+        }
+      ],
+      "prediction": "Predict Completed SPI transactions and Returned byte for fixture address 0. Build & run, then change just the address byte to 2 (fixture value 0x56). The physical counterpart uses its own real device protocol and wiring; modeled bytes do not establish electrical communication.",
+      "observedFields": [
+        "Completed SPI transactions",
+        "Returned byte"
+      ]
+    },
+    {
+      "id": "spi-log",
+      "module": 7,
+      "starterSourceSha256": "4eec6db031a5f5276040eeebad563c1c160d48fd8d0721edb8af2ccb71f3d055",
+      "challengeSourceSha256": "fbbead699c5d02e164108345d9fbe5a23803133da7a2dc8f0d55bb9298a5c87c",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "xfer(2);xfer(8);xfer(42);\n    deselect_device();select_device();",
+          "note": "Command 2 means WRITE for this fixture, followed by address 8 and value 42. Releasing chip select ends that transaction. Select again to begin a genuinely separate transaction."
+        },
+        {
+          "origin": "source",
+          "code": "xfer(3);xfer(8);\n    unsigned v=xfer(0);deselect_device();",
+          "note": "Command 3 reads the same address; dummy transmit clocks in the reply. The returned v comes from a separate actual model read, not from the earlier C literal."
+        }
+      ],
+      "prediction": "Predict Completed SPI transactions and Readback byte, then Build & run. Change only the written value to 99; compare the retrieved byte and transaction count. The fixture is volatile; persistence and physical storage wiring are not verified.",
+      "observedFields": [
+        "Completed SPI transactions",
+        "Readback byte"
+      ]
+    },
+    {
+      "id": "ring-buffer",
+      "module": 7,
+      "starterSourceSha256": "b9ba1853fa62e02d633a80af09099216c165bad88e60e8e5d8f67e6be22a0a1f",
+      "challengeSourceSha256": "c9fb5b161367e994aa22741f2c7001e7a25e4b2accbce4a718f860ac4e76040a",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned buffer[4];",
+          "note": "Allocate four actual SRAM words indexed 0 through 3. The model ELF loader initially clears this uninitialized array."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=1;i<=6;i++){buffer[head]=i;head=(head+1)&3;}",
+          "note": "Write at head, then increment and mask with binary 11. For a four-slot buffer this is modulo four: after slot 3, wrap to 0 and overwrite the oldest entries. The inclusive bound makes six writes."
+        },
+        {
+          "origin": "source",
+          "code": "return buffer[0]*10+buffer[1];",
+          "note": "Encode the first two single-digit slot values into one decimal integer. The returned value is not the whole buffer; inspect the actual four SRAM words."
+        }
+      ],
+      "prediction": "Predict Actual SRAM slots and Returned encoded value after six writes; Build & run. Stop after five writes for the challenge and predict which slot is no longer overwritten. This is a bounded in-memory example, not persistent storage.",
+      "observedFields": [
+        "Actual SRAM slots",
+        "Returned encoded value"
+      ]
+    },
+    {
+      "id": "logger-checksum",
+      "module": 7,
+      "starterSourceSha256": "6c99130ccfa8b3f69e6934e267f18dacae1862f0716c3dcd9dc891f44ec3eef2",
+      "challengeSourceSha256": "5d0d96d14bff6eef7cee99df865434dea2c61ed7608731fc5ed5a05805e9e1bc",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned char frame[]={3,10,20,33};",
+          "note": "The first three bytes are data in this example; the last byte is a stored checksum (the sum of data bytes reduced to eight bits). It is not an independent sensor measurement."
+        },
+        {
+          "origin": "source",
+          "code": "unsigned sum=frame[0]+frame[1]+frame[2];\n    return (sum&255)==frame[3];",
+          "note": "Calculate the sum, keep its low eight bits with mask 255, and compare with the stored checksum. Equality returns 1 (true); mismatch returns 0 (false). This simple additive check can miss errors and is not authentication."
+        }
+      ],
+      "prediction": "Predict Checksum comparison and Returned flag, then Build & run. Change data byte 10 to 11 while leaving stored 33 unchanged; predict the comparison. This illustrates error detection, not cryptographic integrity or physical storage reliability.",
+      "observedFields": [
+        "Checksum comparison",
+        "Returned flag"
+      ]
+    }
+  ]
+}
