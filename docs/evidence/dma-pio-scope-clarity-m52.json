@@ -1,0 +1,406 @@
+{
+  "baseCommit": "94fb49f2299b5850ec8a31f4e6c6fd6ee1e90393",
+  "status": "Source wording audit; executable starters and challenge edits unchanged",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "dma-copy",
+      "module": 8,
+      "starterHashes": {
+        "source": "872f86c61b3085396fc41ca01b2fe6f75b875834e6c8906e7eafdf178dabcc20"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "0c6a32c3cb8eccd7c5db8b82fed4868a7201e02eb7f9684291f861003c336d40",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(DMA)= (unsigned)src;\n    REG(DMA+4)= (unsigned)dst;\n    REG(DMA+8)=count;",
+          "note": "Direct memory access (DMA) moves data using bus accesses after CPU configuration. Program channel 0 with the actual source and destination SRAM addresses and transfer count. This example transfers 32-bit words, not individual bytes."
+        },
+        {
+          "origin": "source",
+          "code": "REG(DMA+12)=0x7e0059; // EN, size=word, increment both, permanent request\n    while(REG(DMA+12)&0x4000000){}",
+          "note": "Enable DMA with word size, increment both addresses after each word, and use the permanent request (no peripheral pacing). Poll BUSY (bit 26) until the transfer finishes."
+        },
+        {
+          "origin": "source",
+          "code": "copy(src,dst,4);\n    return dst[0]+dst[1]+dst[2]+dst[3];",
+          "note": "The CPU sums the actual destination words after completion. The destination array starts zeroed, so an untransferred fourth slot remains zero."
+        }
+      ],
+      "prediction": "Predict Source words, Destination words, DMA transfers, Remaining count and Returned sum. Build & run, then edit only the transfer count to three. Which slot remains zero? These are model memory accesses, not a hardware throughput measurement.",
+      "observedFields": [
+        "Source words",
+        "Destination words",
+        "DMA transfers",
+        "Remaining count",
+        "Returned sum"
+      ]
+    },
+    {
+      "id": "dma-fill",
+      "module": 8,
+      "starterHashes": {
+        "source": "d22d8ab8e8035f9d8223b0610c9ced28d5d092fafb7033e319178e71d7bf6b0b"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "36cab49769aab3d3439037598cff62a658b4ad6215c3c03a5f80e7042d92bd69",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(0x50000000u)=(unsigned)&sample;\n    REG(0x50000004u)=(unsigned)dst;",
+          "note": "The ampersand obtains the address of one SRAM word, sample. The array name dst supplies the destination address. DMA reads the word at the source address, not the numerical address itself as data."
+        },
+        {
+          "origin": "source",
+          "code": "REG(0x50000008u)=4;\n    REG(0x5000000cu)=0x7e0049; // fixed read, increment write",
+          "note": "Set a count of four words. Compared with the preceding copy example, bit 4 (read increment) is clear; the source stays fixed while the write address advances. Wait for BUSY to clear before reading the filled array."
+        },
+        {
+          "origin": "source",
+          "code": "return dst[0]+dst[3];",
+          "note": "Return the sum of the first and final destination slots. Inspect all four words to check that the middle slots were filled as well."
+        }
+      ],
+      "prediction": "Predict Actual destination words, DMA transfers and Returned endpoint sum for sample 9. Build & run, then change only sample to 13. Compare the four actual SRAM words; no transfer speed or physical bus timing is measured.",
+      "observedFields": [
+        "Actual destination words",
+        "DMA transfers",
+        "Returned endpoint sum"
+      ]
+    },
+    {
+      "id": "dma-capture",
+      "module": 8,
+      "starterHashes": {
+        "source": "137773f70de773c2d12116c74e0fe8b0a4e07a2295fb89af3052582cd44db54e"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "dcf95a338e50039319b87f58bd128aa21dffb45811555d119570c6ee77111b51",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned samples[]={1,5,9,3,6,2},capture[6];",
+          "note": "The source values already exist in SRAM. They are synthetic samples, not readings taken by an ADC. The destination has space for six words."
+        },
+        {
+          "origin": "source",
+          "code": "copy(samples,capture,6);",
+          "note": "Use the earlier increment-both-addresses DMA helper to copy all six words, then wait for BUSY to clear."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=0;i<6;i++){if(capture[i]>hi)hi=capture[i];if(capture[i]<lo)lo=capture[i];}\n    return hi-lo;",
+          "note": "Scan each actual copied value, updating maximum hi and minimum lo. Their difference is the span, not the maximum alone."
+        }
+      ],
+      "prediction": "Predict Actual captured words, DMA transfers and Span returned. Build & run; edit the source peak from 9 to 12 and predict again. This is memory-to-memory DMA, not acquisition in time.",
+      "observedFields": [
+        "Actual captured words",
+        "DMA transfers",
+        "Span returned"
+      ]
+    },
+    {
+      "id": "pio-wave",
+      "module": 9,
+      "starterHashes": {
+        "source": "ee3eef3327f6458b52a3d948a78190ee5368267dae63931d8489d888ead3e045",
+        "pio": "5a5ae017d723fc540a9ada3e4d43a876472eba626022c3df7fdc2f2d757bc59f"
+      },
+      "challengeTarget": "pio",
+      "editedTargetSha256": "440b21d4015d17790f1eb6dddfbe3f07d031ff6a137e55f31d65a16f10cfee13",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "for(i=0;i<PIO_LEN;i++)REG(PIO+0x48+4*i)=pio_program[i];",
+          "note": "The real PIO assembler supplies instruction words and constants from the separate PIO source. The C loop writes those instruction words into PIO0 instruction memory."
+        },
+        {
+          "origin": "source",
+          "code": "REG(PIO+0xcc)=(PIO_WRAP<<12)|(PIO_WRAP_TARGET<<7);",
+          "note": "Set state machine 0 wrap end and wrap target from assembler-generated instruction positions. Wrap lets it repeat the specified instruction range without a CPU branch."
+        },
+        {
+          "origin": "pio",
+          "code": "set pindirs, 1\n.wrap_target\nset pins, 1 [3]\nset pins, 0 [3]\n.wrap",
+          "note": "PIO (programmable I/O) is a small independent instruction engine. Set the configured output direction once, then alternate the pin value. Each [3] is an instruction delay of three additional PIO cycles in the encoding. The directives define the wrap range, not extra executed instructions."
+        },
+        {
+          "origin": "source",
+          "code": "REG(PIO)=1; // SM0 enable\n    return PIO_LEN;",
+          "note": "Enable state machine 0. The C return is the number of assembled program words, not the number of PIO instructions executed while the model runs."
+        }
+      ],
+      "prediction": "Predict whether PIO executed steps and PIO pin transitions will be nonzero, and the Assembled program length returned. Build & run, then change only the high SET instruction in the PIO editor to set low. Compare the modeled pin waveform and transition count. No physical frequency or cycle accuracy is established.",
+      "observedFields": [
+        "PIO executed steps",
+        "PIO pin transitions",
+        "Assembled program length returned"
+      ]
+    },
+    {
+      "id": "pio-fifo",
+      "module": 9,
+      "starterHashes": {
+        "source": "4c1a8abc935083bb42c554719ec9486f33921a7f7d8519dcaf35e4061c1ece96",
+        "pio": "2908de9b7b5b34f27c483df3f2caaa6540242ae8daf31dffd7ba51b7c090e7f3"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "19a9415fd480f3fcab8ddbb499ca53a5ea72fd488daf1cc97a5ec9e7baf251bc",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(PIO+0x10)=1;\n    REG(PIO)=1;",
+          "note": "Write one word to state machine 0 transmit FIFO (first-in, first-out queue), then enable the state machine. The CPU supplies data rather than directly toggling the pin."
+        },
+        {
+          "origin": "pio",
+          "code": "pull block\nout pins, 1",
+          "note": "PULL transfers a TX FIFO word into the output shift register (OSR); block means wait if the queue is empty. OUT shifts one bit from that register to the configured output pin. Wrap returns to the next blocking PULL."
+        }
+      ],
+      "prediction": "Predict Remaining TX FIFO words, Modeled LED state and whether PIO executed steps will be nonzero. Build & run; change the CPU FIFO write to zero for the challenge. Why can the LED change even though the PIO program is unchanged? This is functional model FIFO and pin behavior.",
+      "observedFields": [
+        "Remaining TX FIFO words",
+        "Modeled LED state",
+        "PIO executed steps"
+      ]
+    },
+    {
+      "id": "pio-input",
+      "module": 9,
+      "starterHashes": {
+        "source": "18340dd1945f93b80a0bb70ffb74ef0f58550faef15129c3daee6ba91e464ee2",
+        "pio": "65315dd9c6ffbfbf0c086d01d95d2563e184979a253068fae04882f3d1266e1c"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "c413ab5640caad9f1d9c2bc40bdc74bcfac178231b824dec69cb5c06ce096dd7",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(PIO+0xd0)=0; // shift input left\n    REG(PIO)=1;",
+          "note": "Configure shift direction and enable the state machine. The starter prepared the input base at GPIO3. Choose an ideal model input level, not a physical switch waveform."
+        },
+        {
+          "origin": "pio",
+          "code": "in pins, 1\npush block",
+          "note": "IN shifts one input bit into the input shift register (ISR here means input shift register, not interrupt service routine). PUSH transfers the word into the receive FIFO, waiting if full."
+        },
+        {
+          "origin": "source",
+          "code": "while(!(REG(PIO+0xc)&0xf0)){}\n    unsigned bit=REG(PIO+0x20);\n    REG(PIO)=0;",
+          "note": "Poll the nonzero RX0 FIFO level field, read one actual word and disable the state machine. Additional queued words may remain because the model schedules PIO while the CPU executes."
+        }
+      ],
+      "prediction": "Select Low in Virtual GPIO3 level, predict Modeled GPIO3 input, Returned captured word and RX FIFO level (may contain additional words). Build & run, then select High and rebuild. Keep High for the challenge and add one only to the C return. Does the actual input change? No physical sample rate or waveform is measured.",
+      "observedFields": [
+        "Modeled GPIO3 input",
+        "Returned captured word",
+        "RX FIFO level"
+      ]
+    },
+    {
+      "id": "multicore-mailbox",
+      "module": 10,
+      "starterHashes": {
+        "source": "49bb6c3b163ff76c5187f0a20f0587f6b1f00154785f1c57202f8af1f41e1536",
+        "assembly": "e01597d9800770769dde9248c638852b2b66fe7a3c4f3a9afec6143244aed43d"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "57bd28f00e1dd8a27b095785604ad42faca06ab128aae6cdea2cd02aa1541341",
+      "snippets": [
+        {
+          "origin": "assembly",
+          "code": "_core1_start:\n    call core1_main\n1: j 1b",
+          "note": "In this model harness the second hart (hardware thread) starts at a separately linked assembly entry and calls its C function. The final local-label jump holds that hart after it returns. Physical SDK core launch is a different path."
+        },
+        {
+          "origin": "source",
+          "code": "data=42;\n    ready=1;",
+          "note": "Core 1 publishes the shared SRAM data word and then the ready flag. The volatile declarations require actual memory accesses rather than allowing the compiler to cache the value."
+        },
+        {
+          "origin": "source",
+          "code": "while(!ready){}\n    return data;",
+          "note": "Core 0 waits for ready, then reads the actual shared word. This simple deterministic model handshake is not a general hardware memory-ordering guarantee: volatile alone is not a synchronization primitive."
+        }
+      ],
+      "prediction": "Predict Actual shared data, Actual ready flag, Returned data and whether Core 1 executed instructions is greater than zero. Build & run, then change the producer value to 77. Inspect the actual named SRAM words. This does not qualify physical ordering or startup.",
+      "observedFields": [
+        "Actual shared data",
+        "Actual ready flag",
+        "Returned data",
+        "Core 1 executed instructions"
+      ]
+    },
+    {
+      "id": "multicore-atomic",
+      "module": 10,
+      "starterHashes": {
+        "source": "23a2f491e835c539c446617fb43d0d10a9ac889379d6f4b34f76fa6283a1f27f",
+        "assembly": "0c3773dd1a9f998163920e5a24e0ccf27e6d1f0f6451edc109948f1ab53438c2"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "75bff8b07837f3f66a9e0a0506367e14eb4130b06b46f85c77b9fdf8528369d1",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "for(i=0;i<8;i++)increment(&count);\n    done=1;",
+          "note": "Core 1 calls the assembly increment routine eight times with the address of the shared counter, then publishes completion."
+        },
+        {
+          "origin": "assembly",
+          "code": "li t0,1\n    amoadd.w a1,t0,(a0)\n    ret",
+          "note": "a0 contains the address. AMOADD.W atomically reads the old 32-bit word into a1 and writes the old value plus t0 (one) back to that address. An indivisible read-modify-write differs from a separate load, add and store that could lose increments when interleaved."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=0;i<10;i++)increment(&count);\n    while(!done){}\n    return count;",
+          "note": "Main adds ten increments and waits for the peer to finish before reading count. The model uses deterministic instruction interleaving; the simple flag protocol does not itself establish general physical ordering."
+        }
+      ],
+      "prediction": "Predict Actual shared counter, Actual completion flag, Returned count and whether Core 1 executed instructions is positive. Build & run, then increase only the main bound from 10 to 12. No physical contention, throughput or memory ordering is qualified.",
+      "observedFields": [
+        "Actual shared counter",
+        "Actual completion flag",
+        "Returned count",
+        "Core 1 executed instructions"
+      ]
+    },
+    {
+      "id": "multicore-reduce",
+      "module": 10,
+      "starterHashes": {
+        "source": "e02e45a6ae28caf0cdc185516a11c46f101d6113c97cc384b4c5a2fdb63d01d6",
+        "assembly": "e01597d9800770769dde9248c638852b2b66fe7a3c4f3a9afec6143244aed43d"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "a15978ee0fc90096b69d5f30f6258fe15bb76286a4e209f864f396021281bd9f",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "for(i=4;i<8;i++)s+=values[i];\n    second=s;done=1;",
+          "note": "The peer sums indices 4 through 7, stores its partial sum in shared SRAM and publishes done. The model executes the separate linked core1 entry; physical firmware uses SDK launch."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=0;i<4;i++)s+=values[i];\n    while(!done){}\n    return s+second;",
+          "note": "Main sums indices 0 through 3 without overlap, waits for the peer, then combines the two partial sums (a reduction). The simple volatile handshake is an educational model protocol, not a general physical synchronization guarantee."
+        }
+      ],
+      "prediction": "Predict Actual peer partial sum, Actual completion flag, Combined returned sum and whether Core 1 executed instructions is positive. Build & run, then change the last array value from 8 to 18. Which partition changes? No physical parallel speedup is measured.",
+      "observedFields": [
+        "Actual peer partial sum",
+        "Actual completion flag",
+        "Combined returned sum",
+        "Core 1 executed instructions"
+      ]
+    },
+    {
+      "id": "scope-buffer",
+      "module": 15,
+      "starterHashes": {
+        "source": "2ea07fb224eebae1d15912de98ebcf0e86fc1aa8b2a3d0a871425930a3c461a4"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "5253b0ab080b6ec390ae3be072534b83ea519bfd1c09df88900b631f42b9356b",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "for(i=0;i<4;i++)samples[i]=sample(i);",
+          "note": "Read four different ADC channels once each. Their array indices represent channels, not times along one waveform. The values are ideal fixture counts, not measured voltages."
+        },
+        {
+          "origin": "source",
+          "code": "copy(samples,capture,4);",
+          "note": "Copy those four sampled words to a second SRAM array through DMA, using the increment-both-addresses helper. The DMA transfers memory, not a paced ADC FIFO stream."
+        },
+        {
+          "origin": "source",
+          "code": "if(x>hi)hi=x;\n        if(x<lo)lo=x;",
+          "note": "Scan the actual destination for highest and lowest codes. The returned hi-lo expresses a span across channels, not the peak-to-peak of one acquired waveform."
+        }
+      ],
+      "prediction": "Predict DMA word transfers and the Returned ADC quantity (counts) from the highest minus lowest channel. Build & run; change only the return to hi and compare. The next two labs sample one input repeatedly in time.",
+      "observedFields": [
+        "DMA word transfers",
+        "Returned ADC quantity (counts)"
+      ]
+    },
+    {
+      "id": "scope-poll",
+      "module": 15,
+      "starterHashes": {
+        "source": "de5abf0f7bc01c040404b7ce3529bc6a3da16795db2c47d9371ed0d49babedef"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "517fef5984ce5dfb5f7ee29eb00836c9b96207ba1374c75af2fbb63c589a9698",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "#define COUNT 32\n#define INTERVAL 250 // model ticks / nominal hardware microseconds",
+          "note": "COUNT is the number of requested samples; INTERVAL is the nominal spacing in this model’s instruction ticks. The bounds check limits acquisition to the allocated capacity and supported intervals. Model ticks are not measured microseconds."
+        },
+        {
+          "origin": "source",
+          "code": "while((unsigned)(TICK-start)<i*INTERVAL){}\n        REG(ADC)=5; // START_ONCE",
+          "note": "Wait until the timer’s unsigned elapsed count reaches the next scheduled sample position, start one ADC0 conversion and poll READY. The timeout rejects an incomplete capture."
+        },
+        {
+          "origin": "source",
+          "code": "SAMPLE(i)=REG(ADC+4)&4095;\n        TIME(i)=TICK-start; // read TIMER0 after conversion",
+          "note": "Store each actual 12-bit reading and the actual relative timer read after conversion in bounded SRAM. The plot uses this data; it is not a drawing of the input generator."
+        },
+        {
+          "origin": "source",
+          "code": "scope_capture[0]=COUNT; // publish only complete captures\n    return hi-lo;",
+          "note": "After the min/max and first crossing scan, publish the count only when the capture is complete. The return is peak-to-peak span in counts; trigger position comes from comparing successive captured samples."
+        }
+      ],
+      "prediction": "Choose the square Synthetic time-varying input and predict Captured samples, Programmed interval (model ticks), Returned span in counts and whether a rising crossing is found. Build & run; inspect the actual capture plot and timer-derived position. Try steady DC then restore square. Double INTERVAL to 500 for the challenge: compare the plotted window, not physical sample rate.",
+      "observedFields": [
+        "Returned span in counts",
+        "Captured samples",
+        "Programmed interval (model ticks)"
+      ]
+    },
+    {
+      "id": "scope-dma",
+      "module": 15,
+      "starterHashes": {
+        "source": "6807695fad7de889bdff0e4d3fb69684dd5c4235e5b63d10fd9278160bba790b"
+      },
+      "challengeTarget": "source",
+      "editedTargetSha256": "2a1af11444eff07fd6e0570eefe65a778141cdcd2054309b9a2e33d76f7df129",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(ADC+8)=0x01000009; // FIFO enable, DREQ enable, threshold one\n    // 48 MHz ADC clock: nominal period = 1 + DIV integer field.\n    REG(ADC+0x10)=(INTERVAL*48-1)<<8;",
+          "note": "Enable the ADC FIFO and its DMA request (DREQ) when at least one conversion is queued. Program the nominal ADC divider for the requested interval; this model implements functional pacing, not calibrated clock timing."
+        },
+        {
+          "origin": "source",
+          "code": "REG(DMA)=ADC+0x0c; // fixed FIFO source\n    REG(DMA+4)=(unsigned)&SAMPLE(0);\n    REG(DMA+8)=COUNT;\n    REG(DMA+12)=(48u<<17)|0x49; // ADC DREQ, word, write increment, EN",
+          "note": "DMA channel 0 repeatedly reads the fixed FIFO register and writes successive SRAM sample addresses, one word per ADC request. The CPU starts continuous conversion, waits for BUSY to clear, stops ADC and checks overflow/underflow."
+        },
+        {
+          "origin": "source",
+          "code": "for(i=0;i<COUNT;i++)TIME(i)=i*INTERVAL; // nominal, not per-sample measurement",
+          "note": "DMA copies sample words, not timer reads. These timestamps are nominal positions rather than measured per-sample times."
+        },
+        {
+          "origin": "source",
+          "code": "if(FALLING ? (prev>=THRESHOLD && v<THRESHOLD)\n                       : (prev<THRESHOLD && v>=THRESHOLD))trigger=i;",
+          "note": "Find the first threshold crossing by comparing adjacent captured values. A rising crossing goes from below to at/above the threshold; a falling crossing is the reverse. The initial sentinel stays unchanged if none is found."
+        }
+      ],
+      "prediction": "Predict DMA word transfers, Captured samples, Returned span in counts and whether a crossing at 2000 is found on the square fixture. Build & run and inspect the SRAM plot; raise THRESHOLD to 3900 for the challenge. Prediction: does the actual span change or only the trigger? No crossing is a valid outcome. DMA timestamps are nominal; no physical scope calibration is established.",
+      "observedFields": [
+        "DMA word transfers",
+        "Captured samples",
+        "Returned span in counts"
+      ]
+    }
+  ]
+}

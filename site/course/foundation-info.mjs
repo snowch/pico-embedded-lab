@@ -1,3 +1,4 @@
+import {dmaPioScopeNotes} from './dma-pio-scope-notes.mjs';
 import {analogueInterfaceNotes} from './analogue-interface-notes.mjs';
 import {gpioEventNotes} from './gpio-event-notes.mjs';
 import {startupFor,modelLinker} from './build-c.mjs';
@@ -111,18 +112,18 @@ function bootDiagram(){
 }
 export function renderFoundation(host,id){
   host.replaceChildren();const compare={ 'c-return':'arm-add','abi-mixed':'arm-call','compare-loop':'arm-loop','compare-memory':'arm-memory','led-c':'arm-gpio'}[id];
-  host.hidden=!foundationIds.has(id)&&!compare&&!gpioEventNotes[id]&&!analogueInterfaceNotes[id];if(host.hidden)return;
+  host.hidden=!foundationIds.has(id)&&!compare&&!gpioEventNotes[id]&&!analogueInterfaceNotes[id]&&!dmaPioScopeNotes[id];if(host.hidden)return;
   for(const [heading,body] of texts[id]??[]){
     host.append(el('h3',heading),el('p',body));
     if(id==='boot-first'&&heading.startsWith('Physical boot'))host.append(bootDiagram());
   }
-  const notes=starterNotes[id]??gpioEventNotes[id]??analogueInterfaceNotes[id];
+  const notes=starterNotes[id]??gpioEventNotes[id]??analogueInterfaceNotes[id]??dmaPioScopeNotes[id];
   if(notes){
     host.append(el('h3','Read the starter'),el('p','These excerpts explain the original starter, not the current draft or a measured result.'));
     const list=el('dl','');list.className='starter-notes';
     for(const [origin,code,note] of notes.snippets){
       const dt=el('dt',''),dd=el('dd',note);
-      const label=origin==='startup'?'Prepared startup (read-only)':origin==='assembly'?'Assembly companion':id==='boot-first'?'Assembly editor':'C editor';
+      const label=origin==='startup'?'Prepared startup (read-only)':origin==='assembly'?'Assembly companion':origin==='pio'?'PIO editor':id==='boot-first'?'Assembly editor':'C editor';
       dt.append(el('small',label),el('code',code));list.append(dt,dd);
     }
     host.append(list,el('h3','Predict and compare'),el('p',notes.prediction));

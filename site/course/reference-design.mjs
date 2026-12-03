@@ -94,17 +94,17 @@ export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
     'The starter reads four different channels into SRAM, copies four words via DMA, then scans the copied buffer.',
     ['ADC0–3 values','SRAM source array','DMA copy','Span: max − min'],
     'DMA moves actual words. These are different channels, not samples in time; the next two labs build a one-input scope and plot a time-series.',
-    [['DMA word transfers','dmaCount'],['Returned ADC quantity (counts)','result']],{trace:true}),
+    [['DMA word transfers','dmaCount'],['Returned ADC quantity (counts)','result']],{trace:true,beginner:true}),
   'scope-poll':ref('What changes if a single ADC input is sampled less often?',
     'Choose a synthetic waveform. The compiled program waits on TIMER0, starts ADC0 conversions, and writes the sample and timestamp pairs to bounded SRAM.',
     ['Time-varying fixture','ADC0 conversion','TIMER0-paced CPU read','SRAM capture and plot'],
     'The waveform is drawn from actual captured SRAM, not the input generator. Longer sample intervals cover a wider duration with the same count but can miss transitions. Model ticks do not establish physical sample rate.',
-    [['Returned span in counts','result'],['Captured samples','captureCount'],['Programmed interval (model ticks)','captureInterval']],{scope:true}),
+    [['Returned span in counts','result'],['Captured samples','captureCount'],['Programmed interval (model ticks)','captureInterval']],{scope:true,beginner:true}),
   'scope-dma':ref('How does ADC FIFO pacing let DMA fill the waveform buffer without a per-sample CPU copy?',
     'Program ADC0 DIV and FIFO request threshold one; DMA channel 0 reads the fixed FIFO and writes successive SRAM addresses.',
     ['ADC0 continuous conversions','FIFO → DREQ_ADC','DMA channel 0','SRAM capture → trigger'],
     'The bus moves a word only when the ADC FIFO requests it. The CPU stops conversion and scans the actual samples after completion. DMA timestamps are nominal positions; no matching crossing is reported honestly.',
-    [['DMA word transfers','dmaCount'],['Captured samples','captureCount'],['Returned span in counts','result']],{scope:true,trace:true})
+    [['DMA word transfers','dmaCount'],['Captured samples','captureCount'],['Returned span in counts','result']],{scope:true,trace:true,beginner:true})
 };
 export function referenceFor(id){return Object.hasOwn(referenceDesigns,id)?referenceDesigns[id]:null;}
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
