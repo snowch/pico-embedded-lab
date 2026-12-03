@@ -78,3 +78,22 @@ test('Thumb SRAM word inspection reads actual edited ELF data',async()=>{
   const m=new ArmMachine(result.elf,{inspectValue:true});m.run(200);
   assert.equal(m.reg[0],30);assert.equal(m.inspectedValue().value.value,30);
 });
+test('typed scalar formatting preserves raw unsigned bit pattern and negative signed meaning',async()=>{
+  const {formatScalar,referenceState}=await import('../site/course/reference-design.mjs');
+  const negative=await run('temperature-fixed',s=>s.replace('250 +','-250 +'));
+  assert.equal(negative.machine.reg[10]>>>0,0xffffff36);
+  assert.equal(find(negative.values,'Illustrative result (tenths)'),'-202');
+  const ml=await run('ml-quantized',s=>s.replace('acc=1','acc=-20'));
+  assert.equal(find(ml.values,'Returned accumulator'),'-11');
+  const unsigned=await run('adc-scale',s=>s.replace('(raw*3300u)/4095u','0xffffffffu'));
+  assert.equal(find(unsigned.values,'Computed estimate (mV)'),'4294967295');
+  assert.equal(formatScalar(0xffffffff,'i32'),'-1');
+  assert.equal(formatScalar(0xffffffff,'u32'),'4294967295');
+  assert.equal(formatScalar(0xffffffff,'hex'),'0xffffffff');
+  for(const d of Object.values(referenceDesigns))for(const [label,key,format] of d.metrics)
+    if(key==='result')assert.ok(['u32','i32'].includes(format),label);
+  assert.match(referenceState({pc:0x20000000,steps:0}),/Paused at model entry/);
+  assert.match(referenceState({pc:0x20000004,steps:1}),/Paused after 1/);
+  assert.match(referenceState({pc:0x20000008,steps:2000}),/Paused at the model hold loop/);
+  assert.match(referenceState({pc:0x20000004,steps:1},'fault'),/stopped on a fault/);
+});

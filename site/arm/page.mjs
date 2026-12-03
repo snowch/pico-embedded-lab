@@ -13,9 +13,9 @@ function render(){
   const m=machine,o=m?observeArm(m):null;
   const design=armDesigns[lesson.id];let returned=false;
   if(m)try{returned=m.bus.access(m.pc,2)===0xe7fe;}catch{}
-  const snap=m?{observed:{...o,out:m.bus.out,oe:m.bus.oe},reg:Array.from(m.reg),flags:m.cpu.regs.xpsr&0xf0000000,pc:m.pc,returned,
+  const snap=m?{observed:{...o,out:m.bus.out,oe:m.bus.oe},reg:Array.from(m.reg),flags:m.cpu.regs.xpsr&0xf0000000,pc:m.pc,steps:m.steps,returned,
     pins:{25:m.bus.pin(25)},words:m.inspectedValue()}:null;
-  renderReferenceResult($('arm-focused'),$('arm-why'),design,snap);
+  renderReferenceResult($('arm-focused'),$('arm-why'),design,snap,{phase:fault?'fault':worker?'building':'paused'});
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=m?hex(m.bus.out):'—';$('oe').textContent=m?'OE '+hex(m.bus.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
   $('registers').textContent=m?['PC '+hex(m.pc),...Array.from(m.reg,(r,i)=>'r'+i+' '+hex(r)),'APSR '+hex(m.cpu.regs.xpsr & 0xf8000000)].join('\n'):'Not built';
@@ -25,7 +25,7 @@ function render(){
 function execute(n){if(!machine||fault)return;try{machine.run(n);status('Paused after '+machine.steps+' instructions.');}catch(e){fault=true;status('Execution stopped: '+e.message);}render();}
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
 function build(run,physical=false){
-  reset();const rev=revision,text=source.value,w=worker=new Worker('./build-worker.js');$('cancel').disabled=false;status(physical?'Building ARM Secure SDK candidate UF2 in WebAssembly…':'Assembling and linking Thumb code in WebAssembly…');
+  reset();const rev=revision,text=source.value,w=worker=new Worker('./build-worker.js');$('cancel').disabled=false;status(physical?'Building ARM Secure SDK candidate UF2 in WebAssembly…':'Assembling and linking Thumb code in WebAssembly…');render();
   const failed=t=>{if(w!==worker)return;stop();status('Build failed.');$('diagnostics').textContent=t;$('diagnostics').hidden=false;render();};
   timeout=setTimeout(()=>failed('Build timed out.'),30000);w.onerror=e=>failed(e.message);
   w.onmessage=async({data})=>{

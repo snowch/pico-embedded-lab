@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+test('negative signed result, raw hex, unsigned boundary and honest execution states',async({page})=>{
+  await page.goto('/course/?lab=temperature-fixed');
+  const metrics=page.locator('#reference-results'),state=metrics.locator('.reference-state'),result=page.locator('#result');
+  const select=page.getByLabel('Choose a lab'),editor=page.getByRole('textbox',{name:'Editable C program'});
+  const build=page.getByRole('button',{name:'Build & run'});
+  await editor.fill((await page.locator('#source').evaluate(e=>e.value)).replace('250 +','-250 +'));
+  await build.click();await expect(metrics).toContainText('-202');await expect(result).toHaveText('0xffffff36');
+  await expect(state).toHaveText('Paused at the model hold loop.');
+  await select.selectOption('adc-scale');
+  await editor.fill((await page.locator('#source').evaluate(e=>e.value)).replace('(raw*3300u)/4095u','0xffffffffu'));
+  await build.click();await expect(metrics).toContainText('4294967295');await expect(result).toHaveText('0xffffffff');
+  await select.selectOption('c-return');
+  await page.getByRole('button',{name:'Build & step'}).click();await expect(state).toContainText('Paused at model entry');
+  await page.getByRole('button',{name:'Step',exact:true}).click();await expect(state).toContainText('Paused after 1 model instruction');
+  await editor.fill('int main(void){volatile unsigned x=0;while(1){x++;}return 0;}');
+  await build.click();await expect(state).toContainText('Paused after 2000 model instructions');
+  await editor.fill('int main(void){return *(volatile unsigned*)0x50000000u;}');
+  await build.click();await expect(page.locator('#status')).toContainText('Execution stopped:');
+  await expect(state).toContainText('Execution stopped on a fault');
+  await page.goto('/arm/?lab=arm-add');
+  await page.getByRole('button',{name:'Build & step'}).click();await expect(page.locator('#arm-focused .reference-state')).toContainText('Paused at model entry');
+  await page.getByRole('button',{name:'Build & run'}).click();await expect(page.locator('#arm-focused .reference-state')).toContainText('Paused at the model hold loop');
+});

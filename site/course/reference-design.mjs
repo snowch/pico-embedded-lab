@@ -3,18 +3,18 @@
 // executing model, never inferred from an expected answer or fixture.
 import {systemsDesigns} from './systems-design.mjs';
 import {peripheralDesigns} from './peripheral-design.mjs';
-const ref=(question,prepared,stages,why,metrics,extra={})=>({question,prepared,stages,why,metrics,...extra});
+const ref=(question,prepared,stages,why,metrics,extra={})=>({question,prepared,stages,why,metrics:metrics.map(([label,key,format])=>[label,key,format??(key==='result'?'u32':null)]),...extra});
 export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
   'c-return':ref('Where does the integer returned by a C function appear in the machine?',
     'The starter calls add with two integers. The browser compiles the full program and links the model entry stub.',
     ['C: add(a, b)','RV32 ADD and return','a0: result'],
     'The ABI defines a0 as the integer return register. Open the actual disassembly and locate the generated add instruction; the CPU result is not a JavaScript calculation.',
-    [['Returned integer','result']]),
+    [['Returned integer','result','i32']]),
   'abi-mixed':ref('How can C call an assembly routine without knowing its implementation?',
     'The C caller passes 52 and 10; the separate assembly companion contains sub and ret. Both editors are part of the real build.',
     ['C caller','a0, a1: arguments','Assembly: sub a0, a0, a1','a0: return'],
     'The linker resolves the named difference function. At the call boundary a0/a1 hold the arguments. After ret, a0 is the result; the final a1 value is not evidence of the original argument.',
-    [['Returned difference','result']]),
+    [['Returned difference','result','i32']]),
   'memory-layout':ref('What is the difference between a file-backed initialized word and BSS?',
     'The linked ELF supplies initialized=12; its uninitialized zeroed word begins at zero. The compiled program adds five to zeroed.',
     ['ELF .data and .bss','SRAM: initialized / zeroed','Load, add, return'],
@@ -69,7 +69,7 @@ export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
     'The assembly helper programs mtimecmp and enables machine timer interrupts. The C main waits until the ISR increments fired.',
     ['SIO mtime ≥ mtimecmp','Machine timer trap','Handler: acknowledge and count','MRET → main'],
     'The actual model trap trace records cause 0x80000007. The model uses instruction ticks; IRQ latency and external controller timing are not qualified. The physical candidate has a separate SDK-compatible vector adapter.',
-    [['Machine trap count','traps'],['Last model trap cause','trapCause'],['Actual ISR count in SRAM','word:fired'],['Returned integer','result']],{trace:true,words:['fired']}),
+    [['Machine trap count','traps'],['Last model trap cause','trapCause'],['Actual ISR count in SRAM','word:fired'],['Returned integer','result','i32']],{trace:true,words:['fired']}),
   'scope-buffer':ref('How is a spatial buffer of different ADC channels different from a waveform?',
     'The starter reads four different channels into SRAM, copies four words via DMA, then scans the copied buffer.',
     ['ADC0–3 values','SRAM source array','DMA copy','Span: max − min'],
@@ -88,7 +88,16 @@ export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
 };
 export function referenceFor(id){return Object.hasOwn(referenceDesigns,id)?referenceDesigns[id]:null;}
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
-function value(key,s){
+export function formatScalar(raw,format='u32'){
+  if(!Number.isInteger(raw))return '—';
+  switch(format){
+    case 'i32':return String(raw|0);
+    case 'u32':return String(raw>>>0);
+    case 'hex':return hex(raw);
+    default:throw Error('Unknown scalar observation format '+format);
+  }
+}
+function value(key,s,format){
   if(!s)return '—';const o=s.observed;
   if(key.startsWith('signedArray:')){const w=s.words?.[key.slice(12)];return w?JSON.stringify(w.values.map(x=>x|0)):'Symbol unavailable';}
   if(key.startsWith('array:')){const w=s.words?.[key.slice(6)];return w?JSON.stringify(w.values):'Symbol unavailable';}
@@ -130,9 +139,10 @@ function value(key,s){
   }
   if(key==='captureInterval')return s.scopeCapture?String(s.scopeCapture.interval):'No completed capture';
   if(key==='captureCount')return s.scopeCapture?String(s.scopeCapture.count):'No completed capture';
+  if(key==='result')return formatScalar(o.result,format??'u32');
   return o[key]===undefined?'—':String(o[key]);
 }
-export function referenceValues(design,snapshot){return design.metrics.map(([label,key])=>({label,value:value(key,snapshot)}));}
+export function referenceValues(design,snapshot){return design.metrics.map(([label,key,format])=>({label,value:value(key,snapshot,format)}));}
 export function renderReferenceConcept(host,design){
   host.replaceChildren();host.hidden=!design;if(!design)return;
   const h=document.createElement('h3');h.textContent=design.question;host.append(h);
@@ -142,10 +152,21 @@ export function renderReferenceConcept(host,design){
   host.append(flow);
   const action=document.createElement('p');action.textContent='Predict the outcome, then click Build & run. Inspect the observed fields below before attempting the challenge.';host.append(action);
 }
-export function renderReferenceResult(host,whyHost,design,snapshot){
+// The snapshot is owned by a bounded worker or synchronous ARM run. Distinguish
+// an in-flight request from its last paused snapshot, and never claim background execution.
+export function referenceState(snapshot,phase='paused'){
+  if(phase==='fault')return snapshot?'Execution stopped on a fault; showing the last available model state.':'Execution stopped on a fault; no valid model state.';
+  if(phase==='building')return 'Compiling; no current model state.';
+  if(phase==='executing')return snapshot?'Execution requested; showing the previous paused model state.':'Execution requested; waiting for the model state.';
+  if(!snapshot)return 'Not built.';
+  if(snapshot.returned??snapshot.pc===0x20000008)return 'Paused at the model hold loop.';
+  if(snapshot.steps===0)return 'Paused at model entry; step or run to execute.';
+  return 'Paused after '+snapshot.steps+' model instruction'+(snapshot.steps===1?'':'s')+'; step or run more to continue.';
+}
+export function renderReferenceResult(host,whyHost,design,snapshot,{phase='paused'}={}){
   host.replaceChildren();whyHost.replaceChildren();host.hidden=whyHost.hidden=!design;if(!design)return;
   const state=document.createElement('p');state.className='reference-state';
-  state.textContent=!snapshot?'Not built.':(snapshot.returned??snapshot.pc===0x20000008)?'Program reached the model hold loop.':'Current model state; program may still be running.';
+  state.textContent=referenceState(snapshot,phase);
   host.append(state);
   const list=document.createElement('dl');list.className='reference-metrics';
   for(const {label,value} of referenceValues(design,snapshot)){const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;div.append(dt,dd);list.append(div);}

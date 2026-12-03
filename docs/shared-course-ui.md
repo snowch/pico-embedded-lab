@@ -88,3 +88,14 @@ an unrelated LED. Corrected the environmental station outcome to raw
 ADC-count threshold, matching the actual code (not an mV calculation).
 This is a preview implementation of the educational migration, not a
 claim of final release qualification or physical board evidence.
+
+### Typed scalar and paused-state presentation (#37)
+
+Result metadata explicitly declares unsigned 32-bit or signed two's-complement
+interpretation; all raw return bits remain available in the hexadecimal
+register view, and assessment comparisons continue to use unsigned exact
+bits. Signed instructional quantities (temperature tenths, signed arithmetic
+and integer accumulator) can show negative decimal values without changing
+the executed program. Build-entry/step/bounded-run/hold/fault states are
+labeled as paused or faulted, with in-flight requests distinguished from
+the last available snapshot. No hardware qualification change.
