@@ -36,3 +36,7 @@ Owner clarification #42: the homepage recommends (does not require) introductory
 ## Beginner instructional refinement (#44)
 
 See [the seven annotated starter guides and source audit](beginner-clarity.md). The executable starters and model/physical evidence boundaries are unchanged. The local code excerpts identify the editable or read-only origin and introduce each term before the corresponding prediction and action.
+
+### Assembly source quality (#45)
+
+See [the source-boundary and diagnostic audit](assembly-diagnostics.md) for correct final newline handling, exact assembled-source downloads and current source hashes. Original source semantics, model and hardware boundaries are unchanged; legitimate GNU linker diagnostics remain visible.

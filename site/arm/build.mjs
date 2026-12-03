@@ -1,3 +1,4 @@
+import {withFinalNewline} from '../shared/tool-source.mjs';
 import {script} from '../assemble.mjs';
 export async function buildArm(source,factories,bytes){
   if(!source.trim()||new TextEncoder().encode(source).length>65536)throw Error('Enter between 1 and 65536 bytes of assembly.');
@@ -6,7 +7,8 @@ export async function buildArm(source,factories,bytes){
   const opts={noInitialRun:true,print:log,printErr:log};
   try{
     const a=await factories.as({...opts,wasmBinary:bytes.as});
-    a.FS.writeFile('program.s',source);
+    const assembledSource=withFinalNewline(source);
+    a.FS.writeFile('program.s',assembledSource);
     if(a.callMain(['-mcpu=cortex-m33','-mthumb','program.s','-o','program.o']))throw Error('Assembly failed');
     const l=await factories.ld({...opts,wasmBinary:bytes.ld});
     l.FS.writeFile('program.o',a.FS.readFile('program.o'));l.FS.writeFile('model.ld',script);
@@ -17,6 +19,6 @@ export async function buildArm(source,factories,bytes){
     const d=await factories.objdump({noInitialRun:true,print:dump,printErr:log,wasmBinary:bytes.objdump});
     d.FS.writeFile('program.elf',elf);
     if(d.callMain(['-h','-d','program.elf']))throw Error('Disassembly failed');
-    return {elf,inspection,diagnostics};
+    return {elf,inspection,diagnostics,assembledSource};
   }catch(e){throw Error(diagnostics.trim()||String(e.message||e));}
 }

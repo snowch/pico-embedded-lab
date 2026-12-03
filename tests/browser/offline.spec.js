@@ -48,10 +48,16 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);
   await context.setOffline(true);await page.reload();
-  const result=page.locator('#result'),status=page.locator('#status'),records=[];
+  const result=page.locator('#result'),status=page.locator('#status'),records=[],diagnosticsRecords=[];
   const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
+  async function auditDiagnostics(target,variant){
+    const diagnostics=await page.locator('#diagnostics').textContent();
+    expect(diagnostics).not.toMatch(/end of file not at end of a line|newline inserted/i);
+    const url=new URL(page.url());diagnosticsRecords.push({id:url.searchParams.get('lab')??'baseline:'+url.searchParams.get('profile'),target,variant,diagnostics});
+  }
   async function virtual(expected,challenge=false){
     await page.getByRole('button',{name:'Build & run'}).click();await expect(status).toContainText('Paused after');
+    await auditDiagnostics('model',challenge?'edited':'starter');
     if(expected.result!==undefined)await expect(result).toHaveText(hex(expected.result));
     if(expected.led!==undefined)await expect(page.locator('#led-label')).toHaveText(expected.led?'ON':'OFF');
     if(challenge){
@@ -60,10 +66,11 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     }
     return {result:await result.textContent(),led:await page.locator('#led-label').textContent()};
   }
-  async function candidate(family){
+  async function candidate(family,variant='starter'){
     await page.getByRole('button',{name:'Build physical candidate UF2'}).click();
     await expect(status).toContainText('Connected-board execution unverified');
     await expect(page.locator('#physical-inspection')).toContainText('<lab_main>:');
+    await auditDiagnostics('physical',variant);
     return page.locator('#physical-uf2').evaluate(async(link,family)=>{
       const b=await(await fetch(link.href)).arrayBuffer(),d=new DataView(b);
       if(d.getUint32(512+28,true)!==family)throw Error('Wrong UF2 family');
@@ -85,7 +92,7 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     const [from,to]=await guide.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);
     await page.getByRole('textbox',{name,exact:true}).fill(l[target].replace(from,to));
     await expect(page.locator('#check')).toBeDisabled();await expect(page.locator('#check-state')).toContainText('no longer current');
-    const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff5a);
+    const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff5a,'edited');
     expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
   await page.goto('/arm/');
@@ -97,7 +104,7 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     const [from,to]=await guide.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);
     await page.getByRole('textbox',{name:'Editable Thumb assembly'}).fill(l.source.replace(from,to));
     await expect(page.locator('#check')).toBeDisabled();await expect(page.locator('#check-state')).toContainText('no longer current');
-    const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff59);
+    const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff59,'edited');
     expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'ARM',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
   await page.goto('/assembly/');
@@ -107,14 +114,14 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
       await page.getByRole('button',{name:'Build & step'}).click();await expect(status).toContainText('Paused at entry');
       await page.getByLabel('Virtual GPIO3 level').selectOption('high');
     }
-    const run=async()=>{await page.getByRole('button',{name:'Build & run'}).click();await expect(status).toContainText('Paused after');
+    const run=async(variant='starter')=>{await page.getByRole('button',{name:'Build & run'}).click();await expect(status).toContainText('Paused after');await auditDiagnostics('model',variant);
       return {led:await page.locator('#led-label').textContent(),interval:await page.locator('#timer-last-interval').textContent()};};
     const starter=await run(),uf2=await candidate(0xe48bff5a);
     await expect(page.locator('#experiment')).toContainText('manual comparison');
     await expect(page.locator('#experiment')).toContainText(l.from);
     await expect(page.locator('#experiment')).toContainText(l.to);
     await page.getByRole('textbox',{name:'RISC-V assembly'}).fill(l.source.replace(l.from,l.to));
-    const challenge=await run(),uf2Edit=await candidate(0xe48bff5a);
+    const challenge=await run('edited'),uf2Edit=await candidate(0xe48bff5a,'edited');
     expect(uf2Edit).not.toBe(uf2);
     if(l.id==='timer')expect(Number(challenge.interval)).toBeGreaterThan(Number(starter.interval));else expect(challenge.led).not.toBe(starter.led);
     records.push({id:'baseline:'+l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
@@ -122,6 +129,8 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
   await page.goto('/coverage/');await expect(page.locator('#summary')).toContainText((lessons.length+armLessons.length)+' SDK-linked physical candidate profiles');
   await expect(page.locator('#baseline-rows tr')).toHaveCount(rvCases.length);
   expect(records).toHaveLength(lessons.length+armLessons.length+rvCases.length);
+  expect(diagnosticsRecords).toHaveLength(records.length*4);
+  await info.attach('offline-source-diagnostics.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records:diagnosticsRecords},null,2),contentType:'application/json'});
   await info.attach('offline-starter-challenge-matrix.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);
 });

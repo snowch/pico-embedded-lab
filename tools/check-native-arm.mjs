@@ -1,3 +1,4 @@
+import {withFinalNewline} from '../site/shared/tool-source.mjs';
 // Native ARM assembly validation against the same functional model, not hardware.
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -11,7 +12,7 @@ await mkdir(dir,{recursive:true});const file=n=>join(dir,n);
 await writeFile(file('model.ld'),script);
 const records=[];
 for(const l of armLessons)for(const [name,s,expect] of [['starter',l.source,l.expect],['challenge',l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect]]){
-  await writeFile(file('program.s'),s);
+  await writeFile(file('program.s'),withFinalNewline(s));
   execFileSync(prefix+'as',['-mcpu=cortex-m33','-mthumb',file('program.s'),'-o',file('program.o')]);
   execFileSync(prefix+'ld',['-marmelf','--require-defined=main','-T',file('model.ld'),file('program.o'),'-o',file('program.elf')]);
   const m=new ArmMachine(await readFile(file('program.elf')));m.run(200);const actual=observeArm(m);

@@ -42,7 +42,8 @@ int main(void) {
 read_word:
     la t0, readonly_word
     lw a0, 0(t0)
-    ret`,
+    ret
+`,
   expect:{result:21},challenge:{from:'= 9;',to:'= 15;',task:'Edit the read-only initializer; rebuild to change the linked constant.',expect:{result:27}}};
 export const uf2Lesson={id:'uf2-transfer',module:1,title:'Understanding and transferring UF2 firmware',
   outcome:'Distinguish an ELF executable from a family-tagged UF2 transfer file; build both targets without claiming board execution.',
@@ -55,7 +56,8 @@ int main(void) {
 .globl add_marker
 add_marker:
     addi a0, a0, 1
-    ret`,expect:{result:8},
+    ret
+`,expect:{result:8},
   challenge:{from:'add_marker(7)',to:'add_marker(11)',task:'Change the marker input and compare the actual returned value and new physical UF2.',expect:{result:12}}};
 
 // The physical SDK already owns reset/entry and stack. Preserve the actual

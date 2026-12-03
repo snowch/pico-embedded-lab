@@ -1,3 +1,4 @@
+import {withFinalNewline} from '../shared/tool-source.mjs';
 // Actual TinyCC RV32 compile -> relocatable ELF32 -> GNU link -> GNU objdump.
 import {script as modelScript} from '../assemble.mjs';
 import {assemblePio} from './build-pio.mjs';
@@ -45,6 +46,7 @@ export async function buildC({id,source,assembly='',pioSource=''},factories,byte
     const pureAssembly=id==='boot-first';
     if(pureAssembly&&(assembly||pioSource))throw Error('The first-instruction lab uses only its assembly editor.');
     const pio=pioSource?await assemblePio(pioSource,factories.pio,bytes.pio):null;
+    if(pio?.diagnostics)diagnostics+=pio.diagnostics;
     let object;
     if(!pureAssembly){
       const c=await factories.c({...options,wasmBinary:bytes.c});
@@ -57,7 +59,8 @@ export async function buildC({id,source,assembly='',pioSource=''},factories,byte
         throw Error('C compiler did not produce RV32 relocatable ELF.');
     }
     const a=await factories.as({...options,wasmBinary:bytes.as});
-    a.FS.writeFile('startup.s',pureAssembly?source:startupFor(id)+'\n'+assembly);
+    const assembledSource=withFinalNewline(pureAssembly?source:startupFor(id)+'\n'+assembly);
+    a.FS.writeFile('startup.s',assembledSource);
     if(a.callMain(['-march=rv32imac_zicsr','-mabi=ilp32','-mno-relax','startup.s','-o','startup.o']))throw Error('Assembly failed.');
     const assembled=Uint8Array.from(a.FS.readFile('startup.o'));
     const l=await factories.ld({...options,wasmBinary:bytes.ld});
@@ -74,6 +77,6 @@ export async function buildC({id,source,assembly='',pioSource=''},factories,byte
     const o=await factories.objdump({noInitialRun:true,wasmBinary:bytes.objdump,print:report,printErr:report});
     o.FS.writeFile('program.elf',elf);
     if(o.callMain(['-h','-d','program.elf']))throw Error('Disassembly failed.');
-    return {elf,object,assemblyObject:pureAssembly?null:assembled,inspection,diagnostics,pio,linkerScript:modelLinker,startupSource:pureAssembly?'':startupFor(id)+'\n'+assembly};
+    return {elf,object,assemblyObject:pureAssembly?null:assembled,inspection,diagnostics,pio,linkerScript:modelLinker,assembledSource,startupSource:pureAssembly?'':assembledSource};
   }catch(e){throw Error(diagnostics.trim()||String(e.message||e));}
 }
