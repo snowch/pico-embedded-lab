@@ -1,33 +1,94 @@
 import {startupFor,modelLinker} from './build-c.mjs';
 export const foundationIds=new Set(['boot-first','boot-stack','c-return','sections-layout','memory-layout','uf2-transfer','led-c']);
+// Introductory explanations are paired with actual starter excerpts. They are
+// not computed observations, and never overwrite the learner's editor.
+export const starterNotes={
+  'boot-first':{
+    snippets:[
+      ['source','.text\n.option norvc\n.globl _start','The lines starting with a dot are assembler directives, not CPU instructions: select the code section, disable compressed instructions for this example, and make _start visible to the linker.'],
+      ['source','_start:','A label names an instruction address; it does not itself execute. The first model PC (program counter, the next instruction address) points here.'],
+      ['source','addi a0, zero, 7','ADDI means add an immediate number. a0 is the destination register (a small CPU storage location), zero is the source register that always reads 0, and 7 is the immediate number written in the instruction. In the starter, a0 begins at 0 and this instruction writes 0 + 7.'],
+      ['source','addi a0, a0, 5','Use the current a0 as the source and add 5. Because these two starter instructions are 32 bits (4 bytes) and do not branch, each advances PC by four.'],
+      ['source','hold:\n    j hold','hold is another label. The jump repeatedly sets PC to that address, keeping the last result observable. The model pauses at its instruction budget; this is not a physical boot loop.']
+    ],
+    prediction:'Before building, predict Current a0 after the second addition and Current next PC after the first Step. Choose Build & step (loads the program without executing), note Current a0 and Current next PC at entry, then Step once. Compare a0 after first instruction and First executed PC. Run more to reach hold before checking the challenge.'
+  },
+  'boot-stack':{
+    snippets:[
+      ['startup','lui sp, 0x20082','LUI (load upper immediate) shifts the number left by 12 bits, giving 0x20082000. This is the address just above the model SRAM. sp (x2) is the stack pointer. Stack storage grows toward lower addresses: reserving space subtracts from sp, then releasing it adds back.'],
+      ['startup','call main','A call branches to the named function and records the address to resume at in ra (x1, the return address). A return jumps through ra. Calls do not automatically save every register; a function saves/restores state it needs.'],
+      ['source','volatile unsigned local = 21;','The model compiler stores this local on the stack. volatile tells the compiler to perform the access rather than discard it or replace it with a constant. Not every C function needs stack storage; this particular program uses it.']
+    ],
+    prediction:'Predict what Current sp will show after the first Step and whether Lowest observed nonzero sp will be below that address once main runs. Use Build & step, inspect Entry sp, Step once and compare Current sp; Run more to see Returned integer and Current return address (ra). Edit only the C local for the challenge; the prepared startup below is read-only.'
+  },
+  'c-return':{
+    snippets:[
+      ['source','extern int add_asm(int a, int b);','extern declares a function implemented in the assembly companion. The C compiler can generate a call before knowing the final address. A symbol is a name for a code or data location; a relocation is a request for the linker to fill in an address or offset.'],
+      ['assembly','add a0, a0, a1','The calling convention is the agreed register and stack rules for functions: here a0 and a1 carry the two integer inputs, and a0 carries the return. ADD sums the registers; ret returns to the caller.'],
+      ['source','assembly_sum = add_asm(21, 21);','Save the assembly result in a named SRAM word; the C add call independently computes the other sum.']
+    ],
+    prediction:'Predict whether Assembly sum in SRAM and Returned integer will agree for the starter. Click Build & run; compare the two values and the Actual linked model artifacts sizes. Open the full disassembly (machine bytes translated back into instruction names) and actual object downloads if you want to see the two implementations. The challenge edits only the C call.'
+  },
+  'sections-layout':{
+    snippets:[
+      ['source','const unsigned readonly_word __attribute__((section(".rodata"))) = 9;','The constant belongs to read-only data by C and linker intent; the attribute explicitly places it in .rodata. The model does not enforce flash write protection.'],
+      ['assembly','la t0, readonly_word\n    lw a0, 0(t0)','LA loads the linked address of the symbol into t0, a temporary register. LW reads a 32-bit word from the address t0 + 0 into a0.'],
+      ['source','volatile unsigned zeroed;','This writable variable starts at zero without an initial byte payload; that storage is .bss, marked NOBITS in the ELF table.']
+    ],
+    prediction:'Predict the Returned sum from Initialized SRAM word plus the constant read into Updated BSS word. Build & run and inspect the named words, then locate .text, .rodata, .data and .bss in Actual linked model artifacts. Compare LOAD file bytes with memory bytes. Build the separate physical candidate to inspect its actual addresses; no need to read its full linker script.'
+  },
+  'memory-layout':{
+    snippets:[
+      ['source','volatile unsigned initialized = 12;','The image contains initial bytes for this writable .data word. The model loader copies them into SRAM before any CPU instruction.'],
+      ['source','volatile unsigned zeroed;','The loader reserves and clears this .bss storage without reading initial zero bytes from the file. A real flash-based SDK startup performs its own initialization, not the model loader.'],
+      ['source','zeroed += 5;','This addition happens during main, after the loader has prepared memory. The companion loads initialized using its linked symbol.']
+    ],
+    prediction:'Predict the two entry words and which current word changes. Build & step and inspect Initialized word before execution and BSS word before execution; then Run more and compare Initialized SRAM word, Zeroed SRAM word after update and Returned sum. The entry values are retained from actual model entry, not reconstructed from the result.'
+  },
+  'uf2-transfer':{
+    snippets:[
+      ['source','return add_marker(7);','The C caller puts 7 into the integer argument register; the assembly routine increments it and returns. Both builds use this editable program.'],
+      ['assembly','addi a0, a0, 1','The assembly routine adds one to the same a0 register. The model result and the expected USB serial report are different kinds of evidence.']
+    ],
+    prediction:'Predict Returned marker and use Build & run to check it. Separately click Build physical candidate UF2; inspect Actual SDK ELF and UF2 metadata (candidate only) for family tag(s), block count and first/last flash targets. The output is a genuine file for a physical target, not proof of transfer or board execution. After the edit, rebuild the model and check, then build a new candidate.'
+  },
+  'led-c':{
+    snippets:[
+      ['source','init_pin(25, 1);','Configure the connection to GPIO25 and allow it to drive an output; the prepared helper selects the pin function and enables the output. The details of these settings are the subject of the next lab.'],
+      ['source','#define LED (1u << 25)','A bit mask selects bit 25 without changing the other output bits. The onboard LED is on GPIO25 on non-wireless Pico 2.'],
+      ['source','REG(SIO + 0x18) = LED;','This C assignment writes the bit mask to the SIO output-set register, a hardware location at an address rather than ordinary RAM. The REG macro makes the access volatile so the compiler emits the write; it corresponds to the assembly sw store-word instruction. Offset 0x20 instead clears the selected bit.']
+    ],
+    prediction:'First follow the local GPIO mux and pad assembly comparison link below, use Build & run and observe the modeled LED and output latch. Return to this C lesson. Predict Modeled LED state and SIO output latch, click Build & run and compare with the assembly. Edit only the final OUT_SET write for the challenge; do not change the prepared pin setup.'
+  }
+};
 const texts={
   'boot-first':[
-    ['Physical boot (simplified, not executed here)','This is the ordinary flash case: the RP2350 immutable on-chip ROM locates and checks a suitable image. ROM also supports other paths. The model skips ROM, boot selection, flash and SDK initialization.'],
-    ['What to do','The assembly begins at _start, the entry address in the actual ELF. Choose Build & step, note PC and a0 before any instruction, then Step once. The PC is the address of the next instruction; ADDI writes a register. Run more to reach the final hold loop. A hold loop just preserves the model observation.'],
-    ['Physical counterpart','The SDK owns the actual entry. The build adapts the visible _start/hold into an ordinary called function and preserves the instructional body. Its return value is reported over USB serial, not an observation of ROM execution. Keep the entry and hold labels intact when editing for this candidate.']],
+    ['Physical boot (simplified, not executed here)','Normally, the RP2350 immutable boot ROM locates and checks a suitable flash image. The model instead starts at the entry address in SRAM of a linked executable file (ELF). It does not run ROM, select boot media or execute SDK initialization.'],
+    ['Physical counterpart','The Pico software development kit (SDK) supplies actual startup. The physical build adapts the model entry and hold into an ordinary called function, preserving the instructional body; its result is reported via USB serial. Keep the labels intact for this adapter.']
+  ],
   'boot-stack':[
-    ['Why a stack?','Calls need temporary storage and a way to return. The stack pointer (sp, x2) locates writable stack memory and must obey the ABI alignment. A call sets the return address (ra, x1); a C function may reserve space for locals on the stack.'],
-    ['What is prepared?','This model starts with sp zero and executes the visible startup below before the C main. LUI establishes sp at the top of modeled SRAM (the stack grows down). Build & step, Step once, observe sp; step or Run more to see the call and return. Only the C editor changes in this challenge.'],
-    ['Not a bootloader','This startup is a linked entry stub after loading the image, not the ROM or a program that chooses or loads another image. The physical SDK uses its own real startup and USB wrapper.']],
+    ['Why a stack?','A stack is writable memory for temporary values and saved state used during a function call. In this model exercise sp starts at zero until the actual startup instruction runs. The stack must be aligned as required by the function calling convention.'],
+    ['Not a bootloader','The linked entry stub calls C main after the model loads the image; it does not choose or load another image. Physical SDK startup sets up its own stack and calls a USB reporting wrapper.']
+  ],
   'c-return':[
-    ['What enters the linker?','A compiler translates C to machine code in a relocatable object; an assembler translates textual instructions to a separate object. The linker resolves symbols and relocations and assigns addresses, producing an executable ELF. Open Actual build artifacts and compare the C object, assembled object (startup + companion), ELF and GNU disassembly.'],
-    ['Compare','Both add and add_asm compute a sum independently. The actual assembly_sum is a stored SRAM word. Change only the C call for the challenge; the assembly result provides a comparison, not a second expected answer. Old saved drafts are retained; Restore starter is optional if you want the new companion example.'],
-    ['Physical packaging','A separate SDK link adds real runtime/boot metadata; only that physical ELF is packaged into UF2.']],
+    ['What enters the linker?','The compiler turns C into a relocatable object file, and the assembler turns assembly into a separate object. Objects contain machine code but are not yet complete programs. The linker joins them, resolves names and offsets, and assigns final addresses in an executable ELF (Executable and Linkable Format).'],
+    ['Physical packaging','A separate SDK link adds the runtime and boot metadata; only that physical ELF is packaged into UF2. Old saved drafts remain untouched; Restore starter is optional if you want the new companion example.']
+  ],
   'sections-layout':[
-    ['What lives where?','.text contains instructions, .rodata read-only constants, .data initialized writable objects, and .bss zero-initialized writable storage without file-backed initial values. The ELF section table describes these; a linker script assigns addresses.'],
-    ['Model versus board','The model loads all four sections into SRAM at 0x20000000 and above. On the non-W Pico 2, code/constants commonly reside in memory-mapped external 4 MiB QSPI Flash (0x10000000), while mutable data lives in SRAM (0x20000000). The actual SDK section headers and segment addresses after a physical build show where it placed them; the model does not emulate XIP or Flash.'],
-    ['What to inspect','The C attribute explicitly places readonly_word in .rodata in both toolchains. The exact model linker script is below. After Build & run inspect the real section table and SRAM words. The assembly helper uses la and lw to read the linked constant. After a physical candidate build compare the actual SDK linker script and section addresses.']],
+    ['What lives where?','Flash retains bytes when powered off; SRAM is writable working memory that loses them when power is removed. ELF sections group instructions (.text), read-only constants (.rodata), initialized writable values (.data), and zero-initialized writable storage (.bss). A linker script decides where sections go.'],
+    ['Read the real table','VMA (virtual memory address) is where bytes are used at runtime; LMA (load memory address) is where the image supplies the bytes. In this SRAM-only model both match. A physical SDK image can supply .data bytes from external flash (0x10000000 region) to runtime SRAM (0x20000000 region). NOBITS means memory is reserved with no section bytes in the file. Compare the actual file and memory byte counts in the LOAD segments; no actual flash execution is modeled.']
+  ],
   'memory-layout':[
-    ['Why initialize memory?','C globals have defined startup values. A normal flash image contains initial .data bytes for writable SRAM; startup copies them to their runtime destination and clears BSS. BSS needs memory but not an initial byte payload.'],
-    ['What the model actually does','The ELF loader copies the file-backed LOAD segment bytes into SRAM and zero-fills the remaining memory before the first observed instruction. This is not executed SDK startup. Use Build & step to inspect actual initialized and zeroed SRAM before main, then Run more to see the update. The entry and current word values below are independent actual reads. The assembly companion loads the initialized word using its linked symbol; the C code updates the BSS word.'],
-    ['Physical counterpart','The real SDK-linked ELF has its own flash load addresses and SRAM runtime addresses. The model never executes that startup; the candidate uses the SDK runtime on the board.']],
+    ['Why initialize memory?','C globals have defined startup values. The ELF loader copies file-backed initial bytes and zero-fills the extra memory before entering the model CPU. The SDK normally copies .data from flash to RAM and clears BSS on a physical board; the model never executes that physical startup.']
+  ],
   'uf2-transfer':[
-    ['ELF versus UF2','An ELF executable holds linked code/data, entry and tool metadata. UF2 is a transfer container of fixed 512-byte blocks carrying target addresses, payload and family information, not a CPU instruction format. The SDK-linked ELF—not the SRAM-only model ELF—is packaged into a real RISC-V RP2350 candidate.'],
-    ['Offline physical workflow','Prepare offline use once while connected, and prepare a host with a local serial terminal. Build physical candidate UF2, inspect its actual block facts and download it. Save existing firmware/data, disconnect USB, hold BOOTSEL while reconnecting, release when the RP2350 volume mounts, copy the matching .uf2, wait for eject/reboot, then open the serial port. Expected starter return 8 (edit 12). Actual board result remains NOT TESTED; a successful file build or transfer alone is not execution evidence.'],
-    ['Transfer is not boot','BOOTSEL is ROM USB programming mode. After transfer/reboot the ROM normally boots the selected flash image; SDK startup calls the program. These are separate events. Do not copy the model ELF.']],
+    ['ELF versus UF2','An ELF executable contains linked instructions, data, the entry address and other information for tools. UF2 wraps loadable bytes from the separate SDK ELF in 512-byte transfer blocks; the payload is the data part of a block, and the family number identifies the intended firmware target. A candidate is a built file for that target, not an observed result.'],
+    ['Offline physical workflow','Prepare offline use and a local USB serial terminal while connected. Save existing firmware/data, build and download the physical UF2, disconnect USB, hold BOOTSEL while reconnecting, release when the RP2350 volume mounts, copy the matching .uf2, wait for eject/reboot, then open the serial port. The SDK wrapper is intended to print the actual return as a result=0x… report; only a connected-board observation can verify it. Do not transfer the model ELF.'],
+    ['Transfer is not boot','BOOTSEL is ROM USB programming mode. After transfer/reboot the ROM normally selects the flash image and SDK startup calls the program. These are separate events; actual board execution remains NOT TESTED.']
+  ],
   'led-c':[
-    ['From instructions to a peripheral','The CPU executes store instructions to memory-mapped SIO, not ordinary RAM. The pad and mux must connect GPIO25; output enable allows the latch to drive the pin. The non-wireless Pico 2 onboard LED is on GP25, not the Pico 2 W wireless LED.'],
-    ['Compare assembly and C','First experiment with the linked assembly GPIO mux/pad lesson: its sw instructions configure the same registers and set the same latch. Then return here, compile the C volatile stores, inspect the generated store instructions and compare the modeled GPIO25 latch and LED. The optional simpler SIO-only baseline assumes mux/pads prepared.']]
+    ['From instructions to a peripheral','GPIO means general-purpose input/output. The CPU writes memory-mapped SIO (single-cycle I/O) registers that store the output state and enable its drive. The non-W Pico 2 onboard LED is on GPIO25, unlike the wireless variant. A latch alone is not a measured pin voltage.']
+  ]
 };
 const el=(tag,text)=>{let e=document.createElement(tag);e.textContent=text;return e;};
 function link(text,url){const a=el('a',text);a.href=url;return a;}
@@ -52,6 +113,17 @@ export function renderFoundation(host,id){
   for(const [heading,body] of texts[id]??[]){
     host.append(el('h3',heading),el('p',body));
     if(id==='boot-first'&&heading.startsWith('Physical boot'))host.append(bootDiagram());
+  }
+  const notes=starterNotes[id];
+  if(notes){
+    host.append(el('h3','Read the starter'),el('p','These excerpts explain the original starter, not the current draft or a measured result.'));
+    const list=el('dl','');list.className='starter-notes';
+    for(const [origin,code,note] of notes.snippets){
+      const dt=el('dt',''),dd=el('dd',note);
+      const label=origin==='startup'?'Prepared startup (read-only)':origin==='assembly'?'Assembly companion':id==='boot-first'?'Assembly editor':'C editor';
+      dt.append(el('small',label),el('code',code));list.append(dt,dd);
+    }
+    host.append(list,el('h3','Predict and compare'),el('p',notes.prediction));
   }
   if(id==='boot-stack'||id==='sections-layout'){
     const title=el('h4',id==='boot-stack'?'Prepared model startup (read-only)':'Model linker script (read-only)');

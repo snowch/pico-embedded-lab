@@ -103,3 +103,7 @@ the last available snapshot. No hardware qualification change.
 ### Module 0 foundations (#42)
 
 The course now starts at Boot and startup (module zero), with the seven practical topics described in [the foundational plan](boot-and-startup.md). Existing IDs and progress keys stay stable. A shared editor can switch between actual assembly and C syntax/accessible labels without changing a saved draft; the related assembly and Thumb comparisons are linked from the foundation sequence. The full layout and offline matrices expand to 77 experiments plus home (624 width/theme configurations). Actual build metadata and model entry observations accompany explanatory boot/section diagrams; no physical boot trace is simulated.
+
+### Beginner clarity follow-up (#44)
+
+The first seven foundations now pair exact original-starter excerpts with concise operand, label, stack, linker, section, UF2 and GPIO explanations before the learner's prediction. The [source audit](beginner-clarity.md) and fresh offline seven-journey test provide a pattern for the remaining sentence-by-sentence educational review under #29; no build or physical qualification change.
