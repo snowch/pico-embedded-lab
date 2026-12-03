@@ -1,0 +1,219 @@
+{
+  "baseCommit": "2e1a973b9d398e40f4b99977f86edd113f9ccb81",
+  "status": "Source wording audit; executable starters unchanged",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "pad-isolation",
+      "module": 2,
+      "starterSourceSha256": "29b235c08bab9ac31ff680167a105487fd88d0646d09bf2644ed5bf9580ed943",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(PADS + 4 + 4 * pin) = 0x56;",
+          "note": "Each GPIO has its own pad control word. The prepared helper writes 0x56, with isolation clear, so the output can reach the pin."
+        },
+        {
+          "origin": "source",
+          "code": "REG(SIO + 0x18) = LED;",
+          "note": "The SIO output-set write stores bit 25 in the latch. Output enable (OE) was set by init_pin; neither alone proves that the pin is driven."
+        },
+        {
+          "origin": "source",
+          "code": "REG(PADS + 4 + 4 * 25) = 0x156;",
+          "note": "The hexadecimal values 0x156 and 0x56 differ only by 0x100 (bit 8, ISO). Setting ISO isolates the pad without clearing the stored output bit or OE."
+        }
+      ],
+      "prediction": "Predict GPIO25 isolation, SIO output latch and Modeled LED state separately. Build & run; inspect those fields and SIO output enable. Clear only ISO for the challenge. Does the latch change when the modeled LED changes? No actual pin voltage is measured.",
+      "observedFields": [
+        "GPIO25 isolation",
+        "SIO output latch",
+        "SIO output enable",
+        "Modeled LED state"
+      ]
+    },
+    {
+      "id": "button-c",
+      "module": 2,
+      "starterSourceSha256": "dee766b36222539e2f38eee6b9effc3353cdd13d3011a6bd534b156603e6a9e8",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "init_pin(3, 0);",
+          "note": "Prepare GPIO3 as an input; GPIO25 is separately prepared as an output. Choose an ideal virtual input level, not an electrical switch waveform."
+        },
+        {
+          "origin": "source",
+          "code": "unsigned v = REG(SIO + 4) & 8;",
+          "note": "SIO+4 is the input register address. Decimal 8 equals 1 shifted left by 3, selecting bit 3. Bitwise AND keeps that bit and discards all other input bits. v is zero for Low and nonzero for High."
+        },
+        {
+          "origin": "source",
+          "code": "if (v) REG(SIO + 0x18) = LED;\n    else REG(SIO + 0x20) = LED;",
+          "note": "The Boolean test is true for nonzero v. OUT_SET (0x18) sets the LED bit, OUT_CLR (0x20) clears it. The return expression v != 0 reports the input test, not the LED."
+        }
+      ],
+      "prediction": "Select Low in Virtual GPIO3 level (applied during execution), predict Model GPIO3 input, Returned input test and Modeled LED state, then Build & run. Select High and rebuild to compare. Keep High selected and invert only the condition for the challenge; predict whether the input result or LED changes. Physical switch wiring is separate and unverified.",
+      "observedFields": [
+        "Model GPIO3 input",
+        "Returned input test",
+        "Modeled LED state"
+      ]
+    },
+    {
+      "id": "counter",
+      "module": 2,
+      "starterSourceSha256": "1d286575d0a5274e902e56c20d59d7c73bace712f42383c3ba33187460b3666d",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "for (i=0; i<6; ++i) {",
+          "note": "The loop starts at zero and stops before six: the exclusive bound gives six iterations, ending at i=5."
+        },
+        {
+          "origin": "source",
+          "code": "REG(SIO + 0x20) = 15;\n        REG(SIO + 0x18) = i;",
+          "note": "15 is binary 1111 (0xf), a mask selecting GPIO0–3. CLR first clears these four latch bits, then SET writes the bits of the current i without disturbing unrelated bits."
+        },
+        {
+          "origin": "source",
+          "code": "return REG(SIO + 0x10) & 15;",
+          "note": "OUT reads back the actual stored latch. The mask retains only its low four bits; the returned count is not a second independent counter."
+        }
+      ],
+      "prediction": "Predict the Low four latch bits as four binary digits and the decimal Returned low-bit count after the last iteration. Build & run; compare those fields and the SIO output latch. For the challenge predict again with exclusive bound 10. No onboard GPIO25 LED is involved.",
+      "observedFields": [
+        "Low four latch bits",
+        "Returned low-bit count",
+        "SIO output latch"
+      ]
+    },
+    {
+      "id": "traffic-state",
+      "module": 2,
+      "starterSourceSha256": "76641f29361e2863846b73f249109f00735c504d8f6414e1237bb697f95e8598",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned states[] = {1,2,4,2};",
+          "note": "The table encodes red, amber, green, amber as one selected bit: binary 001, 010, 100, 010. These are names for stored GPIO0–2 masks, not measured lamp colors."
+        },
+        {
+          "origin": "source",
+          "code": "for (i=0;i<3;i++) {",
+          "note": "The exclusive bound three selects table entries 0, 1 and 2. The fourth entry is available for the challenge."
+        },
+        {
+          "origin": "source",
+          "code": "REG(SIO + 0x20) = 7;\n        REG(SIO + 0x18) = states[i];",
+          "note": "Seven is binary 111: clear the old three bits before setting the next one. Otherwise multiple outputs could stay asserted."
+        }
+      ],
+      "prediction": "Predict the last Actual low-three mask and Decoded modeled state. Build & run and compare the actual returned mask. For the challenge include the fourth table entry without altering the table or mask. This is a functional state-machine example, not a physical traffic controller or timed lamp sequence.",
+      "observedFields": [
+        "Actual low-three mask",
+        "Decoded modeled state",
+        "Returned mask"
+      ]
+    },
+    {
+      "id": "timer-c",
+      "module": 3,
+      "starterSourceSha256": "1a89c4d61571592cbf2c657636f09234bbbac238be50f140801aac8ad78ca8e2",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "REG(RESET_CLR) = 0x800000;",
+          "note": "Release TIMER0 from model reset. In this deliberately limited model its low counter advances by modeled instruction ticks, not hardware microseconds."
+        },
+        {
+          "origin": "source",
+          "code": "unsigned start = REG(TIMER_LO);\n    while ((unsigned)(REG(TIMER_LO)-start) < 64) {}",
+          "note": "Read the low counter once, then repeatedly read it and subtract start. Unsigned subtraction computes elapsed low-counter ticks modulo 2^32; the loop exits when that difference reaches 64."
+        },
+        {
+          "origin": "source",
+          "code": "REG(SIO + 0x18) = LED;\n    return 64;",
+          "note": "The output write occurs after the wait. The return value is the literal 64, not elapsed time; trace-derived Release → OUT write includes instructions before and after the polling loop."
+        }
+      ],
+      "prediction": "Predict Returned delay constant and whether Release → OUT write (model ticks) is at least 64, then Build & run and inspect the actual trace-derived interval and Modeled LED state. Change only the final output alias for the challenge; compare the interval and constant again. No hardware time or rate is measured.",
+      "observedFields": [
+        "Returned delay constant",
+        "Release → OUT write (model ticks)",
+        "Modeled LED state"
+      ]
+    },
+    {
+      "id": "debounce-fixture",
+      "module": 3,
+      "starterSourceSha256": "8c29642863f994cd2f1746dd9e59a511eebd1ebc18d4fd389371834e1e6675ae",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "unsigned samples[] = {0,1,0,1,1,1,0,1,0,0,0};",
+          "note": "A local array represents a sequence of ideal sampled values. It is not recorded switch bounce or a real sampling interval."
+        },
+        {
+          "origin": "source",
+          "code": "if(samples[i]!=candidate){candidate=samples[i];count=0;}",
+          "note": "A different sample starts a new candidate run and resets its consecutive sample count."
+        },
+        {
+          "origin": "source",
+          "code": "if(count<3)count++;\n        if(count==3 && stable!=candidate){stable=candidate;changes++;}",
+          "note": "The count saturates at three. Accept a different stable state only after three equal samples; changes counts accepted transitions, not the number of samples."
+        }
+      ],
+      "prediction": "Read the sample sequence, track candidate/count/stable on paper and predict Accepted transition count. Build & run, compare the returned count, then change the acceptance condition to one consecutive sample. Predict whether more or fewer transitions will be accepted; no physical contact or duration is observed.",
+      "observedFields": [
+        "Accepted transition count"
+      ]
+    },
+    {
+      "id": "machine-timer-irq",
+      "module": 3,
+      "starterSourceSha256": "c02defc183a81b834f593d58eca1e36ab5fd73d82e60a55fa3af64ae8ac7ceec",
+      "companionSha256": "4f94a9d646034dc8ef142337ea2438cf732824840c5d2b3b08d4eb9217b9c01d",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "timer_setup(100);\n    while(!fired){}",
+          "note": "Ask the assembly helper for a compare time 100 model ticks ahead, then wait until the interrupt service routine (ISR) changes the volatile SRAM word fired. A trap is a CPU transfer to a handler rather than an ordinary function call."
+        },
+        {
+          "origin": "assembly",
+          "code": "la t0, timer_handler\n    csrw mtvec,t0",
+          "note": "The handler label has an actual linked address. Write it to mtvec, the machine trap-vector control register, so the model can enter this handler."
+        },
+        {
+          "origin": "assembly",
+          "code": "lw t1,0x1b0(t0)\n    add t1,t1,a0",
+          "note": "Read the machine timer low word and add the requested delay in a0. The following stores set the comparator; the simple starter uses the low-counter range, not a general rollover-safe physical timer routine."
+        },
+        {
+          "origin": "assembly",
+          "code": "csrs mie,t1\n    csrsi mstatus,8",
+          "note": "The preceding li t1,128 selects machine timer interrupt enable (bit 7); the mstatus write sets global machine interrupt enable (bit 3). When the compare is reached the CPU can trap."
+        },
+        {
+          "origin": "assembly",
+          "code": "la t0, fired\n    lw t1,0(t0)\n    addi t1,t1,1\n    sw t1,0(t0)",
+          "note": "The handler first moves the compare into the distant future (acknowledging the pending request), then loads, increments and stores the counter. The prepared handler saves and restores its temporary registers."
+        },
+        {
+          "origin": "assembly",
+          "code": "mret",
+          "note": "Machine return resumes execution at the interrupted location; it is not the ordinary ret used by timer_setup. C then leaves the wait loop and returns fired."
+        }
+      ],
+      "prediction": "Predict Machine trap count and Actual ISR count in SRAM, then Build & run and compare both with Returned integer and Last model trap cause. Change only the final C return expression to add one; predict which counts remain unchanged. The physical candidate uses a separate SDK-compatible vector adapter; actual interrupt latency and board behavior are unverified.",
+      "observedFields": [
+        "Machine trap count",
+        "Last model trap cause",
+        "Actual ISR count in SRAM",
+        "Returned integer"
+      ]
+    }
+  ]
+}

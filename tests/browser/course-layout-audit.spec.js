@@ -34,6 +34,9 @@ test('all 624 course configurations retain focused layout and actionable challen
         if(i)expect(width<=600?b.top-boxes[i-1].bottom:b.left-boxes[i-1].right,id+' stage gap').toBeGreaterThanOrEqual(18);
       }
       if(led)await expect(page.locator('#led-label')).toBeVisible();else await expect(page.locator('#led-label')).toBeHidden();
+      for(const code of await page.locator('.starter-notes code').all()){
+        expect(await code.evaluate(e=>e.scrollWidth<=e.clientWidth+1),id+' annotation code overflow').toBe(true);
+      }
       const guide=page.locator(manual?'#experiment':'#challenge');
       await expect(guide).toBeVisible();
       if(!manual){

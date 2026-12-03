@@ -1,3 +1,4 @@
+import {gpioEventNotes} from './gpio-event-notes.mjs';
 import {startupFor,modelLinker} from './build-c.mjs';
 export const foundationIds=new Set(['boot-first','boot-stack','c-return','sections-layout','memory-layout','uf2-transfer','led-c']);
 // Introductory explanations are paired with actual starter excerpts. They are
@@ -109,12 +110,12 @@ function bootDiagram(){
 }
 export function renderFoundation(host,id){
   host.replaceChildren();const compare={ 'c-return':'arm-add','abi-mixed':'arm-call','compare-loop':'arm-loop','compare-memory':'arm-memory','led-c':'arm-gpio'}[id];
-  host.hidden=!foundationIds.has(id)&&!compare;if(host.hidden)return;
+  host.hidden=!foundationIds.has(id)&&!compare&&!gpioEventNotes[id];if(host.hidden)return;
   for(const [heading,body] of texts[id]??[]){
     host.append(el('h3',heading),el('p',body));
     if(id==='boot-first'&&heading.startsWith('Physical boot'))host.append(bootDiagram());
   }
-  const notes=starterNotes[id];
+  const notes=starterNotes[id]??gpioEventNotes[id];
   if(notes){
     host.append(el('h3','Read the starter'),el('p','These excerpts explain the original starter, not the current draft or a measured result.'));
     const list=el('dl','');list.className='starter-notes';
