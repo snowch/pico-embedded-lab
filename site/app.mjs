@@ -1,3 +1,4 @@
+import {renderManualChallenge} from './shared/challenge-flow.mjs';
 import {baselineDesigns} from './shared/assembly-designs.mjs';
 import {renderReferenceConcept} from './course/reference-design.mjs';
 import {createLessonChrome,baselineEntries} from './shared/outline.mjs';
@@ -69,14 +70,14 @@ $('build').onclick=()=>start(true);$('physical-build').onclick=()=>start(false,t
 $('stop').onclick=()=>{generation++;clearWorker();clearArtifacts();machine=null;render();state('Build cancelled. Build again to continue.');};
 $('step').onclick=()=>execute(1);$('run').onclick=()=>execute(2000);
 src.addEventListener('input',()=>{generation++;drafts.set(profile,src.value);try{localStorage.setItem('pico-assembly:'+profile,src.value);}catch{}clearWorker();clearArtifacts();machine=null;faulted=false;$('diagnostics').hidden=true;$('diagnostics').textContent='';render();state('Source changed. Build to execute the new program.');});
-render();renderHardware($('hardware'),assemblyHardware(profile));renderReferenceConcept($('baseline-concept'),baselineDesigns[profile]);
+render();renderManualChallenge($('experiment'),profile);renderHardware($('hardware'),assemblyHardware(profile));renderReferenceConcept($('baseline-concept'),baselineDesigns[profile]);
 
 profiles.addEventListener('change',()=>{
   drafts.set(profile,src.value);profile=profiles.value;renderReferenceConcept($('baseline-concept'),baselineDesigns[profile]);$('diagram').textContent=baselineDesigns[profile].observationTitle;renderHardware($('hardware'),assemblyHardware(profile));
   const lesson=boardLessons[profile];
   let saved;try{saved=localStorage.getItem('pico-assembly:'+profile);}catch{}src.value=drafts.get(profile)??saved??lesson?.source??demo;
   $('lesson-title').textContent=lesson?.title??'Light an LED using CPU instructions';
-  $('experiment').textContent=lesson?.experiment??'Predict what happens if you change the offset of the second store from 0x18 (set) to 0x20 (clear), then build again.';
+  renderManualChallenge($('experiment'),profile);
   $('explanation').textContent=lesson?.explanation??'The first store enables output on pin 25. The second store sets the output latch high. Both are writes to the SIO register bank, not ordinary SRAM. The final jump keeps the processor in a loop; the LED stays on.';
   $('baseline-extra').hidden=!!lesson;
   $('switch-panel').hidden=profile!=='input';

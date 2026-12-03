@@ -1,3 +1,4 @@
+import {challengeGuide,renderChallenge,assessmentState} from '../shared/challenge-flow.mjs';
 import {referenceFor,renderReferenceConcept,renderReferenceResult} from './reference-design.mjs';
 import {createLessonChrome,rvEntries} from '../shared/outline.mjs';
 import {renderScope} from './scope-view.mjs';
@@ -8,7 +9,7 @@ import {parseProject,serializeProject} from './project.mjs';
 import {startup} from './build-c.mjs';
 const $=id=>document.getElementById(id),source=$('source'),assembly=$('assembly'),pio=$('pio');
 let lesson=lessons[0],reference=referenceFor(lessons[0].id),machine=null,worker=null,runner=null,busy=false,timeout=null,runTimeout=null,generation=0,fault=false,urls=[];
-let chrome;const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
+let chrome,stale=false;const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
 const status=t=>{$('status').textContent=t;};
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
@@ -36,7 +37,9 @@ function render(){
   $('model-detail').textContent=m?'Executed '+m.steps+' instructions'+(reference?' (model instruction budget, not physical time).':' · modeled timer ticks '+m.bus.ticks):'Build a program to inspect the state.';
   $('registers').textContent=m?['PC '+hex(m.pc),...Array.from(m.reg,(r,i)=>'x'+String(i).padStart(2,'0')+' '+hex(r))].join('\n'):'Not built';
   $('trace').textContent=m?.trace.length?m.trace.map(t=>hex(t.pc)+' · '+hex(t.address)+' = '+hex(t.value)+'\n  '+t.field+' → '+hex(t.result)).join('\n'):'No writes yet';
-  $('step').disabled=$('run').disabled=$('check').disabled=!m||!!worker||busy||fault;
+  $('step').disabled=$('run').disabled=!m||!!worker||busy||fault;
+  $('check').disabled=!m||!!worker||busy||fault||stale||m.pc!==0x20000008;
+  $('check-state').textContent=assessmentState({machine:m,building:!!worker,busy,fault,stale,returned:m?.pc===0x20000008});
 }
 function execute(count){
   if(!machine||fault||!runner||busy)return;
@@ -64,7 +67,7 @@ function launchModel(data,revision,run){
 }
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
 function start(run,physical=false){
-  clear();const revision=generation, text=source.value, asm=assembly.value,pioSource=pio.value;
+  stale=false;clear();const revision=generation, text=source.value, asm=assembly.value,pioSource=pio.value;
   status(physical?'Building SDK-backed candidate UF2 in WebAssembly…':'Compiling C with TinyCC and GNU tools in WebAssembly…');
   const w=new Worker('./build-worker.js');worker=w;$('cancel').disabled=false;render();
   const failure=msg=>{if(worker!==w)return;stop();status('Build failed.');$('diagnostics').textContent=msg;$('diagnostics').hidden=false;render();};
@@ -98,7 +101,7 @@ function currentDraft(){return {source:source.value,assembly:assembly.value,pio:
 function save(){drafts.set(lesson.id,currentDraft());try{localStorage.setItem('pico-course:'+lesson.id,JSON.stringify(drafts.get(lesson.id)));}catch{}}
 function select(id,initial=false){
   const next=lessons.find(l=>l.id===id);if(!next)return;
-  if(!initial)save();clear();lesson=next;reference=referenceFor(next.id);
+  if(!initial)save();stale=false;clear();lesson=next;reference=referenceFor(next.id);
   let draft=drafts.get(id);if(!draft)try{draft=JSON.parse(localStorage.getItem('pico-course:'+id));}catch{}
   source.value=typeof draft?.source==='string'?draft.source:lesson.source;
   assembly.value=typeof draft?.assembly==='string'?draft.assembly:lesson.assembly??'';
@@ -136,7 +139,7 @@ function select(id,initial=false){
   $('input').value=['high','low'].includes(draft?.input)?draft.input:lesson.inputLevel?'high':'low';
   $('lesson').value=id;$('module').textContent='Module '+lesson.module+' · '+modules[lesson.module-1];
   $('lesson-title').textContent=lesson.title;renderHardware($('hardware'),lesson.hardware);$('physical-build').hidden=lesson.hardware.profile==='none';$('outcome').textContent=lesson.outcome;
-  $('explanation').textContent=lesson.explanation;$('challenge').textContent='Try it: '+lesson.challenge.task;
+  $('explanation').textContent=lesson.explanation;renderChallenge($('challenge'),challengeGuide(lesson));
   $('prev').disabled=lessons.indexOf(lesson)===0;$('next').disabled=lessons.indexOf(lesson)===lessons.length-1;
   chrome?.refresh(id);chrome?.close();
   try{history.replaceState(null,'','?lab='+encodeURIComponent(id));}catch{}
@@ -154,11 +157,11 @@ $('next').onclick=()=>select(lessons[lessons.indexOf(lesson)+1]?.id);
 $('build').onclick=()=>start(true);$('physical-build').onclick=()=>start(false,true);$('start').onclick=()=>start(false);
 $('run').onclick=()=>execute(lesson.budget??2000);$('step').onclick=()=>execute(1);
 $('cancel').onclick=()=>{const wasRun=!!runner;clear();status(wasRun?'Execution cancelled; rebuild to restart.':'Build cancelled.');};
-$('restore').onclick=()=>{source.value=lesson.source;if(lesson.scope)$('scope-waveform').value='square';assembly.value=lesson.assembly??'';pio.value=lesson.pio??'';$('input').value=lesson.inputLevel?'high':'low';$('adc-input').value=lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;save();clear();status('Restored starter. Build again.');};
-for(const editor of [source,assembly,pio])editor.addEventListener('input',()=>{save();clear();status('Source changed. Build again.');});
-$('adc-input').oninput=()=>{$('adc-value').value=$('adc-input').value;save();runner?.postMessage({type:'adc',value:+($('adc-input').value)});$('feedback').textContent='Synthetic ADC input changed. Rebuild to resample.';};
-$('input').onchange=()=>{save();runner?.postMessage({type:'input',level:$('input').value==='high'});$('feedback').textContent='Input changed. Rebuild for programs that have already returned.';};
-$('scope-waveform').onchange=()=>{save();clear();status('Synthetic waveform changed. Build and run to capture it.');};
+$('restore').onclick=()=>{source.value=lesson.source;if(lesson.scope)$('scope-waveform').value='square';assembly.value=lesson.assembly??'';pio.value=lesson.pio??'';$('input').value=lesson.inputLevel?'high':'low';$('adc-input').value=lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;save();stale=true;clear();status('Restored starter. Build again.');};
+for(const editor of [source,assembly,pio])editor.addEventListener('input',()=>{save();stale=true;clear();status('Source changed. Build again.');});
+$('adc-input').oninput=()=>{$('adc-value').value=$('adc-input').value;save();stale=true;runner?.postMessage({type:'adc',value:+($('adc-input').value)});$('feedback').textContent='';render();status('Synthetic ADC input changed. Rebuild to resample.');};
+$('input').onchange=()=>{save();stale=true;runner?.postMessage({type:'input',level:$('input').value==='high'});$('feedback').textContent='';render();status('Input changed. Rebuild for challenge assessment.');};
+$('scope-waveform').onchange=()=>{save();stale=true;clear();status('Synthetic waveform changed. Build and run to capture it.');};
 $('scope-scale').onchange=()=>{render();renderScope($('scope-physical'),importedScope,{physical:true,volts:$('scope-scale').value==='volts'});};
 $('scope-import').onclick=()=>{
   try{importedScope=parseSerialCapture($('scope-serial').value);$('scope-import-status').textContent='Imported unverified user-provided serial capture.';}

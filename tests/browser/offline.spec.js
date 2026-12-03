@@ -80,7 +80,11 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     expect(l.hardware.profile).not.toBe('none');
     const uf2=await candidate(0xe48bff5a);
     const target=l.challenge.target??'source',name={source:'Editable C program',assembly:'Editable assembly companion',pio:'Editable PIO assembly'}[target];
-    await page.getByRole('textbox',{name,exact:true}).fill(l[target].replace(l.challenge.from,l.challenge.to));
+    const guide=page.locator('#challenge');await expect(guide).toContainText('Edit '+name);
+    await guide.getByText('Show exact edit hint').click();
+    const [from,to]=await guide.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);
+    await page.getByRole('textbox',{name,exact:true}).fill(l[target].replace(from,to));
+    await expect(page.locator('#check')).toBeDisabled();await expect(page.locator('#check-state')).toContainText('no longer current');
     const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff5a);
     expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
@@ -88,7 +92,11 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
   for(const l of armLessons)await test.step(l.id,async()=>{
     await page.getByLabel('Choose an ARM comparison').selectOption(l.id);
     const starter=await virtual(l.expect),uf2=await candidate(0xe48bff59);
-    await page.getByRole('textbox',{name:'Editable Thumb assembly'}).fill(l.source.replace(l.challenge.from,l.challenge.to));
+    const guide=page.locator('#challenge');await expect(guide).toContainText('Edit Editable Thumb assembly');
+    await guide.getByText('Show exact edit hint').click();
+    const [from,to]=await guide.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);
+    await page.getByRole('textbox',{name:'Editable Thumb assembly'}).fill(l.source.replace(from,to));
+    await expect(page.locator('#check')).toBeDisabled();await expect(page.locator('#check-state')).toContainText('no longer current');
     const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff59);
     expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'ARM',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
@@ -102,6 +110,9 @@ test('all canonical and baseline starter/challenge pairs build and execute offli
     const run=async()=>{await page.getByRole('button',{name:'Build & run'}).click();await expect(status).toContainText('Paused after');
       return {led:await page.locator('#led-label').textContent(),interval:await page.locator('#timer-last-interval').textContent()};};
     const starter=await run(),uf2=await candidate(0xe48bff5a);
+    await expect(page.locator('#experiment')).toContainText('manual comparison');
+    await expect(page.locator('#experiment')).toContainText(l.from);
+    await expect(page.locator('#experiment')).toContainText(l.to);
     await page.getByRole('textbox',{name:'RISC-V assembly'}).fill(l.source.replace(l.from,l.to));
     const challenge=await run(),uf2Edit=await candidate(0xe48bff5a);
     expect(uf2Edit).not.toBe(uf2);

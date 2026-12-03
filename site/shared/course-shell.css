@@ -69,3 +69,11 @@ summary::-webkit-details-marker{display:none}.outline-arrow{display:inline-flex;
 #arm-inspect{margin:16px 0;border-top:1px solid var(--border);padding-top:8px}
 #arm-inspect summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
 #arm-concept,#baseline-concept,#arm-why{margin:16px 0}
+
+/* Challenge remains adjacent to its evidence, with a return-to-editor control. */
+.challenge h3{margin-top:0}
+.challenge p{margin:8px 0;overflow-wrap:anywhere}
+.challenge details{margin:8px 0}
+.challenge code{white-space:pre-wrap;overflow-wrap:anywhere}
+.challenge button{min-height:48px;margin:8px 0;max-width:100%}
+#check-state{color:var(--muted);overflow-wrap:anywhere}
