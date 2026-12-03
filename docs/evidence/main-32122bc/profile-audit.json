@@ -1,0 +1,1406 @@
+{
+  "commit": "32122bcbf8b85717381518d62186328558bf1ae0",
+  "status": "Source and metadata audit linked to historical browser-context offline artifact; not independent origin-denied or board evidence",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "boot-first",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 0,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "b42da7efc419ca0f2f48df9fc0217c2c50299d52c5da52293fe1ac1313dfce62"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "21ffc13bfa367f71fcaea22bab8d5801a93e5dd8fe96dc835b5cfdd997849709",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "6507f0052b2f7e341cbf87de5a90855ce17797e93961970c4c5b86b2bac6e0b7",
+        "editedUF2": "3e3cff3d289429fb111a0c5a379b701b3037c1b331c901caadb9afeb6708fca5"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "boot-stack",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 0,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "801b38f6fa52d02b3b5b85d1804ad9803ead158af2e5dcf668eed93792492719"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "e011f42e212dcd712106a19278891b739392b40cc2548698627f1928a640b1c8",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "b7e37f32b0544580d4175420e369408f7133d54915fc29113d77439fe2617956",
+        "editedUF2": "aeebe2850b9b6ced74d6b6e4d41e4df043a03baa8e22124954b8d61839a3c7b4"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "c-return",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 1,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "cf32859e76dba2545271a560a6c676612bfa53949dce792c00f881ee731a1e5e",
+        "assembly": "a7c4730fa56137577ddec72ec1212e2a402c279bb08bce0fc54b77fc4cc9f822"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "2888b905ed78049a3ab9ed508ae265b7e7beaaf1ec75f994ca9aefd4e7efd5c7",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "b9c4c40a24d67850db5eeb9e950e714a313589c47c57aec2dae649f776f37552",
+        "editedUF2": "c503fc9e7a741c988bd768cf11ff3413d780e721636b4a04cad9de9349d6d060"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "sections-layout",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 1,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "ee16ba06cb1d65c56e3b4cde13d8c2b70054d8e9bd5038849843148f44dcf1b2",
+        "assembly": "77a9e6e12d3b73f31bba17da5db2475e70786208d4425af80e1ce51823916d5e"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "04b70d4ae945183aacdb34e5bc4a63a53dffba3627e282ade14af2eff35469a8",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "3bed7dfff22ccd0ec08c899bf125685c8548ed4aeca76dd4ad829002ea34e478",
+        "editedUF2": "8caccc574141bd38845589ef8b7dfeb5ea3ced137900689a32d657ba8ebffed5"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "memory-layout",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 1,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "1a9f8473bd0dbcceb8644092acd94da0b6f7a7b4afca4d4cae7b51273a393183",
+        "assembly": "1ecfcaa2fe6e5515c1b5f97624cfe277dfa1a7bad68fcad00be6039f15559973"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "6c4ef36615a0ed3b8dc79c61bfef25c8a48f06befb0efc9d501cb9b610faea61",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "9d0e2523d7ae99ddfa81e29639fe8a1612c3bb880d46dd7f75df188c29a48c72",
+        "editedUF2": "38995f5b3acdcd5f61711ccea4a53433af6271e1f01e84f567a73240fad13b06"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "uf2-transfer",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 1,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "30d09c855c590d37bfe1aac9599cf1498eede06b71e9693080bada43614048c6",
+        "assembly": "f6ccd8222680cf3a51999769c4dafc170a70c793cb487ca2574fde0f45800eeb"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "f38216a9b300df1ba125e862c2074a5c9beeb2c9449f090055c39c515f129abd",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "0cf408558f7c1829acc12d6b1367b0f07a1c07649c713cb205f98a993417470b",
+        "editedUF2": "3bb792c43785f6af839c640084d04af0d19cbd30aa1eb06e48a234faeddfa498"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "abi-mixed",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 1,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "4afc263e8e23db6ab3a234750137d163297ac2b7ef50d89828adb0221c1893cb",
+        "assembly": "48e36506bfe372e676ac46389da0e8f574599ca8b41010c03b2a7b73b8864a0c"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "894bb627dfb374f0ccc39a6495f5a8500c38ba8a6cf4cd9ff9bf67e0fe702b7b",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "5aca4d744fc13e6c99e0043ec7c59355c1b120e3be2c89fb63c23a839f9fbe46",
+        "editedUF2": "7b068be3281737dc44b1f0af651d54cc250f14466562c6e9b0f230b5bfcdb868"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "compare-loop",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 1,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "8a3ebd96d588418a2b9eaf6d731de471d389b10435907c048b1a4c4b62a650ea"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "e8c7b23c2fe3e908e5c70b7175c0087d4018758bc0c2bb2aad026e1803ef3bb2",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "4dd5f0f7012a8a909821bd294410a7c9df69418fb9e3a18055765a04bad96523",
+        "editedUF2": "e7d0b2eccf52d0e0406935732df4e5dee03558de6f9c4f36751e82b023d625ba"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "compare-memory",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 1,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "346871f9faae73d62c929e6c0d00a4b73a0fcd08ce5ff46342ba191a3b08ea0a"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "e0ca4a7fadac9488c7d0679328d41f44f36f85d04781bd2491f1dff866cab8bd",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "0338861851f5ff2cffb0e434105cbb1d935f8028430b2a4ab0bb37d231890149",
+        "editedUF2": "41f1962cbaa5a030d432f8b4ee9317219bbc679bd6b6956322f1729e2fafc634"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "led-c",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 2,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "587a2e88975eaa0ef03caafc733694769691f9e1658f57e32eada05bce7517b2"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "baa204b1fe9d61841b595c872dbfc453f57c80bc11d6c7112afe2ad724f31e38",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "aa2e348055a6c76c02ab52ed697bf8c9f99c52e691380af341562b2ea47bd4ea",
+        "editedUF2": "7018fedae024d29f472368612e9f61a15b35ef3a076805a953cb2d21bd4528ce"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pad-isolation",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 2,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "29b235c08bab9ac31ff680167a105487fd88d0646d09bf2644ed5bf9580ed943"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "7788f80ba61a649d87937e83f7006b1a26cccc79faa183b33083d066778791c2",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "6b7ad9fcd08349272acc10a46bec0c94218793158683375e0aa078c89f63ffc7",
+        "editedUF2": "8f408986f6a13ddd1cb36e37662ca1ca2eb8cc32e4dbe58d3fdebb3bdfde4d42"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "button-c",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 2,
+      "profile": "shared",
+      "wiringRows": 4,
+      "starterHashes": {
+        "source": "dee766b36222539e2f38eee6b9effc3353cdd13d3011a6bd534b156603e6a9e8"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "0d389ada4967f0b2133c9ae79d2d958017804fcdd583362de0a5e767afcaf58a",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "5d1d950e6bd3969426fc2c7b067496b2240d742a1c72bb47bb79bd6b202291a7",
+        "editedUF2": "68eaa68e6ebfa27f7056d988b1a958f8c49f1808d63bfe5fd091c5eee6409f59"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "counter",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 2,
+      "profile": "shared",
+      "wiringRows": 4,
+      "starterHashes": {
+        "source": "1d286575d0a5274e902e56c20d59d7c73bace712f42383c3ba33187460b3666d"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "a7c1d734b23bfafa4e16a2fea9f3b8c0f3de7ea2e98292dd2044603ade46a6d5",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "cc15d8b00a1c9e29297eb282b15a611e05507a9b5e960cddba4608a65edece71",
+        "editedUF2": "8e550bfea90e2c1cd12cf9570f019e8a4111b88a3d8525ad7f4b567b53b084c9"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "traffic-state",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 2,
+      "profile": "shared",
+      "wiringRows": 3,
+      "starterHashes": {
+        "source": "76641f29361e2863846b73f249109f00735c504d8f6414e1237bb697f95e8598"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "f83d202975923c14957b79f3145cd88aaf68bee91ae2986668c5cb279b4b7ca1",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "96e09829a2174e8453495f0e6d13a02a4f5a49bac6e273955cc9f10c02c96f81",
+        "editedUF2": "d92063d38438f254bbe64f189249de12808da09befc68f9fa8767af82ddf76d7"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "timer-c",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 3,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "1a89c4d61571592cbf2c657636f09234bbbac238be50f140801aac8ad78ca8e2"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "558590439522e9728ff7ff7ef7f45ec7f7c61af16e58224cccf924f944e4899d",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "cb98b91ad609f8c7b54e788be018f5eabd455332f902c35b62a346796f4f0731",
+        "editedUF2": "7e88b4d81d620297267883fcc1d4a741b57f6c305cf268e60acf7c35b7c10865"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "debounce-fixture",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 3,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "8c29642863f994cd2f1746dd9e59a511eebd1ebc18d4fd389371834e1e6675ae"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "644f2303f56bc3ffe723e0ff58147725d2c53e9805c5184b361b79f2582bf005",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "b11f970e19e65a0f6cfca04049ac8d3498b1acf2cf9eb4931a6f64398ffb93f6",
+        "editedUF2": "26ece80cb2b56e1a4aaafa100c9e045c33f6b606d76cd8515afa7c615d8d1b3d"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "machine-timer-irq",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 3,
+      "profile": "concurrency",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "c02defc183a81b834f593d58eca1e36ab5fd73d82e60a55fa3af64ae8ac7ceec",
+        "assembly": "4f94a9d646034dc8ef142337ea2438cf732824840c5d2b3b08d4eb9217b9c01d"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "793695576346c4e7a0502edd02db96f06b9733660ccf558189825a73d0d83458",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "600c5800c2de1dcac8c8de5cb719e9b5aaf091e43ada3f0c2b193a39f38110ab",
+        "editedUF2": "7925b3d9beca14c24c3a0f175c622f4147cc89952e9a35578fbbcbd841e1fb32"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "adc-one-shot",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 4,
+      "profile": "analog",
+      "wiringRows": 6,
+      "starterHashes": {
+        "source": "719340ecbe6ae8689e36a4c2e10fa694f1e5d1415a5c92d66c805d679bc88c8e"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "18cad2463d6157d52d265036192b8f7b3a6d7b1341ba6ae6af8e903ecfb60579",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "fa7c4554d58e805a8501cba3cacc0ebe6fb087e01962a9fe2aebcd40501d53cb",
+        "editedUF2": "9d08e2925342a914cadcb25f4dbfa0165a50c559d7988638f92cdba1e0082fe9"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "adc-scale",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 4,
+      "profile": "analog",
+      "wiringRows": 3,
+      "starterHashes": {
+        "source": "15bb01d0853c7378ae75643990f22bd15a6d2f51034bc7c8d5dce8f00b66d2d9"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "4b1f5aae27d754b60d87db7f0db75b0d0efc0f9323c63eae70c241ff7d9d457e",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "e55dd712cabaee68fec2f8461f1ccd23ccc2dec27ca14ed234f5863ca16bd121",
+        "editedUF2": "093cb354dcd60538a4fd9a082befc4ba8d37cfb2325fed1035690e592b6b0e96"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "photo-threshold",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 4,
+      "profile": "analog",
+      "wiringRows": 3,
+      "starterHashes": {
+        "source": "45dd84da3aed8d4e293242c015b4a13b07c9e01139a18e947298d781d333114b"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "4533cf1bd167653530345851e4619569e75e3d3ff7c62477500abc2d47f1bedb",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "7333e0da1a5fcd5db10e7ad4844a52e32b0616e657656ee275d2dac33899d48f",
+        "editedUF2": "8e227555617e200c84ddce20c664735a1a1a4e5ea11fd1027e98ac32392a1d52"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "temperature-fixed",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 4,
+      "profile": "analog",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "78026adc953a00747c72657e4729cb2493603cc413bc742df347104fbd0a16cb"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "af67ac05b85700f6ac506ac76a56d479274838fa70eadab7a7f26c873c2c197d",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "73bb72aefd4e00ccbbe4d4088e920568ad1f8b4c7c78aec4e30b68f318a7c22b",
+        "editedUF2": "75236ea287e369b02c32e65a5fa659f60331b5dfaa5d2c918f4ce9c2cde7668a"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pwm-dimmer",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 5,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "721eb48ccf9f21c4f229ef313699e468975b2f7b87569850242dff77e7c5dee8"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "e54861d47843c71c75b930db86f22efdea1fdbad0b2576a50ebffd359aabd9b7",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "1a74ef0d16d09c0e276521b23e58cacf13f777c6d7f9aecb9e3631c8b52fd690",
+        "editedUF2": "dd22981a7d894eea0ee120d312840310473700e1871804a6dd58600deeecaac8"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pwm-period",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 5,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "a0107bfa9862a0a57e55d0de58b03a5694b811fc30d6b17d547d8553d431f7fc"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "2ed364e0d7c4457d83da1eb59789b4f230be13bfa8f4d1d3dbc1def01d95a2a0",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "53c22186949d1edef2edd9bfdb180de8c61e6d7a789fec58106139764de96a82",
+        "editedUF2": "d4626257524bab052a5577b6c8ad4c70dc583b685b355bede7c1459a6e2c2245"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "servo-counts",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 5,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "d4ffca0b85a5b7b2d0e38dc9b1a376597e5e33934d4295fb7b3e7da9dc3c69f0"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "ba2536ac9728fedf6cfa7c54910449a72d52fc15f9b7ce9bbe0a2de006745c71",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "6db747397d1fd66a716e970dd3e2a25f28b3852eb8981355d63c0dc98d24db55",
+        "editedUF2": "28ea06b928ff4f288c1c916ccc6f7094c60c1bb052ddcd6edd428ec6b18aa1fc"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "uart-terminal",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 6,
+      "profile": "serial",
+      "wiringRows": 2,
+      "starterHashes": {
+        "source": "29a1018898e7aa0fbc732c4c368e092f9e91cf680bc5d99ae5053099a83ef1ed"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "e8225695f34affa848c78767659404874ccf39cbc36ffe404ebdab297c839871",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "1e53bc4b2a5a6ea64d64b15898192dafa135dc80c0c84a87b1ba0a48b94cc005",
+        "editedUF2": "1c79ae1b00706776c71ba738a778d91dd0963988aaf630c903861c35f770580a"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "uart-parser",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 6,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "27a2980340b1c167f06a953b73ea8615847e5fbedeacdef421860fd3b376fa26"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "2dd933922225ec843465458a890466541c746a2e2bf1bbad828eab6f064501e9",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "d6e0b6f7cb73f8e0db3b71d67ce6035eba78c12edc7c74a0020e42eebef57d45",
+        "editedUF2": "7f03cbd71f0ee7a5a633eeae082bca2121aa4e0bfcd006ee2cebaedde2d27e4d"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "i2c-sensor",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 6,
+      "profile": "serial",
+      "wiringRows": 6,
+      "starterHashes": {
+        "source": "8722f733b4c64cb95b6716267fd0080d4f978bd982172abe07ce328097102bd6"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "4ad1bf03b2b0cfc3b8b2aff0fad41d14bbadbfcc438ea25025ce4dfc3d39138b",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "099958ca4068459150bf9b4c97ec33ff14876dcc95aa6b40d3db83593a82d651",
+        "editedUF2": "3753fee6bcf9d38970ff95cc2719075c81fbccadb87e67bbd8e3e6a2fb517143"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "i2c-nack",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 6,
+      "profile": "serial",
+      "wiringRows": 6,
+      "starterHashes": {
+        "source": "95b81c687cc3492f7ffb37073dac5e922271070c2ee8562b4449a14d291daeb0"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "8722f733b4c64cb95b6716267fd0080d4f978bd982172abe07ce328097102bd6",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "ef7d795e806d51a7efa46bca26745f9ccf36605fdcd995e4de015d83fa0c34c2",
+        "editedUF2": "099958ca4068459150bf9b4c97ec33ff14876dcc95aa6b40d3db83593a82d651"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "spi-read",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 6,
+      "profile": "serial",
+      "wiringRows": 8,
+      "starterHashes": {
+        "source": "794658641c392feb5a328ba8bd267225762db6387eb33df43d6b03808eaae783"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "d29bab2e6879990e47e41ec6fc33ba4a49e28ad2e006d6f2c6085ab2ca7691b8",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "ec06a06f2f2d246859c1800bdebf9b68f1c97cf9772fd6c2ff88a418c4543069",
+        "editedUF2": "339af7dea26f29715ceb768e72942e1a7805a50fd6012a9c8f94f5b9a7d3dcd9"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "spi-log",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 7,
+      "profile": "serial",
+      "wiringRows": 8,
+      "starterHashes": {
+        "source": "4eec6db031a5f5276040eeebad563c1c160d48fd8d0721edb8af2ccb71f3d055"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "fbbead699c5d02e164108345d9fbe5a23803133da7a2dc8f0d55bb9298a5c87c",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "49f0894a8133a57a2721063779d8dd29e37f83188ca82000e47072f7fc5a94b3",
+        "editedUF2": "55a8bb4e4e0e107397b8f488bf55edc7346817de81619d75fb24897e548060ba"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ring-buffer",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 7,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "b9ba1853fa62e02d633a80af09099216c165bad88e60e8e5d8f67e6be22a0a1f"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "c9fb5b161367e994aa22741f2c7001e7a25e4b2accbce4a718f860ac4e76040a",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "34c395f8ebc2b4bfec5fd63c72ed2ba31f1e537f8bcb2fed291c29e9ef4e04aa",
+        "editedUF2": "2f502daad1365545a5737f19e39e8d5cdaa17fe703ffac6e87041dd2b0630fb7"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "logger-checksum",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 7,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "6c99130ccfa8b3f69e6934e267f18dacae1862f0716c3dcd9dc891f44ec3eef2"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "5d0d96d14bff6eef7cee99df865434dea2c61ed7608731fc5ed5a05805e9e1bc",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "1e4c00c303e73ad73d190cae239c3b9fe1e962b64c501df6485ab8f35a94e85c",
+        "editedUF2": "5d5da5e95f8f6d0ce9c7cfa5e383ced3876e446994f784e8a7921841a17b8511"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-copy",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 8,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "872f86c61b3085396fc41ca01b2fe6f75b875834e6c8906e7eafdf178dabcc20"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "0c6a32c3cb8eccd7c5db8b82fed4868a7201e02eb7f9684291f861003c336d40",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "40eeae1a16e9cd8fb39414736cb651a740bffe783c6addc354d70e2605630bd5",
+        "editedUF2": "90c42b1dfbadec9ada8266b16dad6962a097983e1d63c4da7de2a37a1340f00e"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-fill",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 8,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "d22d8ab8e8035f9d8223b0610c9ced28d5d092fafb7033e319178e71d7bf6b0b"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "36cab49769aab3d3439037598cff62a658b4ad6215c3c03a5f80e7042d92bd69",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "82d8117339c5060ec3c65bf8550f4bd18d4f17cf817c981300c08c59a73637ee",
+        "editedUF2": "53abbf8d60dad632b3c61217b2698f48f11b6de763f1d860974405300c40cd33"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-capture",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 8,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "137773f70de773c2d12116c74e0fe8b0a4e07a2295fb89af3052582cd44db54e"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "dcf95a338e50039319b87f58bd128aa21dffb45811555d119570c6ee77111b51",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "d311c2e5bc44a0c4ddd8fc994f0b3e7541a4b4352ec1c57bf8178738848e2afc",
+        "editedUF2": "3e44dfbad8215229fb539c10ffa85c1b6733388bf0b5c366428f0114e4385b7b"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-wave",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 9,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "ee3eef3327f6458b52a3d948a78190ee5368267dae63931d8489d888ead3e045",
+        "pio": "5a5ae017d723fc540a9ada3e4d43a876472eba626022c3df7fdc2f2d757bc59f"
+      },
+      "editTarget": "pio",
+      "editedSourceSha256": "440b21d4015d17790f1eb6dddfbe3f07d031ff6a137e55f31d65a16f10cfee13",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "49e57cb0fdafe556fda9055ee77fba63ea367ab03c95b2416b0fdcbbfff3806e",
+        "editedUF2": "728d3a13520f77cd0c49a35873fc817827d5b4c3434912d6cb4201daff4c5a23"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-fifo",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 9,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "4c1a8abc935083bb42c554719ec9486f33921a7f7d8519dcaf35e4061c1ece96",
+        "pio": "2908de9b7b5b34f27c483df3f2caaa6540242ae8daf31dffd7ba51b7c090e7f3"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "19a9415fd480f3fcab8ddbb499ca53a5ea72fd488daf1cc97a5ec9e7baf251bc",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "a6d7ee43352ddf792da156360baddedb540d9aa5af433986ac07f5bb1ba1beb6",
+        "editedUF2": "aba3a24c86dac10c3edb99ea860da5d9577a4dde2c0d4169c8e88865c0dfecd7"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-input",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 9,
+      "profile": "shared",
+      "wiringRows": 4,
+      "starterHashes": {
+        "source": "18340dd1945f93b80a0bb70ffb74ef0f58550faef15129c3daee6ba91e464ee2",
+        "pio": "65315dd9c6ffbfbf0c086d01d95d2563e184979a253068fae04882f3d1266e1c"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "c413ab5640caad9f1d9c2bc40bdc74bcfac178231b824dec69cb5c06ce096dd7",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "16415917f09e80f24cf643d461d31fe0baca9568cba68c26e1e3c6d161adfb6c",
+        "editedUF2": "73549f63391a1c5ebed880f32beb5a3f0980708aa34fd30cc00d0114e5c36d56"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-mailbox",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 10,
+      "profile": "concurrency",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "49bb6c3b163ff76c5187f0a20f0587f6b1f00154785f1c57202f8af1f41e1536",
+        "assembly": "e01597d9800770769dde9248c638852b2b66fe7a3c4f3a9afec6143244aed43d"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "57bd28f00e1dd8a27b095785604ad42faca06ab128aae6cdea2cd02aa1541341",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "f671b467d6432145c1d08b474a6dba8e41692ef8defd40c1574ecbfd4dbab768",
+        "editedUF2": "ac65736e90ad9607f34cbcaa7985ec72c6290526803efb6281d107fa5bd27aa6"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-atomic",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 10,
+      "profile": "concurrency",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "23a2f491e835c539c446617fb43d0d10a9ac889379d6f4b34f76fa6283a1f27f",
+        "assembly": "0c3773dd1a9f998163920e5a24e0ccf27e6d1f0f6451edc109948f1ab53438c2"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "75bff8b07837f3f66a9e0a0506367e14eb4130b06b46f85c77b9fdf8528369d1",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "080344d0b9955bb2ef487697777240a4c69f4698435cb085b9509faf8e2e9862",
+        "editedUF2": "2e04fafdb0be2369d8f9ad8c0d4a91b36c5503609b1a135b68ea1275c59dbaef"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-reduce",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 10,
+      "profile": "concurrency",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "e02e45a6ae28caf0cdc185516a11c46f101d6113c97cc384b4c5a2fdb63d01d6",
+        "assembly": "e01597d9800770769dde9248c638852b2b66fe7a3c4f3a9afec6143244aed43d"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "a15978ee0fc90096b69d5f30f6258fe15bb76286a4e209f864f396021281bd9f",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "89f1dedd7d003879702a2ef8f56eceb302787ea2221056f357c69b3535b9bd5e",
+        "editedUF2": "9bc4d7d9808f69e040c03d6dd9adaaac3cb50d3861bc65eaea03c65aace00426"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "cooperative-ticks",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 11,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "8a45b57e6072e94729e0bd964bd810f9e84f165f4a03c4819051231c1eda39db"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "d18ed418d13382301cdc3cd348c16ef3e4a2320bbcea27e536377376e80aae95",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "62a745e35b020bb4e8636d004e8410a15139eb5c1a38fce83abb9f0470326a98",
+        "editedUF2": "d534c6d97d870bc6d680acec56a7a2c168b4691178220e695abe5634b456d781"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "deadline-budget",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 11,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "f1059b9323ded4385359bd78422e9fd395cdb1b1a3f20a9091ef4dca63266dab"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "132d0b318c444842865e2b9936709ed6004e8731bc20c4e487f977cbb571a8fa",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "da6c3106f00a60b9261655d0eaf89e9c5beaa65cc2cea3f1583018fa72bb4568",
+        "editedUF2": "03ca58c15386746e414dd59cf506b2bc817dc9025dcefa28617c46315dcef4d0"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "runtime-state",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 11,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "a8e623d966f0a0209bde5a4d74d67ecb58893625ebc021748bf276154b105ae3"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "c9c2e758cb3169019d83444ca2618d6baee127bc90d60de476611114d6a0b551",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "9e04e203aeef27f2ceebc3b0207b370d336c09132efa1c756e4ed9dc0b1920a5",
+        "editedUF2": "10c7203fa51dec189885005f5a1e2d217305ff04064e2e228a2cd7f592c67f56"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "fixed-point-filter",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 12,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "00590b54b686878acf6d2c2cac28f34d492316de2353c8ec3bfd1e7b5afe5b73"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "2105a34abd7694461482c54abd25b2deb0debd394c70ba638ea0a02c2749b0da",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "7d2a95eb34ff4488bb8ed9890166a5bde241eb2473b1349a526c97c3bc862ebd",
+        "editedUF2": "2f9bb9e068e7bdc0eba281fb109d239c4045f5f75611b6afae4a9e2a4ef37193"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "mixed-kernel",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 12,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "a704cbcb575bce6fc907b6d76a466e60b1a6467ee57c1914b3ad1de31cbebc31",
+        "assembly": "be09ff45a9b436caab23e6c1a669d4f2e11e60ddd3a139ddd1b91dc92cbe0112"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "caa0ad6668933ceee6c92bcf51ae26edff2b3097096259f77a382314fc00d864",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "16b828769bd4f3991134645faf3cb38f3fa6d7153d0b674df09a64a3870d1afa",
+        "editedUF2": "9afaea5612271c748eb5bc54607adb11b2864c73dcb980c2f256f18eb82a4a8b"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "audio-table",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 12,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "3d186c3bc94d4f8cc4c928d2d5615cf18e685eb0ef03644ddac8d2877a75715e"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "4ea9cfc0d2d9795a7e207f9e73cb305a6a4a77fef85ad604e8051b1c99637294",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "e2eebb55187ca9f35efaaa50e2464864d379f9eecc577002a6d77d69d980eec1",
+        "editedUF2": "5c5c65e467b6bb1793bb2de4180f9aca300cfc4f27942df87543c5e0832014d7"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-checksum",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 13,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "0f75ca835ccd483898319ef1e87059146ccded90fabe6d9c94bac8c336b108e7"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "1ed798a47162c825e85b7f0bf6038eca658d2b415ae2c6c74f67c04146867d9a",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "23b669d00083b074f64135d841e5e8748e830c61ccdb17c96b674f6f908f1eae",
+        "editedUF2": "ca0ee69c9ed54ce561821e9cc9d99d898dac957a594a32387462945bb2e705e3"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 13,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "b12405437884a5528c5beeeea36894d834301f2a050344eccc825cdc1e968128"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "501b9f3db8bb03a088bdb3f9caffa510968bc42acf4aa640753ad220ad60e6c4",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "972e4caaaf19331ff2da8190da4a889de76748b6b22c28400f64e23b0a373db4",
+        "editedUF2": "0ab038637fc0b47b296b036a25572913ded16c1f8a9122a5dd56b243b3d45089"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-stream",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 13,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "a902a95ad14aae13e81c206668ef8d392de9ac15aa2ccad522cc0c8a1788d980"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "c0c083f0506e2425d506160201a4879676375fb1b83c45110b1a6a80de2c8b15",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "08f501c4ea9ce090fe5ec57a14c866630f4ed7f70d7cffa29224990edd03c7fd",
+        "editedUF2": "4edff6969c979a672313b5a81889eff1c0d376a7f857407f26dda8e3cec6db7d"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-fix",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 13,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "ec81f0f602cef03173e758d737fc169c0467f2bf28ba3a13296a9354b8d8eabd"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "2eb769f144c7bdc2829a01cb3480b8ea4bade80699bb66f69953aa7e49935918",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "22b43ba00afa341df38e8c7086d90b35903338d2dd2a5295782450d3c96bdec5",
+        "editedUF2": "ab6bf0c64d6bcc20549e1d45b53f2c1dc5daec58d49c1374539c0c89f695dba1"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-utc",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 13,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "d812d9ead9e4be55adab5fb8254a1e7dee78914c58a101a4aba0fa39bee8849b"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "9c0a2510b1f7b812f94a99e686f727e7487eb57ec0a953f51230337c0e605e72",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "62d336848a7f3f5d96bef7b0560b2680d436fc6685f0bb39d713ba96b97c84db",
+        "editedUF2": "6103bd8508af88ceade67d6bc830268dab5fd1279868b66e0a163eacbe28d2f7"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-position",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 13,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "d88f05f521d95d9fbbb2e69f1ce53371548c7fe4b067b65ac0567c86f8db6602"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "af60ee240c1c140c64d7f30aac95fd523ba59a2d33d021c92364a4476edf20d3",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "8c92e4ef660d33c09118a2fd095b61c486818e798c2b4b8c089b104c3a42326d",
+        "editedUF2": "df8a6192bb40c2b52e26463c31442abbd98d01c05b14d988e096c83f4af8cb7e"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-attention",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 14,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "99aa5c1bfeb5e03cac41725bb078e0b969d6ffc4d426a448049c16feb6b5d7d4"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "a91365f71e4391b891105107e3424ae97aa3948b83f9d6df0ecf48f2058ac61f",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "698336c3ee6c8d78adc16866071fdf5232e078b69e673bfb20e1efe42d38e2e0",
+        "editedUF2": "48257a53d9a3166776cb4411d4d17fb6f7c209836cd5577b5bc84af6d9fd9f25"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-retry",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 14,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "25dc5612a24af934b77fa5f6ba6e7a43e8c6c2f5a96b5a67768a41ea539e5fa3"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "31a337e8c8ee70425197f862b77e2fddd00159a4c16762941b787082c97c5881",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "408b44d692759e196c90f3867ea06919890477aa7f303785f5f51e70bbb1a4d5",
+        "editedUF2": "9617962685a9d8517534d8e13f41586989f970b6c599d37d764073c7d79d53f0"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-timeout",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 14,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "ba31644c07980bd9b51e5086d12dd15cc2a4166f75d4b501be189c0e08513109"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "1a176b7da9f9cd86cf9a08440b33a2f1c98a3b3a3b34d5045fa0482bb6815761",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "81eb6ec9a8f4726dbe561db67269cba88d8480e3daf2047854f87b3ea62038bd",
+        "editedUF2": "31c5c5360ebb26a43c8a0f786415c206ff8a26e552112538c58ecdef6bdb272f"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "telemetry-auth",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 14,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "22d2b27d3060b8c1eb8e6e25d261c7cebef0857bd00fe147dcfee6368d56205d"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "0b1dae20369c628e8cdc802a4f7db6dbef57bd8b41ccd7b26fe09d1d39f1c520",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "e8d442ad0edd11d430895d84237e0cffc43d514b21272bade68ad0d1f7634011",
+        "editedUF2": "44264f5dbe90a295a07c54a75b16668f86e5dc2fe02f4b0ecbe3e16e4917450a"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "telemetry-interruption",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 14,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "832bb29f60049d64c9e42770d7df1ef2531e0cdd2fd77275bf6b081aea7a0eaa"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "1b6cd58ad366371231e548ed0d671367d3305af8669ac5f2a658b688f1c54efd",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "9223fa1e25c43a7e08fea933c3fe0357d293f3c75a5de8a3cc9b3ea81836423f",
+        "editedUF2": "82e4c89d4d239e4daafc6a4335bf2f1d9095354583d0a933253839c18e1c8969"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-buffer",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 15,
+      "profile": "analog",
+      "wiringRows": 9,
+      "starterHashes": {
+        "source": "2ea07fb224eebae1d15912de98ebcf0e86fc1aa8b2a3d0a871425930a3c461a4"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "5253b0ab080b6ec390ae3be072534b83ea519bfd1c09df88900b631f42b9356b",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "50985875f5946c9311a2da92501802fa972799d2ab122c26c564cdec04b295de",
+        "editedUF2": "dd7da1eb5662e28468c9ea5512f3bd86b85f40701a9ddb8a7f842a8e3cf7af81"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-poll",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 15,
+      "profile": "scope",
+      "wiringRows": 3,
+      "starterHashes": {
+        "source": "de5abf0f7bc01c040404b7ce3529bc6a3da16795db2c47d9371ed0d49babedef"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "517fef5984ce5dfb5f7ee29eb00836c9b96207ba1374c75af2fbb63c589a9698",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "da685bb60de7f4a56029c9e759d74adfbb857c233b912588bd6ebcffa2221748",
+        "editedUF2": "b97ec9c91dbcde992c7ef156ff969b7dc56e947de38ab56ecec837558c4f1ef2"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-dma",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 15,
+      "profile": "scope",
+      "wiringRows": 3,
+      "starterHashes": {
+        "source": "6807695fad7de889bdff0e4d3fb69684dd5c4235e5b63d10fd9278160bba790b"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "2a1af11444eff07fd6e0570eefe65a778141cdcd2054309b9a2e33d76f7df129",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "d43fc7377c363d57be5c6674652a2ed02f8b1995bcfea572b331cd0c4547f93e",
+        "editedUF2": "db7feb5022e9baded4c7d58ad30b15844878b64e5e297b792fd742ef58538876"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "synth-pwm",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 15,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "6a6d778712216b6e6820b12bc62c1385a052494789673ab5cbacba1d3f4b950b"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "cb3ba22ed3475c3ec2ae3a7034e5dd0eac0cb0abc5c8a7482fa64488455a5c4c",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "03fce8be494375c47d2c79a710c0eb75474893e680ccebe601820f572de0192f",
+        "editedUF2": "12ae57b6366cc70b0381e25f0de5f4639809162eb46ac2fe24fcb5be53675d07"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-sensor",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 15,
+      "profile": "serial",
+      "wiringRows": 5,
+      "starterHashes": {
+        "source": "91d9c03df59dd3abcaa243e5629ca2d0a23824e3ec0833bcdbbbce445653c707"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "f879cc2ba2e2cd1fa3e149965800f661fcbdd61d9fc24cce2d22ecce8e89a7be",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "7989a6f60ad556aeff4dc7b001a17d648ff6c16105037ba06b5e43f3466dd6b4",
+        "editedUF2": "040c3624e7593422f1f94264ed43d06803392bb67a7e321a865cf02302fd1628"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-storage",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 15,
+      "profile": "serial",
+      "wiringRows": 11,
+      "starterHashes": {
+        "source": "80c193fceaf084e41b31ae14fc021f4e39e926cfea83e7bc1fc8f54b61584d6e"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "e8c0767feb61524ba42c22e7ae6679b5be944bf5dd5e7077bf425429fd07582e",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "02360fb4dec945c4a19dcc735227078cc023491d7725b48969bdc43be01cd73d",
+        "editedUF2": "5927dee666fc83ecbcb72452d8f3e2c1d9fa37fa0ffec204c8c7f16fa5aa815f"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-location",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 15,
+      "profile": "replay",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "5e451701ce7f16eda4a5ff54296ad851576d45ac2a5426a820a2b3b5ffa1c3a9"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "b37eb9f16160950f81ae4c44b398ad4358c7e79a8605f6d6ccd47dbaa73171e1",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "b29f579fb8dbe8b5b5f1bad5dbaacf3530ef4d5282a1cf21e49070d3401fde9c",
+        "editedUF2": "28d6ea60a41950cbc8df8d17aedfb6118a115b3f129fcb33fdbd050957a84375"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-features",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 16,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "b50a79341ca8c8acfbecfa6ad68b1d09ecb4e68c410aa1e500842d25ddbab40d"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "c71d1102615266e8a664b2f9755445d2ffbe6e718daa17156481076c9dc3e28c",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "f00283c5dbcd84f30e7483aa4869fc5e56847191223759311ca3709fbdb29e5e",
+        "editedUF2": "2d1b74c136c759614e06574e563b5cada434a96c26c17e4b97b7e19793250aec"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-quantized",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 16,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "9041d07139384b8325fb3d3d713b837c269115712c17b6d12e611afe4d913101"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "8a23be9b8dc07c9b9763bf5cc3ecd286a45181da855cb0af55a84e8765ef2fa5",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "08c5d08e485183a98338f836381084f38b025d82fffe26e7e773fb27d7be16c0",
+        "editedUF2": "f553d63d923380e80dcc7fd439ccb65f7413d7ff351b8aa30d75afca95246b75"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-classifier",
+      "architecture": "RV32",
+      "kind": "canonical",
+      "module": 16,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "d70d31473a3dad10e65efa2a415f5bb8a5a4edba373fdec5d9c6d5ea8420ac5a"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "ffa083ff0cf15975997f0a1d73934ccab926bebd631d2b04935f22ba0cd5993f",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "ce5757e659d38cdb29f00af5ad1e25f9b982978e6eab002f314d69fee40294d6",
+        "editedUF2": "873e005fe3ff57d7b455b8945432d6e14457da01441a903495058b01f9eedae9"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-add",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "2fd7c3bdfe21e57cd3b8a24f1910a5718009d4c224c8a1bcaf934528f2bc4982"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "52ee7a9e36cabc0ec249de3a92ec349a66ed48772f101d14d08969f710792e4f",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "64d057e60c560650d177638ab9797d351271aedc2ce4dfea741844dbecf844da",
+        "editedUF2": "b07d5f11bf21af82fe81245502a6bf2dfca15ef10ebb5d253b4fecca83d82b6f"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-loop",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "2a02b74c583d9e60705b0bb81b1d49c696490c7dad0745866fb66eb436c6167f"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "7480621334a98c3cbc572989f008c1e25a23952b5f2b37aeaa1e47e2c7d4fbb4",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "6e18572d0d3fd503be93470c0ffc72757d4ba93c7cb9408754cbadd523384b6b",
+        "editedUF2": "fb36ee7ec579903a82b3f6a1f8debb9a17b3d00fa389f72c7235707f16247208"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-call",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "f4d4a5492e28c915cc743feeda4bff3a9097d0cfb6c242bb1b4bcdd4e725d014"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "703f3ba1d39cb569ed1613576799d274f45c0ae5bf796e8eddf89167071011f4",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "8215a1e3227b783bddbb0fa56defa0e7a4ceba4084b37efc6a3ac17fd14cc88f",
+        "editedUF2": "ebc89b739a7b9f5a1f1fd425aa40c9022fa5f5484342fe62d4e6cc70d62138f4"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-gpio",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "642972c4f2a9256a5c1e6f37febdccaf28fa221014cf66ebc522b6f1ba11bb46"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "1d25138522652b468aead29ae11dc6e54aba206bb8ea872d802c8e7fff95b168",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "7d5f7c67bdbc3dee7fcc1caf9acdd14b793a607602a2e082c9dbcb4e09e22908",
+        "editedUF2": "17c5ab15c26db55929bbd41899d6cd9babb0fd38eba1c46bc12f86bee3544d10"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-memory",
+      "architecture": "ARM",
+      "kind": "canonical",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "30c289094b9b5d21fc53628d2b5e3fec130f609c2d16a8a2a0264024d1620e3d"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "00b3b492452d06e74339de49e1f0f34febcf313b23f49e3ed1e39f36a5f32070",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "027b20734d579b8cf67b44d117d7bea9e8f06f91986133037e2e5be904fc63af",
+        "editedUF2": "9d5e208da814ab32c5f45e7bbbebff27e4cc3712fd9fb83261cf9b3ce4de69db"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:baseline",
+      "architecture": "RV32",
+      "kind": "standalone",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "764a946534e68820a04ff24f6a258df5807e0c13de1b1496fb8ee8d7d07b89f0"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "38471b4106308d625ea881575a16feccb949ab9938e7a4763ee27ed4f6c55263",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "bbb2582740ceeeb147bf2d159b404334ee1ba711610dff4fad1ae4c141229092",
+        "editedUF2": "2da6e2bd586e90591dea27d4e35e0125624732ea02e68bbb426bff804b33efe3"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:led",
+      "architecture": "RV32",
+      "kind": "standalone",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "7a23f89d0e5679c19a7245f41de873721c5be883f55ef19a0693252a80a829a1"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "ae7b809064640801152d4f2ce91cfc2cc76ef2aed64488a9516bdfbb5b0b8754",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "73eb3d4fe7be8b788c7b805cf01a789c4d3bc8bd063000d097fb963d7b1c0750",
+        "editedUF2": "46b341cb1563f88611d8a43728551a0dfb9437d80566b29d5e7076b8544be043"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:input",
+      "architecture": "RV32",
+      "kind": "standalone",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 4,
+      "starterHashes": {
+        "source": "6e6b220cea6092ca043d549f388beb53ec845b62c2fc9fafc777b4a6b5cf187b"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "492defed214d073b21065b296254a565b27abec9a2b4b87c21bf1569d34431f2",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "025b187e30bc4495665bdb0e67a51b2cb6440f3caf6ad0f152beb1ac270da778",
+        "editedUF2": "1389416d1889bf8ab15445fdebc49720e7d4eb6406c5f4d8db7b339526c1987d"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:timer",
+      "architecture": "RV32",
+      "kind": "standalone",
+      "module": null,
+      "profile": "shared",
+      "wiringRows": 0,
+      "starterHashes": {
+        "source": "3be24605e06946b5bcdda8aec1e6856399e15745259b2bfdf1d13c9fc3b39486"
+      },
+      "editTarget": "source",
+      "editedSourceSha256": "b7f94e71586435f5d73bc23b665554db813f6dcb353fa81ac6355b2f2374198f",
+      "browserContextOfflineEvidence": {
+        "starterUF2": "901c50fa374e507e8a15a9a19b8f9b7a23b50065b0856251c0aa985201c929e1",
+        "editedUF2": "085afd8eeead32724f6b15f93c1178be08c9caaa9c508353ac482402f7329be5"
+      },
+      "physicalBoardTested": false
+    }
+  ]
+}

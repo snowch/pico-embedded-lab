@@ -1,0 +1,46 @@
+{
+  "commit": "32122bcbf8b85717381518d62186328558bf1ae0",
+  "workflowRun": 47196480137,
+  "browserArtifact": 15771051891,
+  "nativeArtifact": 15770507271,
+  "browserStats": {
+    "total": 148,
+    "expected": 124,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 24,
+    "ok": true
+  },
+  "offlineScope": "Chromium context offline; independent origin-denial not established for this historical run",
+  "physicalBoardTested": false,
+  "files": {
+    "arm-native-results.json": {
+      "sha256": "0cf7c1064360aad3ad8c2f83dc7c149e09cdd4319d7f849a33427797b40914d3",
+      "records": 10
+    },
+    "assembly-candidate-results.json": {
+      "sha256": "f7ecbadee3ba06cb52d564a0254767ded84103947f64531580ed06496e4c79b0",
+      "records": 18
+    },
+    "candidate-results.json": {
+      "sha256": "60ddac36f9200252d60fc6b1440cc2783b98e32695fbe91a046d717d05f4f08f",
+      "records": 136
+    },
+    "course-layout-audit.json": {
+      "sha256": "00330f37f45a9552f2d490c132e3533778f6aa38c023705595864acd984e6577",
+      "records": 624
+    },
+    "course-native-results.json": {
+      "sha256": "8e3a5f69ef4346b8a9d3594ab67f0ce7c909a3a506de2d04d5607ff342e368ad",
+      "records": 136
+    },
+    "offline-source-diagnostics.json": {
+      "sha256": "6926d38a3712d911c02430301c977e8cff57a83cc78ab5798d4977b2ad01eb65",
+      "records": 308
+    },
+    "offline-starter-challenge-matrix.json": {
+      "sha256": "b792b890ab28cc56ab09b569eeb7c6ae60dd81cf7617aec085b801fe5fb6f6bf",
+      "records": 77
+    }
+  }
+}

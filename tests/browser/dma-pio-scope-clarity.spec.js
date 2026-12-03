@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {dmaPioScopeNotes} from '../../site/course/dma-pio-scope-notes.mjs';
 import {lessons} from '../../site/course/lessons.mjs';
@@ -18,17 +18,17 @@ const cases={
   'scope-poll':{'Returned span in counts':['3000','3000'],'Captured samples':['32','32'],'Programmed interval (model ticks)':['250','500']},
   'scope-dma':{'DMA word transfers':['32','32'],'Captured samples':['32','32'],'Returned span in counts':['3000','3000']}
 };
-test('fresh DMA, PIO, dual-core and scope learner navigates and edits twelve labs offline',async({page,context},info)=>{
+test('fresh DMA, PIO, dual-core and scope learner navigates and edits twelve labs offline',async({page,context,originGate},info)=>{
   test.setTimeout(300000);
   const remote=[];
   page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))remote.push(r.url());});
-  await page.goto('/course/?lab=dma-copy');
+  await page.goto(originGate.url('/course/?lab=dma-copy'));
   await page.getByRole('button',{name:'App status and offline access'}).click();
   await page.getByRole('button',{name:'Prepare offline use'}).click();
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
   await page.locator('#offline-dialog').getByRole('button',{name:'Close'}).click();
-  await context.setOffline(true);await page.reload();
+  originGate.deny();await context.setOffline(true);await page.reload();
   const select=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),check=page.getByRole('button',{name:'Check challenge'}),guide=page.locator('#foundation-guide'),scope=page.locator('#scope-model');
   const metric=label=>page.locator('#reference-results dt').filter({hasText:label}).locator('..').locator('dd').first();
   const records=[];
@@ -115,6 +115,6 @@ test('fresh DMA, PIO, dual-core and scope learner navigates and edits twelve lab
   });
   expect(records).toHaveLength(12);expect(remote).toEqual([]);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
-  await info.attach('dma-pio-scope-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});
+  await info.attach('dma-pio-scope-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);
 });

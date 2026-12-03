@@ -42,6 +42,8 @@ GNSS is receive-only in the proposed exercises; external modules are not built i
 
 ## Technical milestones and acceptance gates
 
+These are intended objectives, not current full-chip support. See the [exact-main acceptance reconciliation (#60)](roadmap-acceptance-audit.md) for verified subsets, remaining software/owner decisions and physical-only gaps. Owner sequencing #27 supersedes the original hardware-before-material ordering: reviewed software previews first, actual connected-board testing last.
+
 1. **Current:** real RV32I assembler/linker in WebAssembly, SRAM ELF load, actual integer execution, SIO outputs and input model, bounded step/run, trace and LED. This is a functional post-setup slice, not full hardware.
 2. Pin and validate the shared build worker and toolchain; reuse editor/runner conventions, mobile layout, independent browser tests and source provenance from RISC-V Assembly Lab.
 3. Implement real RP2350 peripheral register map for resets, clock tree, IO_BANK0, PADS_BANK0, SIO and timers, with reset values and deterministic virtual inputs. Add explicit unimplemented-register failures. Differential tests against SDK and physical board.

@@ -97,3 +97,23 @@ test('typed scalar formatting preserves raw unsigned bit pattern and negative si
   assert.match(referenceState({pc:0x20000008,steps:2000}),/Paused at the model hold loop/);
   assert.match(referenceState({pc:0x20000004,steps:1},'fault'),/stopped on a fault/);
 });
+
+test('step/budget observations do not present incomplete returns, flags or final registers as completed outcomes',async()=>{
+  const {displayReferenceValues}=await import('../site/course/reference-design.mjs');
+  const {armDesigns}=await import('../site/shared/assembly-designs.mjs');
+  const s={returned:false,pc:0x20000000,steps:0,observed:{result:0},reg:Array(16).fill(0)};
+  s.reg[13]=0x20082000;s.reg[14]=0x20000009;
+  assert.deepEqual(displayReferenceValues(armDesigns['arm-call'],s),[
+    {label:'Current result register (not completed)',value:'0'},
+    {label:'Current stack pointer',value:'0x20082000'},
+    {label:'Current link register',value:'0x20000009'}
+  ]);
+  assert.deepEqual(displayReferenceValues(referenceDesigns['mixed-kernel'],s),[
+    {label:'Comparison not yet complete',value:'—'},
+    {label:'Current result register (not completed)',value:'0'}
+  ]);
+  const complete={...s,returned:true,observed:{result:1}};
+  assert.deepEqual(displayReferenceValues(referenceDesigns['mixed-kernel'],complete),[
+    {label:'Computed equality flag',value:'True (1)'},{label:'Returned flag',value:'1'}
+  ]);
+});

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {gpioEventNotes} from '../../site/course/gpio-event-notes.mjs';
 import {lessons} from '../../site/course/lessons.mjs';
@@ -13,17 +13,17 @@ const cases={
   'debounce-fixture':{field:'Accepted transition count',starter:'2',edit:'6'},
   'machine-timer-irq':{field:'Returned integer',starter:'1',edit:'2'}
 };
-test('fresh Module 2/3 learner predicts, observes and edits all seven labs offline',async({page,context},info)=>{
+test('fresh Module 2/3 learner predicts, observes and edits all seven labs offline',async({page,context,originGate},info)=>{
   test.setTimeout(180000);
   const remote=[];
   page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))remote.push(r.url());});
-  await page.goto('/course/?lab=pad-isolation');
+  await page.goto(originGate.url('/course/?lab=pad-isolation'));
   await page.getByRole('button',{name:'App status and offline access'}).click();
   await page.getByRole('button',{name:'Prepare offline use'}).click();
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
   await page.locator('#offline-dialog').getByRole('button',{name:'Close'}).click();
-  await context.setOffline(true);await page.reload();
+  originGate.deny();await context.setOffline(true);await page.reload();
   const select=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),check=page.getByRole('button',{name:'Check challenge'}),guide=page.locator('#foundation-guide');
   const metric=label=>page.locator('#reference-results dt').filter({hasText:label}).locator('..').locator('dd').first();
   const records=[];
@@ -78,6 +78,6 @@ test('fresh Module 2/3 learner predicts, observes and edits all seven labs offli
   });
   expect(records).toHaveLength(7);expect(remote).toEqual([]);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
-  await info.attach('gpio-event-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});
+  await info.attach('gpio-event-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);
 });
