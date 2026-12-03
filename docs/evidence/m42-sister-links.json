@@ -1,0 +1,50 @@
+{
+  "checkedUtc": "2026-12-03T03:43:00Z",
+  "links": [
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/",
+      "status": 200,
+      "title": "Course · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/meet-the-machine/",
+      "status": 200,
+      "title": "Meet the machine · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/fetch-to-next-pc/",
+      "status": 200,
+      "title": "From instruction fetch to the next PC · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/leaf-call/",
+      "status": 200,
+      "title": "Call and return from a leaf function · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/argument-return-convention/",
+      "status": 200,
+      "title": "Agree on argument and return registers · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/stack-frame/",
+      "status": 200,
+      "title": "Allocate a stack frame and save return bytes · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/pseudo-instructions-and-linking/",
+      "status": 200,
+      "title": "From pseudo-instruction to linked machine code · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/linker-scripts-placement/",
+      "status": 200,
+      "title": "Linker scripts and memory placement · RISC-V Assembly Lab"
+    },
+    {
+      "url": "https://snowch.github.io/riscv-assembly-lab/lessons/c-assembly-interoperability/",
+      "status": 200,
+      "title": "Call assembly from C, and C from assembly · RISC-V Assembly Lab"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ const entries=(list,category,route,param='lab')=>list.map(l=>({...l,key:category
 export const rvEntries=entries(lessons,'rv','course/');
 export const armEntries=entries(armLessons,'arm','arm/');
 export const baselineEntries=entries([{id:'baseline',title:'Light an LED using CPU instructions'},{id:'led',title:'GPIO mux and pad'},{id:'input',title:'GPIO3 button'},{id:'timer',title:'Timer polling'}],'baseline','assembly/','profile');
-export const groups=[...modules.map((name,i)=>({name:(i+1)+'. '+name,items:rvEntries.filter(l=>l.module===i+1)})),{name:'ARM comparisons',items:armEntries},{name:'Assembly experiments',items:baselineEntries}];
+export const groups=[...modules.map((name,i)=>({name:i+'. '+name,items:rvEntries.filter(l=>l.module===i)})),{name:'ARM comparisons',items:armEntries},{name:'Assembly experiments',items:baselineEntries}];
 const total=groups.reduce((n,g)=>n+g.items.length,0);
 function el(tag,props={},text=''){let x=document.createElement(tag);Object.assign(x,props);x.textContent=text;return x;}
 export function buildOutline(host,{current=null,onSelect=null,openFirst=false}={}){
@@ -20,7 +20,7 @@ export function buildOutline(host,{current=null,onSelect=null,openFirst=false}={
     arrow.insertAdjacentHTML('beforeend',icon('expand_more'));sum.append(el('span',{},g.name),arrow);
     const ul=el('ul',{className:'module-links'});
     for(const l of g.items){
-      const li=el('li'),a=el('a',{href:l.url},l.title);a.dataset.entry=l.key;
+      const li=el('li'),a=el('a',{href:l.url},l.module!==undefined?l.module+'.'+(g.items.indexOf(l)+1)+' · '+l.title:l.title);a.dataset.entry=l.key;
       if(l.key===current)a.setAttribute('aria-current','page');
       if(state.has(l.key)){const m=el('span',{className:'completion-mark'});m.innerHTML=icon('check');m.setAttribute('aria-label','Completed');a.append(m);}
       if(onSelect)a.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0&&onSelect(l)){e.preventDefault();}});
@@ -59,7 +59,7 @@ export function createLessonChrome({list,current,onSelect,host,before,footer,sel
   function refresh(id){
     active=id;const l=get(),i=list.indexOf(l),g=groups.find(x=>x.items.some(x=>x.key===l.key));
     progress.textContent=progressText();
-    crumb.replaceChildren(el('a',{href:root.href},'Course home'),document.createTextNode(' / '+g.name+' / Lesson '+(g.items.indexOf(l)+1)+' of '+g.items.length));
+    crumb.replaceChildren(el('a',{href:root.href},'Course home'),document.createTextNode(' / '+g.name+' / '+(l.module!==undefined?l.module+'.'+(g.items.indexOf(l)+1)+' · ':'')+'Lesson '+(g.items.indexOf(l)+1)+' of '+g.items.length));
     input.value=getPrediction(l.key);
     const done=completed().has(l.key);complete.textContent=done?'Completed · mark incomplete':'Mark lesson complete';complete.setAttribute('aria-pressed',String(done));
     cards.replaceChildren();

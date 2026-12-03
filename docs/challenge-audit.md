@@ -14,3 +14,7 @@ The source review started from deployed main `fb8a2b4b34a4e76e044931062a84bdc5c2
 The preserved [592 configuration geometry evidence](evidence/main-visual-10852c2.json) belongs to merged main `10852c24a4e2879e05e7713c5dddbf52ec2fa34e`, before this change. The persistent Playwright matrix repeats these checks for the home and all 73 screens across 320, 390, 820 and 1440 CSS px, both light/dark, now with challenge hints expanded. Screenshot and JSON attachments are CI evidence. The all-course cold offline test now reads the visible hint, edits the real editor, verifies stale assessment and executes the changed program, then builds a separate physical candidate. Representative learner tests cover navigation, draft preservation, failed/successful assessment, PIO and Thumb editing, and manual assembly guidance.
 
 These are source, browser layout and software execution checks, not an assertion of pedagogical effectiveness, complete accessibility, calibrated simulation, or observed physical Pico 2 behavior. Connected-board testing remains NOT TESTED/final under #24.
+
+## #42 follow-up
+
+Historic evidence above remains tied to its exact source commit. The [expanded 77-action source audit](evidence/challenge-source-audit-m42.json) records the proposed foundation starter source hashes and named observations. The persistent regression now covers 77 offline pairs and 624 layout configurations.

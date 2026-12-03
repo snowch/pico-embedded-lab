@@ -5,7 +5,7 @@ import {advanced} from './lessons/advanced.mjs';
 import {scopeLessons} from './lessons/scope.mjs';
 import {communications} from './lessons/communications.mjs';
 export const modules=[
-  'Source to silicon','Digital I/O','Time and events','Analogue inputs','Output control',
+  'Boot and startup','Source to silicon','Digital I/O','Time and events','Analogue inputs','Output control',
   'Wired interfaces','Memory and storage','DMA','PIO','Multicore','Embedded runtimes',
   'Performance','GNSS','Cellular and telemetry','Systems integration','Embedded AI'
 ];

@@ -3,7 +3,7 @@ import {observe} from './lessons.mjs';
 let machine;
 export function snapshot(m){
   const d=m.bus.devices,p=m.bus.advanced.pio;
-  return {words:m.readInspectedWords(),pins:Object.fromEntries([3,25].map(pin=>[pin,m.bus.pin(pin)])),traps:m.traps.map(t=>({...t})),scopeCapture:m.scopeCapture?.(),observed:observe(m),steps:m.steps,core1Steps:m.core1Steps,pc:m.pc,
+  return {entry:m.entry,entrySp:m.entrySp,first:m.first,last:m.last,minSp:m.minSp,entryWords:m.entryWords,returned:m.holdAddress!==null&&m.pc===m.holdAddress,words:m.readInspectedWords(),pins:Object.fromEntries([3,25].map(pin=>[pin,m.bus.pin(pin)])),traps:m.traps.map(t=>({...t})),scopeCapture:m.scopeCapture?.(),observed:observe(m),steps:m.steps,core1Steps:m.core1Steps,pc:m.pc,
     reg:Array.from(m.reg),reg1:m.reg1?Array.from(m.reg1):null,cpu1:m.cpu1?{PC:m.cpu1.PC}:null,
     trace:m.trace.map(t=>({...t})),bus:{ticks:m.bus.ticks,
       devices:{uart:{rxRemaining:d.uart.rx.length},i2c:{tar:d.i2c.tar},modem:{commands:[...d.modem.commands],telemetry:[...d.modem.telemetry]},pwm:Array.from({length:5},(_,i)=>({top:d.pwm[i].top,cc:d.pwm[i].cc,history:i===4?[...d.pwm[4].history]:[]}))},

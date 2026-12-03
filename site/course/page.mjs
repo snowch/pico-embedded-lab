@@ -1,3 +1,4 @@
+import {renderFoundation,renderFoundationArtifacts,foundationIds} from './foundation-info.mjs';
 import {challengeGuide,renderChallenge,assessmentState} from '../shared/challenge-flow.mjs';
 import {referenceFor,renderReferenceConcept,renderReferenceResult} from './reference-design.mjs';
 import {createLessonChrome,rvEntries} from '../shared/outline.mjs';
@@ -6,14 +7,14 @@ import {parseSerialCapture} from './scope-data.mjs';
 import {lessons,modules,matches} from './lessons.mjs';
 import {renderHardware} from './hardware.mjs';
 import {parseProject,serializeProject} from './project.mjs';
-import {startup} from './build-c.mjs';
+import {startupFor,modelLinker} from './build-c.mjs';
 const $=id=>document.getElementById(id),source=$('source'),assembly=$('assembly'),pio=$('pio');
 let lesson=lessons[0],reference=referenceFor(lessons[0].id),machine=null,worker=null,runner=null,busy=false,timeout=null,runTimeout=null,generation=0,fault=false,urls=[];
 let chrome,stale=false;const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
 const status=t=>{$('status').textContent=t;};
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
-function clearArtifacts(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('artifact-panel').hidden=true;$('physical-artifacts').hidden=true;$('pio-artifacts').hidden=true;$('pio-inspection').hidden=true;for(const id of ['object','elf','source-download','pio-download','pio-header','physical-uf2','physical-elf','physical-source','physical-object','physical-companion'])$(id).removeAttribute('href');}
+function clearArtifacts(){renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,null);renderFoundationArtifacts($('physical-build-evidence'),lesson.id,null,true);urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('artifact-panel').hidden=true;$('physical-artifacts').hidden=true;$('pio-artifacts').hidden=true;$('pio-inspection').hidden=true;for(const id of ['object','elf','source-download','pio-download','pio-header','physical-uf2','physical-elf','physical-source','physical-object','physical-companion','physical-linker-download','model-linker-download','assembly-source-download','assembly-object-download'])$(id).removeAttribute('href');}
 function clear(){generation++;stop();runner?.terminate();clearTimeout(runTimeout);runner=null;busy=false;machine=null;fault=false;clearArtifacts();$('diagnostics').hidden=true;$('diagnostics').textContent='';$('feedback').textContent='';render();}
 function render(){
   const m=machine,o=m?.observed;
@@ -38,8 +39,8 @@ function render(){
   $('registers').textContent=m?['PC '+hex(m.pc),...Array.from(m.reg,(r,i)=>'x'+String(i).padStart(2,'0')+' '+hex(r))].join('\n'):'Not built';
   $('trace').textContent=m?.trace.length?m.trace.map(t=>hex(t.pc)+' · '+hex(t.address)+' = '+hex(t.value)+'\n  '+t.field+' → '+hex(t.result)).join('\n'):'No writes yet';
   $('step').disabled=$('run').disabled=!m||!!worker||busy||fault;
-  $('check').disabled=!m||!!worker||busy||fault||stale||m.pc!==0x20000008;
-  $('check-state').textContent=assessmentState({machine:m,building:!!worker,busy,fault,stale,returned:m?.pc===0x20000008});
+  $('check').disabled=!m||!!worker||busy||fault||stale||!m.returned;
+  $('check-state').textContent=assessmentState({machine:m,building:!!worker,busy,fault,stale,returned:m?.returned});
 }
 function execute(count){
   if(!machine||fault||!runner||busy)return;
@@ -68,7 +69,7 @@ function launchModel(data,revision,run){
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
 function start(run,physical=false){
   stale=false;clear();const revision=generation, text=source.value, asm=assembly.value,pioSource=pio.value;
-  status(physical?'Building SDK-backed candidate UF2 in WebAssembly…':'Compiling C with TinyCC and GNU tools in WebAssembly…');
+  status(physical?'Building SDK-backed candidate UF2 in WebAssembly…':lesson.language==='assembly'?'Assembling and linking in WebAssembly…':'Compiling C with TinyCC and GNU tools in WebAssembly…');
   const w=new Worker('./build-worker.js');worker=w;$('cancel').disabled=false;render();
   const failure=msg=>{if(worker!==w)return;stop();status('Build failed.');$('diagnostics').textContent=msg;$('diagnostics').hidden=false;render();};
   timeout=setTimeout(()=>failure('Build timed out.'),30000);
@@ -79,12 +80,19 @@ function start(run,physical=false){
     stop();
     try{
       if(physical){
+        download('physical-linker-download',data.linkerScript,'text/plain');renderFoundationArtifacts($('physical-build-evidence'),lesson.id,data,true);
         download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',data.fullSource,'text/plain');
         $('physical-companion').hidden=!data.physicalAssembly;if(data.physicalAssembly)download('physical-companion',data.physicalAssembly,'text/plain');
         $('physical-inspection').textContent=data.inspection;$('physical-artifacts').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
         status('Physical-target candidate built. Connected-board execution unverified.');render();return;
       }
       download('object',data.object,'application/octet-stream');download('elf',data.elf,'application/octet-stream');download('source-download',text,'text/plain');
+      $('source-download').download=lesson.language==='assembly'?'program.S':'program.c';
+      download('model-linker-download',data.linkerScript,'text/plain');
+      $('assembly-source-download').hidden=!data.startupSource;$('assembly-object-download').hidden=!data.assemblyObject;
+      if(data.startupSource)download('assembly-source-download',data.startupSource,'text/plain');
+      if(data.assemblyObject)download('assembly-object-download',data.assemblyObject,'application/octet-stream');
+      renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,data);
       if(data.pio){
         download('pio-download',pioSource,'text/plain');download('pio-header',data.pio.header,'text/plain');
         $('pio-artifacts').hidden=false;$('pio-inspection').hidden=false;
@@ -104,6 +112,12 @@ function select(id,initial=false){
   if(!initial)save();stale=false;clear();lesson=next;reference=referenceFor(next.id);
   let draft=drafts.get(id);if(!draft)try{draft=JSON.parse(localStorage.getItem('pico-course:'+id));}catch{}
   source.value=typeof draft?.source==='string'?draft.source:lesson.source;
+  $('source-label').textContent=lesson.language==='assembly'?'Editable RISC-V assembly':'Editable C program';
+  source.dispatchEvent(new CustomEvent('pico-editor-language',{detail:$('source-label').textContent}));
+  $('startup').textContent=startupFor(id)||'The actual _start and hold are in your editable assembly above.';
+  $('startup-comment').textContent=id==='boot-first'?'No hidden startup is linked in this assembly-only model lab. The learner source provides the actual ELF entry and hold.':id==='boot-stack'?'The actual model entry initializes sp, calls main and holds its return in a0. The stub and byte helpers are linked, not a bootloader or the physical SDK startup.':'The actual assembly stub calls main, keeps its return in a0 and provides freestanding byte helpers. The model supplies the initial stack pointer; this is not SDK startup or boot ROM.';
+  $('model-linker').textContent=modelLinker;
+
   assembly.value=typeof draft?.assembly==='string'?draft.assembly:lesson.assembly??'';
   pio.value=typeof draft?.pio==='string'?draft.pio:lesson.pio??'';
   $('pio-panel').hidden=!lesson.pio;$('advanced-panel').hidden=lesson.module<8&&!lesson.machine;$('assembly-panel').hidden=!lesson.assembly;$('input-panel').hidden=!lesson.input;
@@ -127,7 +141,7 @@ function select(id,initial=false){
   (reference?$('challenge-after'):$('challenge-anchor')).append($('challenge'));
   $('technical-inspection').open=!reference||!!reference.trace;
   $('support-details').open=!reference;
-  renderReferenceConcept($('reference-concept'),reference);
+  renderReferenceConcept($('reference-concept'),reference);renderFoundation($('foundation-guide'),id);
   renderReferenceResult($('reference-results'),$('reference-why'),reference,null);
   if(lesson.scope){
     $('scope-path').textContent=lesson.id==='scope-poll'?'Synthetic generator → ADC0 → CPU timer-paced reads → SRAM → trigger and plot':'Synthetic generator → ADC0 → 8-word FIFO → DREQ_ADC → DMA channel 0 → SRAM → CPU trigger and plot';
@@ -137,7 +151,7 @@ function select(id,initial=false){
   }
   $('fixture-detail').textContent=lesson.fixture?'Synthetic input fixture: '+JSON.stringify(lesson.fixture):'Default deterministic device fixture; no live external hardware.';
   $('input').value=['high','low'].includes(draft?.input)?draft.input:lesson.inputLevel?'high':'low';
-  $('lesson').value=id;$('module').textContent='Module '+lesson.module+' · '+modules[lesson.module-1];
+  $('lesson').value=id;$('module').textContent='Module '+lesson.module+' · '+modules[lesson.module];
   $('lesson-title').textContent=lesson.title;renderHardware($('hardware'),lesson.hardware);$('physical-build').hidden=lesson.hardware.profile==='none';$('outcome').textContent=lesson.outcome;
   $('explanation').textContent=lesson.explanation;renderChallenge($('challenge'),challengeGuide(lesson));
   $('prev').disabled=lessons.indexOf(lesson)===0;$('next').disabled=lessons.indexOf(lesson)===lessons.length-1;
@@ -146,9 +160,9 @@ function select(id,initial=false){
   status('Ready to compile locally.');
 }
 for(let i=0;i<modules.length;i++){
-  const group=lessons.filter(l=>l.module===i+1);
+  const group=lessons.filter(l=>l.module===i);
   if(!group.length)continue;
-  const optgroup=document.createElement('optgroup');optgroup.label=(i+1)+'. '+modules[i];$('lesson').append(optgroup);
+  const optgroup=document.createElement('optgroup');optgroup.label=i+'. '+modules[i];$('lesson').append(optgroup);
   for(const l of group)optgroup.append(new Option(l.title,l.id));
 }
 $('lesson').onchange=()=>select($('lesson').value);
@@ -171,7 +185,7 @@ $('scope-import').onclick=()=>{
 $('check').onclick=()=>{
   const actual=machine.observed, expected=lesson.challenge.expect;
   // All initial lessons return to the real model-entry hold loop.
-  if(machine.pc!==0x20000008){$('feedback').textContent='The program has not returned to the hold loop. Run more instructions before checking.';return;}
+  if(!machine.returned){$('feedback').textContent='The program has not returned to the hold loop. Run more instructions before checking.';return;}
   $('feedback').textContent=matches(actual,expected)?'Challenge passed: executed state matches the requested observation.':
     'Not yet. Observed '+Object.keys(expected).map(k=>k+'='+actual[k]).join(', ')+'. Change the program and rebuild.';
 };
@@ -193,7 +207,7 @@ $('import-project').onchange=async()=>{
   }catch(e){$('project-status').textContent='Import failed: '+e.message;}
   finally{$('import-project').value='';}
 };
-$('startup').textContent=startup;
+
 chrome=createLessonChrome({list:rvEntries,current:lesson.id,onSelect:select,host:document.querySelector('main .eyebrow'),before:document.querySelector('label[for=source]'),footer:document.querySelector('footer'),select:$('lesson')});
 
 window.addEventListener('pagehide',()=>{save();stop();runner?.terminate();clearArtifacts();});

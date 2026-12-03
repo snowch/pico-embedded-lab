@@ -99,3 +99,7 @@ and integer accumulator) can show negative decimal values without changing
 the executed program. Build-entry/step/bounded-run/hold/fault states are
 labeled as paused or faulted, with in-flight requests distinguished from
 the last available snapshot. No hardware qualification change.
+
+### Module 0 foundations (#42)
+
+The course now starts at Boot and startup (module zero), with the seven practical topics described in [the foundational plan](boot-and-startup.md). Existing IDs and progress keys stay stable. A shared editor can switch between actual assembly and C syntax/accessible labels without changing a saved draft; the related assembly and Thumb comparisons are linked from the foundation sequence. The full layout and offline matrices expand to 77 experiments plus home (624 width/theme configurations). Actual build metadata and model entry observations accompany explanatory boot/section diagrams; no physical boot trace is simulated.

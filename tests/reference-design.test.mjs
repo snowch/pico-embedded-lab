@@ -5,7 +5,7 @@ import {lessons} from '../site/course/lessons.mjs';
 import {buildCourse} from './c-fixture.mjs';
 import {snapshot} from '../site/course/run-worker.mjs';
 test('authored reference diagrams are specific, complete and have distinct stages',()=>{
-  assert.equal(Object.keys(referenceDesigns).length,64);
+  assert.equal(Object.keys(referenceDesigns).length,68);
   for(const [id,d] of Object.entries(referenceDesigns)){
     assert.ok(lessons.some(l=>l.id===id),id);
     assert.ok(d.question&&d.prepared&&d.why&&d.stages.length>=3&&d.metrics.length>=1,id);
@@ -15,7 +15,7 @@ test('authored reference diagrams are specific, complete and have distinct stage
 });
 async function run(id,change=s=>s){
   const l=lessons.find(x=>x.id===id),d=referenceDesigns[id];
-  const {machine}=await buildCourse(change(l.source),l.assembly,l.pio,{...l.machine,inspectWords:d.words??[]});
+  const {machine}=await buildCourse(change(l.source),l.assembly,l.pio,{...l.machine,inspectWords:d.words??[]},l.id);
   machine.bus.devices.configure(l.fixture);machine.setInput(3,l.inputLevel??false);machine.run(l.budget??2000);
   return {machine,values:referenceValues(d,snapshot(machine))};
 }

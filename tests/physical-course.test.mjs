@@ -8,6 +8,7 @@ import createPio from '../site/vendor/pioasm/pioasm.mjs';
 import createTcc from '../site/vendor/compiler/tcc-rv32.mjs';
 import {buildPhysicalC,physicalSource} from '../site/course/build-physical.mjs';
 import {lessons} from '../site/course/lessons.mjs';
+import {elfFacts,uf2Facts} from '../site/course/foundation-info.mjs';
 const tools={...factories,c:createTcc,pio:createPio,objdump:await tool('objdump')};
 const read=n=>readFile(new URL('../site/vendor/'+n,import.meta.url));
 const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString(),extendedRuntime:await read('pico2-extended/runtime.o'),extendedScript:(await read('pico2-extended/runtime.ld')).toString()};
@@ -22,6 +23,17 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))test('actual physi
     const u=new DataView(x.firmware.buffer,x.firmware.byteOffset,x.firmware.byteLength);
     assert.equal(u.getUint32(0,true),0x0a324655);assert.equal(x.firmware.length%512,0);
     assert.match(x.fullSource,/unsigned result=\(unsigned\)lab_main\(\)/);
+    if(['boot-first','boot-stack','sections-layout','uf2-transfer'].includes(l.id)){
+      const f=elfFacts(x.elf),u=uf2Facts(x.firmware);
+      assert.ok(f.sections.some(s=>s.address>=0x10000000&&s.address<0x10400000));
+      assert.ok(u.families.includes(0xe48bff5a));assert.ok(u.firstFlash>=0x10000000);
+      assert.ok(x.linkerScript.includes('FLASH'));
+      if(l.id==='boot-first'){
+        assert.match(x.physicalAssembly,/boot_first:/);assert.match(x.inspection,/<boot_first>:/);
+        assert.doesNotMatch(x.physicalAssembly,/_start:|j hold/);
+      }
+      if(l.id==='boot-stack')assert.doesNotMatch(x.fullSource,/lui sp/);
+    }
   }
 });
 for(const id of serialProfiles)test('physical transport source and actual changed UF2 '+id,async()=>{

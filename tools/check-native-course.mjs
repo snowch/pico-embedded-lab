@@ -3,10 +3,9 @@
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
-import {startup} from '../site/course/build-c.mjs';
+import {startupFor,modelLinker} from '../site/course/build-c.mjs';
 import {pioHeader} from '../site/course/build-pio.mjs';
 import {compileC} from '../tests/c-fixture.mjs';
-import {script} from '../site/assemble.mjs';
 import {BoardMachine} from '../site/board-machine.mjs';
 import {lessons,observe,matches} from '../site/course/lessons.mjs';
 const native=resolve(process.env.PICO_NATIVE_TOOLS??'.native-tools');
@@ -17,7 +16,7 @@ const as=join(native,'bin','riscv32-pico-elf-as');
 const ld=join(native,'bin','riscv32-pico-elf-ld');
 const args=['-march=rv32imac_zicsr','-mabi=ilp32','-mno-relax'];
 const file=n=>join(dir,n);
-await writeFile(file('model.ld'),script.replace('ENTRY(main)','ENTRY(_start)'));
+await writeFile(file('model.ld'),modelLinker);
 const records=[];
 const piosdk=resolve('.reference-sdk/tools/pioasm');
 if(lessons.some(l=>l.pio)){
@@ -36,11 +35,14 @@ for(const l of lessons){
       const wasm=await compileC(source,l.assembly,pio);
       if(wasm.pio.header!==header)throw Error(l.id+' native/WASM pioasm output mismatch');
     }
-    await writeFile(file('program.c'),header+source);
-    await writeFile(file('startup.s'),startup+'\n'+(l.assembly??''));
-    execFileSync(gcc,[...args,'-O1','-ffreestanding','-fno-stack-protector','-msmall-data-limit=0','-c',file('program.c'),'-o',file('program.o')]);
+    const pure=l.language==='assembly';
+    if(!pure){
+      await writeFile(file('program.c'),header+source);
+      execFileSync(gcc,[...args,'-O1','-ffreestanding','-fno-stack-protector','-msmall-data-limit=0','-c',file('program.c'),'-o',file('program.o')]);
+    }
+    await writeFile(file('startup.s'),pure?source:startupFor(l.id)+'\n'+(l.assembly??''));
     execFileSync(as,[...args,file('startup.s'),'-o',file('startup.o')]);
-    execFileSync(ld,['-melf32lriscv','--no-relax','-T',file('model.ld'),file('startup.o'),file('program.o'),'-o',file('program.elf')]);
+    execFileSync(ld,['-melf32lriscv','--no-relax','-T',file('model.ld'),file('startup.o'),...(pure?[]:[file('program.o')]),'-o',file('program.elf')]);
     const m=new BoardMachine(await readFile(file('program.elf')),l.machine);
     m.setInput(3,l.inputLevel??false);m.bus.devices.configure(l.fixture);
     m.run(Math.max(l.budget??2000,10000));

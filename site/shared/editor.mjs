@@ -46,15 +46,16 @@ export function mountCodeEditors(){
     const textarea=document.getElementById(id);
     if(!(textarea instanceof HTMLTextAreaElement)||textarea.dataset.editorMounted)continue;
     const label=document.querySelector('label[for="'+id+'"]');if(!label)continue;
-    const name=label.textContent.trim(),host=document.createElement('div');host.className='code-editor';host.dataset.editorFor=id;
+    let name=label.textContent.trim();const host=document.createElement('div');host.className='code-editor';host.dataset.editorFor=id;
     const binding=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
-    const editable=new Compartment();let syncing=false;
+    const editable=new Compartment(),syntax=new Compartment(),attributes=new Compartment();let syncing=false;
+    const language=()=>name.includes('C program')?cpp():assembly;
+    const aria=()=>EditorView.contentAttributes.of({'aria-label':name,'aria-multiline':'true',spellcheck:'false',autocapitalize:'off'});
     const enabled=()=>[EditorView.editable.of(!textarea.disabled),EditorState.readOnly.of(textarea.disabled)];
     const stateFor=doc=>EditorState.create({doc,extensions:[
       lineNumbers(),highlightActiveLine(),highlightSpecialChars(),history(),bracketMatching(),indentOnInput(),search(),
       keymap.of([...defaultKeymap,...historyKeymap,...searchKeymap,indentWithTab]),
-      name.includes('C program')?cpp():assembly,syntaxHighlighting(highlighting),theme,editable.of(enabled()),
-      EditorView.contentAttributes.of({'aria-label':name,'aria-multiline':'true',spellcheck:'false',autocapitalize:'off'}),
+      syntax.of(language()),syntaxHighlighting(highlighting),theme,editable.of(enabled()),attributes.of(aria()),
       EditorView.updateListener.of(update=>{
         if(update.docChanged&&!syncing){binding.set.call(textarea,update.state.doc.toString());textarea.dispatchEvent(new Event('input',{bubbles:true}));}
       })
@@ -69,6 +70,9 @@ export function mountCodeEditors(){
         syncing=true;try{view.setState(stateFor(next));view.scrollDOM.tabIndex=0;}finally{syncing=false;}
       }
     }});
+    textarea.addEventListener('pico-editor-language',event=>{
+      name=String(event.detail);view.dispatch({effects:[syntax.reconfigure(language()),attributes.reconfigure(aria())]});
+    });
     textarea.addEventListener('pico-focus-edit',event=>{
       const current=view.state.doc.toString(),match=event.detail;
       const index=typeof match==='string'&&current.split(match).length===2?current.indexOf(match):-1;
