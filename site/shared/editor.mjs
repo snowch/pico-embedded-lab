@@ -69,6 +69,12 @@ export function mountCodeEditors(){
         syncing=true;try{view.setState(stateFor(next));view.scrollDOM.tabIndex=0;}finally{syncing=false;}
       }
     }});
+    textarea.addEventListener('pico-focus-edit',event=>{
+      const current=view.state.doc.toString(),match=event.detail;
+      const index=typeof match==='string'&&current.split(match).length===2?current.indexOf(match):-1;
+      if(index>=0)view.dispatch({selection:{anchor:index},effects:EditorView.scrollIntoView(index,{y:'center'})});
+      view.focus();host.scrollIntoView({block:'center'});
+    });
     textarea.dataset.editorMounted='true';textarea.hidden=true;textarea.tabIndex=-1;textarea.setAttribute('aria-hidden','true');
     label.removeAttribute('for');label.addEventListener('click',()=>view.focus());textarea.after(host);
     new MutationObserver(()=>view.dispatch({effects:editable.reconfigure(enabled())})).observe(textarea,{attributes:true,attributeFilter:['disabled']});
