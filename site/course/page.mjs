@@ -14,7 +14,7 @@ let chrome,stale=false;const drafts=new Map();let importedScope=null;const waves
 const status=t=>{$('status').textContent=t;};
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
-function clearArtifacts(){renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,null);renderFoundationArtifacts($('physical-build-evidence'),lesson.id,null,true);urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('artifact-panel').hidden=true;$('physical-artifacts').hidden=true;$('pio-artifacts').hidden=true;$('pio-inspection').hidden=true;for(const id of ['object','elf','source-download','pio-download','pio-header','physical-uf2','physical-elf','physical-source','physical-object','physical-companion','physical-linker-download','model-linker-download','assembly-source-download','assembly-object-download'])$(id).removeAttribute('href');}
+function clearArtifacts(){renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,null);renderFoundationArtifacts($('physical-build-evidence'),lesson.id,null,true);urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('artifact-panel').hidden=true;$('physical-artifacts').hidden=true;$('pio-artifacts').hidden=true;$('pio-inspection').hidden=true;for(const id of ['object','elf','source-download','pio-download','pio-header','physical-uf2','physical-elf','physical-source','physical-object','physical-companion','physical-pio','physical-linker-download','model-linker-download','assembly-source-download','assembly-object-download'])$(id).removeAttribute('href');}
 function clear(){generation++;stop();runner?.terminate();clearTimeout(runTimeout);runner=null;busy=false;machine=null;fault=false;clearArtifacts();$('diagnostics').hidden=true;$('diagnostics').textContent='';$('feedback').textContent='';render();}
 function render(){
   const m=machine,o=m?.observed;
@@ -83,10 +83,11 @@ function start(run,physical=false){
         download('physical-linker-download',data.linkerScript,'text/plain');renderFoundationArtifacts($('physical-build-evidence'),lesson.id,data,true);
         download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',data.fullSource,'text/plain');
         $('physical-companion').hidden=!data.physicalAssembly;if(data.physicalAssembly)download('physical-companion',data.physicalAssembly,'text/plain');
+        $('physical-pio').hidden=!data.physicalPioSource;if(data.physicalPioSource)download('physical-pio',data.physicalPioSource,'text/plain');
         $('physical-inspection').textContent=data.inspection;$('physical-artifacts').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
         status('Physical-target candidate built. Connected-board execution unverified.');render();return;
       }
-      download('object',data.object,'application/octet-stream');download('elf',data.elf,'application/octet-stream');download('source-download',text,'text/plain');
+      download('object',data.object,'application/octet-stream');download('elf',data.elf,'application/octet-stream');download('source-download',lesson.language==='assembly'?data.assembledSource:text,'text/plain');
       $('source-download').download=lesson.language==='assembly'?'program.S':'program.c';
       download('model-linker-download',data.linkerScript,'text/plain');
       $('assembly-source-download').hidden=!data.startupSource;$('assembly-object-download').hidden=!data.assemblyObject;
@@ -94,7 +95,7 @@ function start(run,physical=false){
       if(data.assemblyObject)download('assembly-object-download',data.assemblyObject,'application/octet-stream');
       renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,data);
       if(data.pio){
-        download('pio-download',pioSource,'text/plain');download('pio-header',data.pio.header,'text/plain');
+        download('pio-download',data.pio.assembledSource,'text/plain');download('pio-header',data.pio.header,'text/plain');
         $('pio-artifacts').hidden=false;$('pio-inspection').hidden=false;
         $('pio-inspection').textContent='Actual pioasm-generated header:\n'+data.pio.header;
       }

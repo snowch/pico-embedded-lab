@@ -1,3 +1,4 @@
+import {withFinalNewline} from '../shared/tool-source.mjs';
 // SDK pioasm JSON is the source of the actual instruction words and wrap fields.
 export function pioHeader(json){
   if(json?.programs?.length!==1)throw Error('Enter exactly one PIO program.');
@@ -16,9 +17,10 @@ export async function assemblePio(source,factory,bytes){
   let diagnostics='';const log=line=>{if(diagnostics.length<16000)diagnostics+=line+'\n';};
   try{
     const p=await factory({noInitialRun:true,wasmBinary:bytes,print:log,printErr:log});
-    p.FS.writeFile('program.pio',source);
+    const assembledSource=withFinalNewline(source);
+    p.FS.writeFile('program.pio',assembledSource);
     if(p.callMain(['-o','json','program.pio','program.json']))throw Error('PIO assembly failed');
     const json=JSON.parse(p.FS.readFile('program.json',{encoding:'utf8'}));
-    return {header:pioHeader(json),json};
+    return {header:pioHeader(json),json,assembledSource,diagnostics};
   }catch(e){throw Error(diagnostics.trim()||String(e.message||e));}
 }

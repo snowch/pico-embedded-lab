@@ -92,3 +92,16 @@ for(const l of lessons.filter(x=>x.hardware.profile==='replay'))test('physical o
     assert.equal(machine.pc,0x20000008);
   }
 });
+
+test('physical SDK pairs normalize missing companion/PIO final newlines without changing actual UF2 bytes',async()=>{
+  for(const id of ['abi-mixed','pio-wave','boot-first']){
+    const l=lessons.find(x=>x.id===id),base={id,source:l.source,assembly:l.assembly,pioSource:l.pio};
+    const raw={...base,...(l.assembly?{assembly:l.assembly.replace(/\n$/,'')}:{}),...(l.pio?{pioSource:l.pio.replace(/\n$/,'')}:{}),...(id==='boot-first'?{source:l.source.replace(/\n$/,'')}:{})};
+    const normal=await buildPhysicalC(base,tools,assets),draft=await buildPhysicalC(raw,tools,assets);
+    assert.deepEqual(draft.firmware,normal.firmware,id);
+    if(draft.physicalAssembly)assert.equal(draft.physicalAssembly,normal.physicalAssembly);
+    if(draft.physicalAssembly)assert.ok(draft.physicalAssembly.endsWith('\n'));
+    if(l.pio)assert.equal(draft.physicalPioSource,l.pio);
+    assert.doesNotMatch(draft.diagnostics,/end of file not at end of a line|newline inserted/i);
+  }
+});

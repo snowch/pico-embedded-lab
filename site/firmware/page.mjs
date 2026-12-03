@@ -24,7 +24,7 @@ $('build').onclick=()=>{
     if(data.error){failure(data.error);return;}
     stop();
     download('uf2',data.firmware);download('elf',data.elf);download('object',data.object);
-    download('download-source',builtSource,'text/plain');
+    download('download-source',data.assembledSource,'text/plain');
     $('inspection').textContent=data.inspection;$('artifacts').hidden=false;
     $('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
     status('Physical-target artifacts built. Board execution unverified.');

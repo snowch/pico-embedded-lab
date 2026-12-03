@@ -40,7 +40,7 @@ function build(run,physical=false){
         status('ARM Secure physical candidate built. Connected-board execution unverified.');render();return;
       }
       const {ArmMachine}=await import('./machine.mjs');if(rev!==revision)return;
-      machine=new ArmMachine(data.elf,{inspectValue:lesson.id==='arm-memory'});download('elf',data.elf,'application/octet-stream');download('export',text,'text/plain');
+      machine=new ArmMachine(data.elf,{inspectValue:lesson.id==='arm-memory'});download('elf',data.elf,'application/octet-stream');download('export',data.assembledSource,'text/plain');
       $('inspection').textContent=data.inspection;$('artifact').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
       status('Built genuine ARM ELF. Paused at entry.');if(run)execute(200);else render();
     }catch(e){if(rev!==revision)return;status(e.message);machine=null;render();}

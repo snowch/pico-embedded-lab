@@ -29,7 +29,8 @@ int main(void) {
 .globl add_asm
 add_asm:
     add a0, a0, a1
-    ret`,
+    ret
+`,
     challenge:{from:'add(21, 21)',to:'add(21, 9)',task:'Change the second argument to 9. Observe 30 in a0.',expect:{result:30}},expect:{result:42}},
   sectionsLesson,
   {id:'memory-layout',module:1,title:'Initialising .data and .bss',outcome:'Explain the difference between .data and .bss in the linked ELF.',
@@ -46,7 +47,8 @@ int main(void) {
 load_initialized:
     la t0, initialized
     lw a0, 0(t0)
-    ret`,
+    ret
+`,
     challenge:{from:'zeroed += 5',to:'zeroed += 8',task:'Change the increment to 8; observe the sum 20.',expect:{result:20}},expect:{result:17}},
   uf2Lesson,
   {id:'abi-mixed',module:1,title:'Call assembly from C',outcome:'Pass two ILP32 integer arguments in a0/a1 and return through a0.',
@@ -57,7 +59,8 @@ int main(void) { return difference(52, 10); }`,
 .globl difference
 difference:
     sub a0, a0, a1
-    ret`,
+    ret
+`,
     challenge:{from:'difference(52, 10)',to:'difference(52, 20)',task:'Change the second argument to 20 and observe 32.',expect:{result:32}},expect:{result:42}},
   {id:'compare-loop',module:1,title:'Equivalent counted loop in C and Thumb',outcome:'Compare integer arithmetic, condition branches, code size and the return register with the separate ARM exercise.',
     explanation:'The same sum is computed by a real compiled RV32 C program and a Thumb assembly example. Compare disassembly, not physical timing.',

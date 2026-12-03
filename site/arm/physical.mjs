@@ -1,3 +1,4 @@
+import {withFinalNewline} from '../shared/tool-source.mjs';
 import {pico2Uf2} from '../vendor/pico2/uf2.js';
 // Preserve the actual lesson body and edited instructions; on the connected
 // target replace only model hold/setup with an ABI-compatible return and SDK main.
@@ -57,7 +58,7 @@ serial_line: .asciz "result=0x00000000"
 `;
 }
 export async function buildPhysicalArm(source,factories,bytes){
-  const fullSource=physicalArmSource(source);
+  const fullSource=withFinalNewline(physicalArmSource(source));
   let diagnostics='',inspection='';
   const log=line=>{if(diagnostics.length<32000)diagnostics+=line+'\n';};
   const opts={noInitialRun:true,print:log,printErr:log};

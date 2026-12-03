@@ -1,3 +1,4 @@
+import {withFinalNewline} from '../site/shared/tool-source.mjs';
 // Independent native GCC cross-check: identical C source, same program-entry model.
 // Not a physical board test and not a claim of byte-identical compiler output.
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
@@ -29,7 +30,7 @@ for(const l of lessons){
   for(const [name,source,expect,pio] of [['starter',l.source,l.expect,l.pio],['challenge',l.challenge.target==='pio'?l.source:l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect,l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio]]){
     let header='';
     if(pio){
-      await writeFile(file('program.pio'),pio);
+      await writeFile(file('program.pio'),withFinalNewline(pio));
       execFileSync(file('pioasm'),['-o','json',file('program.pio'),file('program.json')]);
       header=pioHeader(JSON.parse(await readFile(file('program.json'),'utf8')));
       const wasm=await compileC(source,l.assembly,pio);
@@ -40,7 +41,7 @@ for(const l of lessons){
       await writeFile(file('program.c'),header+source);
       execFileSync(gcc,[...args,'-O1','-ffreestanding','-fno-stack-protector','-msmall-data-limit=0','-c',file('program.c'),'-o',file('program.o')]);
     }
-    await writeFile(file('startup.s'),pure?source:startupFor(l.id)+'\n'+(l.assembly??''));
+    await writeFile(file('startup.s'),withFinalNewline(pure?source:startupFor(l.id)+'\n'+(l.assembly??'')));
     execFileSync(as,[...args,file('startup.s'),'-o',file('startup.o')]);
     execFileSync(ld,['-melf32lriscv','--no-relax','-T',file('model.ld'),file('startup.o'),...(pure?[]:[file('program.o')]),'-o',file('program.elf')]);
     const m=new BoardMachine(await readFile(file('program.elf')),l.machine);

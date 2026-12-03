@@ -1,3 +1,4 @@
+import {withFinalNewline} from '../shared/tool-source.mjs';
 import {physicalBootFirst,bootFirstPhysicalC} from './lessons/foundations.mjs';
 // Physical candidate: actual TinyCC RV32 object + GNU link with pinned Pico SDK
 // runtime + the sister course UF2 converter. Never packages the virtual ELF.
@@ -60,10 +61,11 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
   const runtime=requiresExtendedRuntime(id)?bytes.extendedRuntime:bytes.runtime,script=requiresExtendedRuntime(id)?bytes.extendedScript:bytes.script;
   if(id==='boot-first')assembly=physicalBootFirst(source);
   if(concurrencyProfiles.has(id))assembly=concurrencyAssembly(id,assembly,lesson.assembly);
+  if(assembly)assembly=withFinalNewline(assembly);
   if(Boolean(lesson?.pio)!==Boolean(pioSource))throw Error('Physical PIO profile requires its editable PIO source.');
   const pio=pioSource?await assemblePio(pioSource,factories.pio,bytes.pio):null;
   const fullSource=(pio?.header??'')+physicalSource(id,source);
-  let diagnostics='',inspection='';
+  let diagnostics=pio?.diagnostics??'',inspection='';
   const log=line=>{if(diagnostics.length<32000)diagnostics+=line+'\n';};
   const opts={noInitialRun:true,print:log,printErr:log};
   try{
@@ -93,6 +95,6 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
       a.FS.writeFile('physical.elf',elf);
       if(a.callMain(['--disassemble='+helper,'physical.elf']))throw Error('Physical helper disassembly failed');
     }
-    return {elf,object,firmware,fullSource,physicalAssembly:assembly,diagnostics,inspection,linkerScript:script};
+    return {elf,object,firmware,fullSource,physicalAssembly:assembly,physicalPioSource:pio?.assembledSource??'',diagnostics,inspection,linkerScript:script};
   }catch(e){throw Error(diagnostics.trim()||String(e.message||e));}
 }

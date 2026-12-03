@@ -1,0 +1,2322 @@
+{
+  "baseCommit": "4d1beac7f21844e7da110592e18f4dbda93a8a3f",
+  "physicalBoardTested": false,
+  "before": {
+    "builds": 309,
+    "failed": 0,
+    "withDiagnostics": 82,
+    "missingNewlineWarnings": 20
+  },
+  "after": {
+    "builds": 309,
+    "failed": 0,
+    "withDiagnostics": 68,
+    "missingNewlineWarnings": 0
+  },
+  "removedNewlineWarningRecords": [
+    {
+      "id": "c-return",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "c-return",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "c-return",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "c-return",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "sections-layout",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "sections-layout",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "sections-layout",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "sections-layout",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "memory-layout",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "memory-layout",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "memory-layout",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "memory-layout",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "startup.s: Assembler messages:\nstartup.s: Warning: end of file not at end of a line; newline inserted\n"
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": "companion.s: Assembler messages:\ncompanion.s: Warning: end of file not at end of a line; newline inserted\n"
+    }
+  ],
+  "sourceRecords": [
+    {
+      "id": "boot-first",
+      "sourceSha256": "b42da7efc419ca0f2f48df9fc0217c2c50299d52c5da52293fe1ac1313dfce62"
+    },
+    {
+      "id": "boot-stack",
+      "sourceSha256": "801b38f6fa52d02b3b5b85d1804ad9803ead158af2e5dcf668eed93792492719"
+    },
+    {
+      "id": "c-return",
+      "sourceSha256": "cf32859e76dba2545271a560a6c676612bfa53949dce792c00f881ee731a1e5e",
+      "companionSha256": "a7c4730fa56137577ddec72ec1212e2a402c279bb08bce0fc54b77fc4cc9f822",
+      "previousCompanionSha256": "678e303d1f18699856c9c024ab39ee65adda96db7f03c1f07d085f1210760f71"
+    },
+    {
+      "id": "sections-layout",
+      "sourceSha256": "ee16ba06cb1d65c56e3b4cde13d8c2b70054d8e9bd5038849843148f44dcf1b2",
+      "companionSha256": "77a9e6e12d3b73f31bba17da5db2475e70786208d4425af80e1ce51823916d5e",
+      "previousCompanionSha256": "cf81cb6ca6bcd01fbc97a8ebe24c2daef7b2c9724f911edc3b711927931021f4"
+    },
+    {
+      "id": "memory-layout",
+      "sourceSha256": "1a9f8473bd0dbcceb8644092acd94da0b6f7a7b4afca4d4cae7b51273a393183",
+      "companionSha256": "1ecfcaa2fe6e5515c1b5f97624cfe277dfa1a7bad68fcad00be6039f15559973",
+      "previousCompanionSha256": "57a588e2ff4899ec28c59b30d50a4d3989420f68c863d8d345db56a256aaada6"
+    },
+    {
+      "id": "uf2-transfer",
+      "sourceSha256": "30d09c855c590d37bfe1aac9599cf1498eede06b71e9693080bada43614048c6",
+      "companionSha256": "f6ccd8222680cf3a51999769c4dafc170a70c793cb487ca2574fde0f45800eeb",
+      "previousCompanionSha256": "354992f16321bf83ca0795bfab8623839c118ccd7dc232c88d6341cc27186481"
+    },
+    {
+      "id": "abi-mixed",
+      "sourceSha256": "4afc263e8e23db6ab3a234750137d163297ac2b7ef50d89828adb0221c1893cb",
+      "companionSha256": "48e36506bfe372e676ac46389da0e8f574599ca8b41010c03b2a7b73b8864a0c",
+      "previousCompanionSha256": "31f87e9b40a1fbb49b88a772493a82f79f944aa098201a405e593326ad66a244"
+    },
+    {
+      "id": "compare-loop",
+      "sourceSha256": "8a3ebd96d588418a2b9eaf6d731de471d389b10435907c048b1a4c4b62a650ea"
+    },
+    {
+      "id": "compare-memory",
+      "sourceSha256": "346871f9faae73d62c929e6c0d00a4b73a0fcd08ce5ff46342ba191a3b08ea0a"
+    },
+    {
+      "id": "led-c",
+      "sourceSha256": "587a2e88975eaa0ef03caafc733694769691f9e1658f57e32eada05bce7517b2"
+    },
+    {
+      "id": "pad-isolation",
+      "sourceSha256": "29b235c08bab9ac31ff680167a105487fd88d0646d09bf2644ed5bf9580ed943"
+    },
+    {
+      "id": "button-c",
+      "sourceSha256": "dee766b36222539e2f38eee6b9effc3353cdd13d3011a6bd534b156603e6a9e8"
+    },
+    {
+      "id": "counter",
+      "sourceSha256": "1d286575d0a5274e902e56c20d59d7c73bace712f42383c3ba33187460b3666d"
+    },
+    {
+      "id": "traffic-state",
+      "sourceSha256": "76641f29361e2863846b73f249109f00735c504d8f6414e1237bb697f95e8598"
+    },
+    {
+      "id": "timer-c",
+      "sourceSha256": "1a89c4d61571592cbf2c657636f09234bbbac238be50f140801aac8ad78ca8e2"
+    },
+    {
+      "id": "debounce-fixture",
+      "sourceSha256": "8c29642863f994cd2f1746dd9e59a511eebd1ebc18d4fd389371834e1e6675ae"
+    },
+    {
+      "id": "machine-timer-irq",
+      "sourceSha256": "c02defc183a81b834f593d58eca1e36ab5fd73d82e60a55fa3af64ae8ac7ceec",
+      "companionSha256": "4f94a9d646034dc8ef142337ea2438cf732824840c5d2b3b08d4eb9217b9c01d"
+    },
+    {
+      "id": "adc-one-shot",
+      "sourceSha256": "719340ecbe6ae8689e36a4c2e10fa694f1e5d1415a5c92d66c805d679bc88c8e"
+    },
+    {
+      "id": "adc-scale",
+      "sourceSha256": "15bb01d0853c7378ae75643990f22bd15a6d2f51034bc7c8d5dce8f00b66d2d9"
+    },
+    {
+      "id": "photo-threshold",
+      "sourceSha256": "45dd84da3aed8d4e293242c015b4a13b07c9e01139a18e947298d781d333114b"
+    },
+    {
+      "id": "temperature-fixed",
+      "sourceSha256": "78026adc953a00747c72657e4729cb2493603cc413bc742df347104fbd0a16cb"
+    },
+    {
+      "id": "pwm-dimmer",
+      "sourceSha256": "721eb48ccf9f21c4f229ef313699e468975b2f7b87569850242dff77e7c5dee8"
+    },
+    {
+      "id": "pwm-period",
+      "sourceSha256": "a0107bfa9862a0a57e55d0de58b03a5694b811fc30d6b17d547d8553d431f7fc"
+    },
+    {
+      "id": "servo-counts",
+      "sourceSha256": "d4ffca0b85a5b7b2d0e38dc9b1a376597e5e33934d4295fb7b3e7da9dc3c69f0"
+    },
+    {
+      "id": "uart-terminal",
+      "sourceSha256": "29a1018898e7aa0fbc732c4c368e092f9e91cf680bc5d99ae5053099a83ef1ed"
+    },
+    {
+      "id": "uart-parser",
+      "sourceSha256": "27a2980340b1c167f06a953b73ea8615847e5fbedeacdef421860fd3b376fa26"
+    },
+    {
+      "id": "i2c-sensor",
+      "sourceSha256": "8722f733b4c64cb95b6716267fd0080d4f978bd982172abe07ce328097102bd6"
+    },
+    {
+      "id": "i2c-nack",
+      "sourceSha256": "95b81c687cc3492f7ffb37073dac5e922271070c2ee8562b4449a14d291daeb0"
+    },
+    {
+      "id": "spi-read",
+      "sourceSha256": "794658641c392feb5a328ba8bd267225762db6387eb33df43d6b03808eaae783"
+    },
+    {
+      "id": "spi-log",
+      "sourceSha256": "4eec6db031a5f5276040eeebad563c1c160d48fd8d0721edb8af2ccb71f3d055"
+    },
+    {
+      "id": "ring-buffer",
+      "sourceSha256": "b9ba1853fa62e02d633a80af09099216c165bad88e60e8e5d8f67e6be22a0a1f"
+    },
+    {
+      "id": "logger-checksum",
+      "sourceSha256": "6c99130ccfa8b3f69e6934e267f18dacae1862f0716c3dcd9dc891f44ec3eef2"
+    },
+    {
+      "id": "dma-copy",
+      "sourceSha256": "872f86c61b3085396fc41ca01b2fe6f75b875834e6c8906e7eafdf178dabcc20"
+    },
+    {
+      "id": "dma-fill",
+      "sourceSha256": "d22d8ab8e8035f9d8223b0610c9ced28d5d092fafb7033e319178e71d7bf6b0b"
+    },
+    {
+      "id": "dma-capture",
+      "sourceSha256": "137773f70de773c2d12116c74e0fe8b0a4e07a2295fb89af3052582cd44db54e"
+    },
+    {
+      "id": "pio-wave",
+      "sourceSha256": "ee3eef3327f6458b52a3d948a78190ee5368267dae63931d8489d888ead3e045",
+      "pioSha256": "5a5ae017d723fc540a9ada3e4d43a876472eba626022c3df7fdc2f2d757bc59f"
+    },
+    {
+      "id": "pio-fifo",
+      "sourceSha256": "4c1a8abc935083bb42c554719ec9486f33921a7f7d8519dcaf35e4061c1ece96",
+      "pioSha256": "2908de9b7b5b34f27c483df3f2caaa6540242ae8daf31dffd7ba51b7c090e7f3"
+    },
+    {
+      "id": "pio-input",
+      "sourceSha256": "18340dd1945f93b80a0bb70ffb74ef0f58550faef15129c3daee6ba91e464ee2",
+      "pioSha256": "65315dd9c6ffbfbf0c086d01d95d2563e184979a253068fae04882f3d1266e1c"
+    },
+    {
+      "id": "multicore-mailbox",
+      "sourceSha256": "49bb6c3b163ff76c5187f0a20f0587f6b1f00154785f1c57202f8af1f41e1536",
+      "companionSha256": "e01597d9800770769dde9248c638852b2b66fe7a3c4f3a9afec6143244aed43d"
+    },
+    {
+      "id": "multicore-atomic",
+      "sourceSha256": "23a2f491e835c539c446617fb43d0d10a9ac889379d6f4b34f76fa6283a1f27f",
+      "companionSha256": "0c3773dd1a9f998163920e5a24e0ccf27e6d1f0f6451edc109948f1ab53438c2"
+    },
+    {
+      "id": "multicore-reduce",
+      "sourceSha256": "e02e45a6ae28caf0cdc185516a11c46f101d6113c97cc384b4c5a2fdb63d01d6",
+      "companionSha256": "e01597d9800770769dde9248c638852b2b66fe7a3c4f3a9afec6143244aed43d"
+    },
+    {
+      "id": "cooperative-ticks",
+      "sourceSha256": "8a45b57e6072e94729e0bd964bd810f9e84f165f4a03c4819051231c1eda39db"
+    },
+    {
+      "id": "deadline-budget",
+      "sourceSha256": "f1059b9323ded4385359bd78422e9fd395cdb1b1a3f20a9091ef4dca63266dab"
+    },
+    {
+      "id": "runtime-state",
+      "sourceSha256": "a8e623d966f0a0209bde5a4d74d67ecb58893625ebc021748bf276154b105ae3"
+    },
+    {
+      "id": "fixed-point-filter",
+      "sourceSha256": "00590b54b686878acf6d2c2cac28f34d492316de2353c8ec3bfd1e7b5afe5b73"
+    },
+    {
+      "id": "mixed-kernel",
+      "sourceSha256": "a704cbcb575bce6fc907b6d76a466e60b1a6467ee57c1914b3ad1de31cbebc31",
+      "companionSha256": "be09ff45a9b436caab23e6c1a669d4f2e11e60ddd3a139ddd1b91dc92cbe0112"
+    },
+    {
+      "id": "audio-table",
+      "sourceSha256": "3d186c3bc94d4f8cc4c928d2d5615cf18e685eb0ef03644ddac8d2877a75715e"
+    },
+    {
+      "id": "gnss-checksum",
+      "sourceSha256": "0f75ca835ccd483898319ef1e87059146ccded90fabe6d9c94bac8c336b108e7"
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "sourceSha256": "b12405437884a5528c5beeeea36894d834301f2a050344eccc825cdc1e968128"
+    },
+    {
+      "id": "gnss-stream",
+      "sourceSha256": "a902a95ad14aae13e81c206668ef8d392de9ac15aa2ccad522cc0c8a1788d980"
+    },
+    {
+      "id": "gnss-fix",
+      "sourceSha256": "ec81f0f602cef03173e758d737fc169c0467f2bf28ba3a13296a9354b8d8eabd"
+    },
+    {
+      "id": "gnss-utc",
+      "sourceSha256": "d812d9ead9e4be55adab5fb8254a1e7dee78914c58a101a4aba0fa39bee8849b"
+    },
+    {
+      "id": "gnss-position",
+      "sourceSha256": "d88f05f521d95d9fbbb2e69f1ce53371548c7fe4b067b65ac0567c86f8db6602"
+    },
+    {
+      "id": "modem-attention",
+      "sourceSha256": "99aa5c1bfeb5e03cac41725bb078e0b969d6ffc4d426a448049c16feb6b5d7d4"
+    },
+    {
+      "id": "modem-retry",
+      "sourceSha256": "25dc5612a24af934b77fa5f6ba6e7a43e8c6c2f5a96b5a67768a41ea539e5fa3"
+    },
+    {
+      "id": "modem-timeout",
+      "sourceSha256": "ba31644c07980bd9b51e5086d12dd15cc2a4166f75d4b501be189c0e08513109"
+    },
+    {
+      "id": "telemetry-auth",
+      "sourceSha256": "22d2b27d3060b8c1eb8e6e25d261c7cebef0857bd00fe147dcfee6368d56205d"
+    },
+    {
+      "id": "telemetry-interruption",
+      "sourceSha256": "832bb29f60049d64c9e42770d7df1ef2531e0cdd2fd77275bf6b081aea7a0eaa"
+    },
+    {
+      "id": "scope-buffer",
+      "sourceSha256": "2ea07fb224eebae1d15912de98ebcf0e86fc1aa8b2a3d0a871425930a3c461a4"
+    },
+    {
+      "id": "scope-poll",
+      "sourceSha256": "de5abf0f7bc01c040404b7ce3529bc6a3da16795db2c47d9371ed0d49babedef"
+    },
+    {
+      "id": "scope-dma",
+      "sourceSha256": "6807695fad7de889bdff0e4d3fb69684dd5c4235e5b63d10fd9278160bba790b"
+    },
+    {
+      "id": "synth-pwm",
+      "sourceSha256": "6a6d778712216b6e6820b12bc62c1385a052494789673ab5cbacba1d3f4b950b"
+    },
+    {
+      "id": "station-sensor",
+      "sourceSha256": "91d9c03df59dd3abcaa243e5629ca2d0a23824e3ec0833bcdbbbce445653c707"
+    },
+    {
+      "id": "station-storage",
+      "sourceSha256": "80c193fceaf084e41b31ae14fc021f4e39e926cfea83e7bc1fc8f54b61584d6e"
+    },
+    {
+      "id": "station-location",
+      "sourceSha256": "5e451701ce7f16eda4a5ff54296ad851576d45ac2a5426a820a2b3b5ffa1c3a9"
+    },
+    {
+      "id": "ml-features",
+      "sourceSha256": "b50a79341ca8c8acfbecfa6ad68b1d09ecb4e68c410aa1e500842d25ddbab40d"
+    },
+    {
+      "id": "ml-quantized",
+      "sourceSha256": "9041d07139384b8325fb3d3d713b837c269115712c17b6d12e611afe4d913101"
+    },
+    {
+      "id": "ml-classifier",
+      "sourceSha256": "d70d31473a3dad10e65efa2a415f5bb8a5a4edba373fdec5d9c6d5ea8420ac5a"
+    },
+    {
+      "id": "arm-add",
+      "sourceSha256": "2fd7c3bdfe21e57cd3b8a24f1910a5718009d4c224c8a1bcaf934528f2bc4982"
+    },
+    {
+      "id": "arm-loop",
+      "sourceSha256": "2a02b74c583d9e60705b0bb81b1d49c696490c7dad0745866fb66eb436c6167f"
+    },
+    {
+      "id": "arm-call",
+      "sourceSha256": "f4d4a5492e28c915cc743feeda4bff3a9097d0cfb6c242bb1b4bcdd4e725d014"
+    },
+    {
+      "id": "arm-gpio",
+      "sourceSha256": "642972c4f2a9256a5c1e6f37febdccaf28fa221014cf66ebc522b6f1ba11bb46"
+    },
+    {
+      "id": "arm-memory",
+      "sourceSha256": "30c289094b9b5d21fc53628d2b5e3fec130f609c2d16a8a2a0264024d1620e3d"
+    },
+    {
+      "id": "baseline:baseline",
+      "sourceSha256": "764a946534e68820a04ff24f6a258df5807e0c13de1b1496fb8ee8d7d07b89f0"
+    },
+    {
+      "id": "baseline:led",
+      "sourceSha256": "7a23f89d0e5679c19a7245f41de873721c5be883f55ef19a0693252a80a829a1"
+    },
+    {
+      "id": "baseline:input",
+      "sourceSha256": "6e6b220cea6092ca043d549f388beb53ec845b62c2fc9fafc777b4a6b5cf187b"
+    },
+    {
+      "id": "baseline:timer",
+      "sourceSha256": "3be24605e06946b5bcdda8aec1e6856399e15745259b2bfdf1d13c9fc3b39486"
+    }
+  ],
+  "records": [
+    {
+      "id": "boot-first",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-first",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-first",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-first",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "c-return",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "c-return",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "c-return",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "c-return",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "sections-layout",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "sections-layout",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "sections-layout",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "sections-layout",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "memory-layout",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "memory-layout",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "memory-layout",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "memory-layout",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-memory",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "compare-memory",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-memory",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "compare-memory",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "machine-timer-irq",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "machine-timer-irq",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "machine-timer-irq",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "machine-timer-irq",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-terminal",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "uart-terminal",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-terminal",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "uart-terminal",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ring-buffer",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ring-buffer",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ring-buffer",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ring-buffer",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "logger-checksum",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "logger-checksum",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "logger-checksum",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "logger-checksum",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-copy",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-copy",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-copy",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-copy",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-fill",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-fill",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-fill",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-fill",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-capture",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-capture",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-capture",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-capture",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-wave",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-wave",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-wave",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-wave",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-fifo",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-fifo",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-fifo",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-fifo",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-input",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-input",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-input",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-input",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-mailbox",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-mailbox",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-mailbox",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-mailbox",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-atomic",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-atomic",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-atomic",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-atomic",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-reduce",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-reduce",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-reduce",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-reduce",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "deadline-budget",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "deadline-budget",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "deadline-budget",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "deadline-budget",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "fixed-point-filter",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "fixed-point-filter",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "fixed-point-filter",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "fixed-point-filter",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "audio-table",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "audio-table",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "audio-table",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "audio-table",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-attention",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-attention",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-attention",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-attention",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-retry",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-retry",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-retry",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-retry",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-timeout",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-timeout",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-timeout",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-timeout",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-auth",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-auth",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-auth",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-auth",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-interruption",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-interruption",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-interruption",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-interruption",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-buffer",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-buffer",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-buffer",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-buffer",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-poll",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-poll",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-poll",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-poll",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-dma",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-dma",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-dma",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-dma",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "synth-pwm",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "synth-pwm",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "synth-pwm",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "synth-pwm",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-location",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "station-location",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-location",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "station-location",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-features",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-features",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-features",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-features",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-quantized",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-quantized",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-quantized",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-quantized",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-classifier",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-classifier",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-classifier",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-classifier",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-memory",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "arm-memory",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-memory",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": "/workspace/pico-source-newlines/.diagnostics-audit.mjs: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "arm-memory",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "variant": "starter",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "variant": "edited",
+      "target": "model",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "variant": "edited",
+      "target": "physical",
+      "diagnostics": ""
+    },
+    {
+      "id": "firmware-builder",
+      "variant": "starter",
+      "target": "physical",
+      "diagnostics": ""
+    }
+  ]
+}
