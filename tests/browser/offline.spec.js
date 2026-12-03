@@ -40,47 +40,26 @@ test('explicit release cache supports genuine fresh offline C, PIO, ARM and UF2 
 });
 import {lessons} from '../../site/course/lessons.mjs';
 import {armLessons} from '../../site/arm/lessons.mjs';
-import {rvCases,armCases} from '../assembly-physical-cases.mjs';
-test('all canonical starters and physical candidate builds operate after a cold offline reload',async({page,context},info)=>{
-  test.skip(info.project.name!=='desktop-light','Full-course offline matrix runs once; representative test runs every viewport/theme.');
-  test.setTimeout(300000);
-  await page.goto('/course/');
-  await prepare(page);
+import {rvCases} from '../assembly-physical-cases.mjs';
+test('all canonical and baseline starter/challenge pairs build and execute offline',async({page,context},info)=>{
+  test.skip(info.project.name!=='desktop-light','Full course offline matrix runs once; representative tests run every viewport/theme.');
+  test.setTimeout(600000);
+  await page.goto('/course/');await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);await context.setOffline(true);await page.reload();
-  const result=page.locator('#result'),status=page.locator('#status'),select=page.getByLabel('Choose a lab');
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);
+  await context.setOffline(true);await page.reload();
+  const result=page.locator('#result'),status=page.locator('#status'),records=[];
   const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
-  for(const l of lessons){
-    await test.step(l.id,async()=>{
-      await select.selectOption(l.id);await page.getByRole('button',{name:'Build & run'}).click();
-      await expect(status).toContainText('Paused after');
-      if(l.expect.result!==undefined)await expect(result).toHaveText(hex(l.expect.result));
-      if(l.expect.led!==undefined)await expect(page.locator('#led-label')).toHaveText(l.expect.led?'ON':'OFF');
-      if(l.hardware.profile!=='none'){
-        await page.getByRole('button',{name:'Build physical candidate UF2'}).click();
-        await expect(status).toContainText('Connected-board execution unverified');
-        await expect(page.locator('#physical-uf2')).toHaveAttribute('href',/^blob:/);
-      }else await expect(page.getByRole('button',{name:'Build physical candidate UF2'})).toBeHidden();
-    });
+  async function virtual(expected,challenge=false){
+    await page.getByRole('button',{name:'Build & run'}).click();await expect(status).toContainText('Paused after');
+    if(expected.result!==undefined)await expect(result).toHaveText(hex(expected.result));
+    if(expected.led!==undefined)await expect(page.locator('#led-label')).toHaveText(expected.led?'ON':'OFF');
+    if(challenge){
+      await page.getByRole('button',{name:'Check challenge'}).click();
+      await expect(page.locator('#feedback')).toContainText('Challenge passed');
+    }
+    return {result:await result.textContent(),led:await page.locator('#led-label').textContent()};
   }
-  // Physical transport candidates also compile the canonical edits after a cold
-  // offline reload; changed UF2 bytes are evidence of compilation, not execution.
-  for(const l of lessons.filter(x=>['serial','concurrency','scope'].includes(x.hardware.profile))){
-    await select.selectOption(l.id);
-    if(l.hardware.profile==='serial')await expect(page.getByText('Connection diagram',{exact:true})).toBeVisible();
-    const starter=await candidate(0xe48bff5a);
-    await page.getByLabel('Editable C program').fill(l.source.replace(l.challenge.from,l.challenge.to));
-    expect(await candidate(0xe48bff5a)).not.toBe(starter);
-  }
-  await page.goto('/arm/');
-  for(const l of armLessons){
-    await page.getByLabel('Choose an ARM comparison').selectOption(l.id);await page.getByRole('button',{name:'Build & run'}).click();
-    await expect(status).toContainText('Paused after');
-    if(l.expect.result!==undefined)await expect(result).toHaveText(hex(l.expect.result));
-    if(l.expect.led!==undefined)await expect(page.locator('#led-label')).toHaveText(l.expect.led?'ON':'OFF');
-  }
-  // Every ARM and additional baseline starter/edit builds a physical candidate
-  // using fresh local WASM workers after the explicit offline installation.
   async function candidate(family){
     await page.getByRole('button',{name:'Build physical candidate UF2'}).click();
     await expect(status).toContainText('Connected-board execution unverified');
@@ -92,19 +71,47 @@ test('all canonical starters and physical candidate builds operate after a cold 
       return Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
     },family);
   }
-  for(const l of armCases){
+  // Every canonical edit is run in the functional model and rebuilt into a
+  // distinct candidate UF2 in fresh local WASM workers, without network access.
+  for(const l of lessons)await test.step(l.id,async()=>{
+    await page.getByLabel('Choose a lab').selectOption(l.id);
+    if(l.hardware.profile==='serial')await expect(page.getByText('Connection diagram',{exact:true})).toBeVisible();
+    const starter=await virtual(l.expect);
+    expect(l.hardware.profile).not.toBe('none');
+    const uf2=await candidate(0xe48bff5a);
+    const target=l.challenge.target??'source',name={source:'Editable C program',assembly:'Editable assembly companion',pio:'Editable PIO assembly'}[target];
+    await page.getByRole('textbox',{name,exact:true}).fill(l[target].replace(l.challenge.from,l.challenge.to));
+    const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff5a);
+    expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
+  });
+  await page.goto('/arm/');
+  for(const l of armLessons)await test.step(l.id,async()=>{
     await page.getByLabel('Choose an ARM comparison').selectOption(l.id);
-    const src=page.getByLabel('Editable Thumb assembly'),starter=await candidate(0xe48bff59);
-    await src.fill(l.source.replace(l.from,l.to));expect(await candidate(0xe48bff59)).not.toBe(starter);
-  }
+    const starter=await virtual(l.expect),uf2=await candidate(0xe48bff59);
+    await page.getByRole('textbox',{name:'Editable Thumb assembly'}).fill(l.source.replace(l.challenge.from,l.challenge.to));
+    const challenge=await virtual(l.challenge.expect,true),uf2Edit=await candidate(0xe48bff59);
+    expect(uf2Edit).not.toBe(uf2);records.push({id:l.id,architecture:'ARM',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
+  });
   await page.goto('/assembly/');
-  for(const l of rvCases){
+  for(const l of rvCases)await test.step('baseline:'+l.id,async()=>{
     await page.getByLabel('Program / model').selectOption(l.id);
-    const src=page.getByLabel('RISC-V assembly'),starter=await candidate(0xe48bff5a);
-    await src.fill(l.source.replace(l.from,l.to));expect(await candidate(0xe48bff5a)).not.toBe(starter);
-  }
-  await page.goto('/coverage/');await expect(page.locator('#summary')).toContainText('69 SDK-linked physical candidate profiles');
-  await expect(page.locator('#baseline-rows tr')).toHaveCount(4);
+    if(l.id==='input'){
+      await page.getByRole('button',{name:'Build & step'}).click();await expect(status).toContainText('Paused at entry');
+      await page.getByLabel('Virtual GPIO3 level').selectOption('high');
+    }
+    const run=async()=>{await page.getByRole('button',{name:'Build & run'}).click();await expect(status).toContainText('Paused after');
+      return {led:await page.locator('#led-label').textContent(),interval:await page.locator('#timer-last-interval').textContent()};};
+    const starter=await run(),uf2=await candidate(0xe48bff5a);
+    await page.getByRole('textbox',{name:'RISC-V assembly'}).fill(l.source.replace(l.from,l.to));
+    const challenge=await run(),uf2Edit=await candidate(0xe48bff5a);
+    expect(uf2Edit).not.toBe(uf2);
+    if(l.id==='timer')expect(Number(challenge.interval)).toBeGreaterThan(Number(starter.interval));else expect(challenge.led).not.toBe(starter.led);
+    records.push({id:'baseline:'+l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
+  });
+  await page.goto('/coverage/');await expect(page.locator('#summary')).toContainText((lessons.length+armLessons.length)+' SDK-linked physical candidate profiles');
+  await expect(page.locator('#baseline-rows tr')).toHaveCount(rvCases.length);
+  expect(records).toHaveLength(lessons.length+armLessons.length+rvCases.length);
+  await info.attach('offline-starter-challenge-matrix.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);
 });
 test('interrupted first offline preparation is not falsely reported as ready',async({page,context},info)=>{
