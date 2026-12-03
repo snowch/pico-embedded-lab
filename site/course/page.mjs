@@ -15,7 +15,7 @@ const status=t=>{$('status').textContent=t;};
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
 function clearArtifacts(){renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,null);renderFoundationArtifacts($('physical-build-evidence'),lesson.id,null,true);urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('artifact-panel').hidden=true;$('physical-artifacts').hidden=true;$('pio-artifacts').hidden=true;$('pio-inspection').hidden=true;for(const id of ['object','elf','source-download','pio-download','pio-header','physical-uf2','physical-elf','physical-source','physical-object','physical-companion','physical-pio','physical-linker-download','model-linker-download','assembly-source-download','assembly-object-download'])$(id).removeAttribute('href');}
-function clear(){generation++;stop();runner?.terminate();clearTimeout(runTimeout);runner=null;busy=false;machine=null;fault=false;clearArtifacts();$('diagnostics').hidden=true;$('diagnostics').textContent='';$('feedback').textContent='';render();}
+function clear(){generation++;stop();runner?.terminate();clearTimeout(runTimeout);runner=null;busy=false;machine=null;fault=false;clearArtifacts();$('diagnostics').hidden=true;$('diagnostics').textContent='';$('build-recovery').hidden=true;$('build-recovery').textContent='';$('feedback').textContent='';render();}
 function render(){
   const m=machine,o=m?.observed;
   renderReferenceResult($('reference-results'),$('reference-why'),reference,m,{phase:fault?'fault':worker?'building':busy?'executing':'paused'});
@@ -70,41 +70,62 @@ function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{typ
 function start(run,physical=false){
   stale=false;clear();const revision=generation, text=source.value, asm=assembly.value,pioSource=pio.value;
   status(physical?'Building SDK-backed candidate UF2 in WebAssembly…':lesson.language==='assembly'?'Assembling and linking in WebAssembly…':'Compiling C with TinyCC and GNU tools in WebAssembly…');
-  const w=new Worker('./build-worker.js');worker=w;$('cancel').disabled=false;render();
-  const failure=msg=>{if(worker!==w)return;stop();status('Build failed.');$('diagnostics').textContent=msg;$('diagnostics').hidden=false;render();};
-  timeout=setTimeout(()=>failure('Build timed out.'),30000);
-  w.onerror=e=>failure(e.message);
-  w.onmessage=({data})=>{
-    if(worker!==w)return;
-    if(data.error){failure(data.error);return;}
-    stop();
-    try{
-      if(physical){
-        download('physical-linker-download',data.linkerScript,'text/plain');renderFoundationArtifacts($('physical-build-evidence'),lesson.id,data,true);
-        download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',data.fullSource,'text/plain');
-        $('physical-companion').hidden=!data.physicalAssembly;if(data.physicalAssembly)download('physical-companion',data.physicalAssembly,'text/plain');
-        $('physical-pio').hidden=!data.physicalPioSource;if(data.physicalPioSource)download('physical-pio',data.physicalPioSource,'text/plain');
-        $('physical-inspection').textContent=data.inspection;$('physical-artifacts').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
-        status('Physical-target candidate built. Connected-board execution unverified.');render();return;
+  const request={source:text,assembly:asm,pioSource,id:lesson.id,target:physical?'physical':'model'};
+  const deadline=performance.now()+30000;
+  function attempt(previousError=null){
+    let w;
+    const failed=msg=>{
+      if(revision!==generation||(w&&w!==worker))return;
+      stop();status('Build failed.');$('diagnostics').textContent=msg;$('diagnostics').hidden=false;
+      if(previousError)$('build-recovery').textContent='The fresh-worker retry also failed. First compiler module error: '+previousError+'. If offline, reconnect and prepare offline use again.';
+      render();
+    };
+    try{w=new Worker('./build-worker.js');}
+    catch(e){failed(String(e.message||e));return;}
+    worker=w;$('cancel').disabled=false;render();
+    timeout=setTimeout(()=>failed('Build timed out.'),Math.max(0,deadline-performance.now()));
+    w.onerror=e=>failed(e.message);
+    w.onmessage=({data})=>{
+      if(worker!==w||revision!==generation)return;
+      if(data.error){
+        if(!previousError&&data.errorKind==='compiler-module-load'&&performance.now()<deadline){
+          stop();$('build-recovery').hidden=false;
+          $('build-recovery').textContent='Local compiler module request failed: '+data.error+'. Retrying once in a fresh worker.';
+          status('Retrying compiler module load…');attempt(data.error);return;
+        }
+        failed(data.error);return;
       }
-      download('object',data.object,'application/octet-stream');download('elf',data.elf,'application/octet-stream');download('source-download',lesson.language==='assembly'?data.assembledSource:text,'text/plain');
-      $('source-download').download=lesson.language==='assembly'?'program.S':'program.c';
-      download('model-linker-download',data.linkerScript,'text/plain');
-      $('assembly-source-download').hidden=!data.startupSource;$('assembly-object-download').hidden=!data.assemblyObject;
-      if(data.startupSource)download('assembly-source-download',data.startupSource,'text/plain');
-      if(data.assemblyObject)download('assembly-object-download',data.assemblyObject,'application/octet-stream');
-      renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,data);
-      if(data.pio){
-        download('pio-download',data.pio.assembledSource,'text/plain');download('pio-header',data.pio.header,'text/plain');
-        $('pio-artifacts').hidden=false;$('pio-inspection').hidden=false;
-        $('pio-inspection').textContent='Actual pioasm-generated header:\n'+data.pio.header;
-      }
-      $('inspection').textContent=data.inspection;$('artifact-panel').hidden=false;
-      $('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
-      launchModel(data,revision,run);render();
-    }catch(e){if(revision!==generation)return;machine=null;status(e.message);render();}
-  };
-  w.postMessage({source:text,assembly:asm,pioSource,id:lesson.id,target:physical?'physical':'model'});
+      if(previousError)$('build-recovery').textContent='Local compiler module request recovered on the second attempt. First error: '+previousError;
+      stop();
+      try{
+        if(physical){
+          download('physical-linker-download',data.linkerScript,'text/plain');renderFoundationArtifacts($('physical-build-evidence'),lesson.id,data,true);
+          download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',data.fullSource,'text/plain');
+          $('physical-companion').hidden=!data.physicalAssembly;if(data.physicalAssembly)download('physical-companion',data.physicalAssembly,'text/plain');
+          $('physical-pio').hidden=!data.physicalPioSource;if(data.physicalPioSource)download('physical-pio',data.physicalPioSource,'text/plain');
+          $('physical-inspection').textContent=data.inspection;$('physical-artifacts').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
+          status('Physical-target candidate built. Connected-board execution unverified.');render();return;
+        }
+        download('object',data.object,'application/octet-stream');download('elf',data.elf,'application/octet-stream');download('source-download',lesson.language==='assembly'?data.assembledSource:text,'text/plain');
+        $('source-download').download=lesson.language==='assembly'?'program.S':'program.c';
+        download('model-linker-download',data.linkerScript,'text/plain');
+        $('assembly-source-download').hidden=!data.startupSource;$('assembly-object-download').hidden=!data.assemblyObject;
+        if(data.startupSource)download('assembly-source-download',data.startupSource,'text/plain');
+        if(data.assemblyObject)download('assembly-object-download',data.assemblyObject,'application/octet-stream');
+        renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,data);
+        if(data.pio){
+          download('pio-download',data.pio.assembledSource,'text/plain');download('pio-header',data.pio.header,'text/plain');
+          $('pio-artifacts').hidden=false;$('pio-inspection').hidden=false;
+          $('pio-inspection').textContent='Actual pioasm-generated header:\n'+data.pio.header;
+        }
+        $('inspection').textContent=data.inspection;$('artifact-panel').hidden=false;
+        $('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
+        launchModel(data,revision,run);render();
+      }catch(e){if(revision!==generation)return;machine=null;status(e.message);render();}
+    };
+    w.postMessage(request);
+  }
+  attempt();
 }
 function currentDraft(){return {source:source.value,assembly:assembly.value,pio:pio.value,input:$('input').value,adc:+$('adc-input').value,...(lesson.scope?{scopeWave:$('scope-waveform').value}:{})};}
 function save(){drafts.set(lesson.id,currentDraft());try{localStorage.setItem('pico-course:'+lesson.id,JSON.stringify(drafts.get(lesson.id)));}catch{}}

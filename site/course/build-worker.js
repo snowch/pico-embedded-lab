@@ -10,8 +10,16 @@ const load=async path=>{
 };
 self.onmessage=async({data:source})=>{
   try{
+    // Distinguish an aborted compiler module request from compilation errors.
+    // A new worker gets a fresh module map; never retry a build of invalid code.
+    const compiler=import('../vendor/compiler/tcc-rv32.mjs').catch(error=>{
+      if(error instanceof TypeError&&String(error.message).includes('Failed to fetch dynamically imported module:')){
+        throw Object.assign(new Error(error.message),{kind:'compiler-module-load'});
+      }
+      throw error;
+    });
     const [{buildC},{default:c},cb,ab,lb,ob]=await Promise.all([
-      import('./build-c.mjs'),import('../vendor/compiler/tcc-rv32.mjs'),
+      import('./build-c.mjs'),compiler,
       load('../vendor/compiler/tcc-rv32.wasm'),load('../vendor/binutils/as-new.wasm'),
       load('../vendor/binutils/ld-new.wasm'),load('../vendor/binutils/objdump.wasm'),
     ]);
@@ -29,5 +37,5 @@ self.onmessage=async({data:source})=>{
     }
     const result=await buildC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb});
     postMessage(result,[result.elf.buffer,result.object.buffer,...(result.assemblyObject?[result.assemblyObject.buffer]:[])]);
-  }catch(e){postMessage({error:String(e.message||e)});}
+  }catch(e){postMessage({error:String(e.message||e),errorKind:e.kind});}
 };
