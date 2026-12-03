@@ -1,3 +1,5 @@
+import {armNotes} from '../shared/architecture-notes.mjs';
+import {appendStarterGuide} from '../shared/starter-guide.mjs';
 import {challengeGuide,renderChallenge,assessmentState} from '../shared/challenge-flow.mjs';
 import {armDesigns} from '../shared/assembly-designs.mjs';
 import {renderReferenceConcept,renderReferenceResult} from '../course/reference-design.mjs';
@@ -51,6 +53,7 @@ function select(id){const next=armLessons.find(l=>l.id===id);if(!next)return;sta
   $('title').textContent=lesson.title;renderHardware($('hardware'),armHardware(lesson));$('outcome').textContent=lesson.outcome;renderChallenge($('challenge'),challengeGuide(lesson,true));$('compare').href='../course/?lab='+lesson.compare;history.replaceState(null,'','?lab='+id);status('Ready to compile locally.');const design=armDesigns[id],section=document.querySelector('.lesson');
   section.classList.add('reference-active');section.classList.toggle('reference-gpio',!!design.gpio);
   $('arm-inspect').open=!!design.gpio;$('arm-challenge-after').append($('challenge'));renderReferenceConcept($('arm-concept'),design);
+  $('foundation-guide').replaceChildren();appendStarterGuide($('foundation-guide'),armNotes[id],{sourceLabel:'Thumb editor'});
   renderReferenceResult($('arm-focused'),$('arm-why'),design,null);chrome?.refresh(id);chrome?.close();}
 for(const l of armLessons)$('lesson').append(new Option(l.title,l.id));
 $('lesson').onchange=()=>{save();select($('lesson').value);};$('build').onclick=()=>build(true);$('physical-build').onclick=()=>build(false,true);$('start').onclick=()=>build(false);$('step').onclick=()=>execute(1);$('run').onclick=()=>execute(200);$('cancel').onclick=()=>{reset();status('Cancelled.');};
