@@ -32,3 +32,7 @@ The proposed #42 curriculum expands the persistent source audit, native comparis
 ## Optional sister-course preparation
 
 Owner clarification #42: the homepage recommends (does not require) introductory RISC-V Assembly Lab modules. Module 0/1 links distinguish RV64 CPU concepts from the RP2350 RV32 model. The [live HTTP 200 and title verification](evidence/m42-sister-links.json) records the actual published lesson routes checked on 2026-12-03 UTC; obsolete stack-frames/calls-and-returns slugs were not used. No external resource is needed for navigation, explanation, execution or assessment after offline preparation.
+
+## Beginner instructional refinement (#44)
+
+See [the seven annotated starter guides and source audit](beginner-clarity.md). The executable starters and model/physical evidence boundaries are unchanged. The local code excerpts identify the editable or read-only origin and introduce each term before the corresponding prediction and action.

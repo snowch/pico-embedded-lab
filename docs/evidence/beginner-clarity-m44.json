@@ -1,0 +1,214 @@
+{
+  "baseCommit": "2505d61295621fa17c386e9f5e1353715233eafd",
+  "status": "Source wording audit; original executable starters unchanged",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "boot-first",
+      "starterSourceSha256": "b42da7efc419ca0f2f48df9fc0217c2c50299d52c5da52293fe1ac1313dfce62",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": ".text\n.option norvc\n.globl _start",
+          "note": "The lines starting with a dot are assembler directives, not CPU instructions: select the code section, disable compressed instructions for this example, and make _start visible to the linker."
+        },
+        {
+          "origin": "source",
+          "code": "_start:",
+          "note": "A label names an instruction address; it does not itself execute. The first model PC (program counter, the next instruction address) points here."
+        },
+        {
+          "origin": "source",
+          "code": "addi a0, zero, 7",
+          "note": "ADDI means add an immediate number. a0 is the destination register (a small CPU storage location), zero is the source register that always reads 0, and 7 is the immediate number written in the instruction. In the starter, a0 begins at 0 and this instruction writes 0 + 7."
+        },
+        {
+          "origin": "source",
+          "code": "addi a0, a0, 5",
+          "note": "Use the current a0 as the source and add 5. Because these two starter instructions are 32 bits (4 bytes) and do not branch, each advances PC by four."
+        },
+        {
+          "origin": "source",
+          "code": "hold:\n    j hold",
+          "note": "hold is another label. The jump repeatedly sets PC to that address, keeping the last result observable. The model pauses at its instruction budget; this is not a physical boot loop."
+        }
+      ],
+      "prediction": "Before building, predict Current a0 after the second addition and Current next PC after the first Step. Choose Build & step (loads the program without executing), note Current a0 and Current next PC at entry, then Step once. Compare a0 after first instruction and First executed PC. Run more to reach hold before checking the challenge.",
+      "observedFields": [
+        "Model ELF entry",
+        "Current next PC",
+        "First executed PC",
+        "First instruction bits",
+        "a0 after first instruction",
+        "Current a0"
+      ]
+    },
+    {
+      "id": "boot-stack",
+      "starterSourceSha256": "801b38f6fa52d02b3b5b85d1804ad9803ead158af2e5dcf668eed93792492719",
+      "startupSha256": "82b3133a0c8bb5701613d2f8cbd81d44d79145a62b6f90dcdf73e09a5185a725",
+      "snippets": [
+        {
+          "origin": "startup",
+          "code": "lui sp, 0x20082",
+          "note": "LUI (load upper immediate) shifts the number left by 12 bits, giving 0x20082000. This is the address just above the model SRAM. sp (x2) is the stack pointer. Stack storage grows toward lower addresses: reserving space subtracts from sp, then releasing it adds back."
+        },
+        {
+          "origin": "startup",
+          "code": "call main",
+          "note": "A call branches to the named function and records the address to resume at in ra (x1, the return address). A return jumps through ra. Calls do not automatically save every register; a function saves/restores state it needs."
+        },
+        {
+          "origin": "source",
+          "code": "volatile unsigned local = 21;",
+          "note": "The model compiler stores this local on the stack. volatile tells the compiler to perform the access rather than discard it or replace it with a constant. Not every C function needs stack storage; this particular program uses it."
+        }
+      ],
+      "prediction": "Predict what Current sp will show after the first Step and whether Lowest observed nonzero sp will be below that address once main runs. Use Build & step, inspect Entry sp, Step once and compare Current sp; Run more to see Returned integer and Current return address (ra). Edit only the C local for the challenge; the prepared startup below is read-only.",
+      "observedFields": [
+        "Entry sp",
+        "Current sp",
+        "Lowest observed nonzero sp",
+        "Current return address (ra)",
+        "Model first instruction",
+        "Returned integer"
+      ]
+    },
+    {
+      "id": "c-return",
+      "starterSourceSha256": "cf32859e76dba2545271a560a6c676612bfa53949dce792c00f881ee731a1e5e",
+      "companionSha256": "678e303d1f18699856c9c024ab39ee65adda96db7f03c1f07d085f1210760f71",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "extern int add_asm(int a, int b);",
+          "note": "extern declares a function implemented in the assembly companion. The C compiler can generate a call before knowing the final address. A symbol is a name for a code or data location; a relocation is a request for the linker to fill in an address or offset."
+        },
+        {
+          "origin": "assembly",
+          "code": "add a0, a0, a1",
+          "note": "The calling convention is the agreed register and stack rules for functions: here a0 and a1 carry the two integer inputs, and a0 carries the return. ADD sums the registers; ret returns to the caller."
+        },
+        {
+          "origin": "source",
+          "code": "assembly_sum = add_asm(21, 21);",
+          "note": "Save the assembly result in a named SRAM word; the C add call independently computes the other sum."
+        }
+      ],
+      "prediction": "Predict whether Assembly sum in SRAM and Returned integer will agree for the starter. Click Build & run; compare the two values and the Actual linked model artifacts sizes. Open the full disassembly (machine bytes translated back into instruction names) and actual object downloads if you want to see the two implementations. The challenge edits only the C call.",
+      "observedFields": [
+        "Assembly sum in SRAM",
+        "Returned integer"
+      ]
+    },
+    {
+      "id": "sections-layout",
+      "starterSourceSha256": "ee16ba06cb1d65c56e3b4cde13d8c2b70054d8e9bd5038849843148f44dcf1b2",
+      "companionSha256": "cf81cb6ca6bcd01fbc97a8ebe24c2daef7b2c9724f911edc3b711927931021f4",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "const unsigned readonly_word __attribute__((section(\".rodata\"))) = 9;",
+          "note": "The constant belongs to read-only data by C and linker intent; the attribute explicitly places it in .rodata. The model does not enforce flash write protection."
+        },
+        {
+          "origin": "assembly",
+          "code": "la t0, readonly_word\n    lw a0, 0(t0)",
+          "note": "LA loads the linked address of the symbol into t0, a temporary register. LW reads a 32-bit word from the address t0 + 0 into a0."
+        },
+        {
+          "origin": "source",
+          "code": "volatile unsigned zeroed;",
+          "note": "This writable variable starts at zero without an initial byte payload; that storage is .bss, marked NOBITS in the ELF table."
+        }
+      ],
+      "prediction": "Predict the Returned sum from Initialized SRAM word plus the constant read into Updated BSS word. Build & run and inspect the named words, then locate .text, .rodata, .data and .bss in Actual linked model artifacts. Compare LOAD file bytes with memory bytes. Build the separate physical candidate to inspect its actual addresses; no need to read its full linker script.",
+      "observedFields": [
+        "Read-only word",
+        "Initialized SRAM word",
+        "Updated BSS word",
+        "Returned sum"
+      ]
+    },
+    {
+      "id": "memory-layout",
+      "starterSourceSha256": "1a9f8473bd0dbcceb8644092acd94da0b6f7a7b4afca4d4cae7b51273a393183",
+      "companionSha256": "57a588e2ff4899ec28c59b30d50a4d3989420f68c863d8d345db56a256aaada6",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "volatile unsigned initialized = 12;",
+          "note": "The image contains initial bytes for this writable .data word. The model loader copies them into SRAM before any CPU instruction."
+        },
+        {
+          "origin": "source",
+          "code": "volatile unsigned zeroed;",
+          "note": "The loader reserves and clears this .bss storage without reading initial zero bytes from the file. A real flash-based SDK startup performs its own initialization, not the model loader."
+        },
+        {
+          "origin": "source",
+          "code": "zeroed += 5;",
+          "note": "This addition happens during main, after the loader has prepared memory. The companion loads initialized using its linked symbol."
+        }
+      ],
+      "prediction": "Predict the two entry words and which current word changes. Build & step and inspect Initialized word before execution and BSS word before execution; then Run more and compare Initialized SRAM word, Zeroed SRAM word after update and Returned sum. The entry values are retained from actual model entry, not reconstructed from the result.",
+      "observedFields": [
+        "Initialized word before execution",
+        "BSS word before execution",
+        "Initialized SRAM word",
+        "Zeroed SRAM word after update",
+        "Returned sum"
+      ]
+    },
+    {
+      "id": "uf2-transfer",
+      "starterSourceSha256": "30d09c855c590d37bfe1aac9599cf1498eede06b71e9693080bada43614048c6",
+      "companionSha256": "354992f16321bf83ca0795bfab8623839c118ccd7dc232c88d6341cc27186481",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "return add_marker(7);",
+          "note": "The C caller puts 7 into the integer argument register; the assembly routine increments it and returns. Both builds use this editable program."
+        },
+        {
+          "origin": "assembly",
+          "code": "addi a0, a0, 1",
+          "note": "The assembly routine adds one to the same a0 register. The model result and the expected USB serial report are different kinds of evidence."
+        }
+      ],
+      "prediction": "Predict Returned marker and use Build & run to check it. Separately click Build physical candidate UF2; inspect Actual SDK ELF and UF2 metadata (candidate only) for family tag(s), block count and first/last flash targets. The output is a genuine file for a physical target, not proof of transfer or board execution. After the edit, rebuild the model and check, then build a new candidate.",
+      "observedFields": [
+        "Returned marker"
+      ]
+    },
+    {
+      "id": "led-c",
+      "starterSourceSha256": "587a2e88975eaa0ef03caafc733694769691f9e1658f57e32eada05bce7517b2",
+      "snippets": [
+        {
+          "origin": "source",
+          "code": "init_pin(25, 1);",
+          "note": "Configure the connection to GPIO25 and allow it to drive an output; the prepared helper selects the pin function and enables the output. The details of these settings are the subject of the next lab."
+        },
+        {
+          "origin": "source",
+          "code": "#define LED (1u << 25)",
+          "note": "A bit mask selects bit 25 without changing the other output bits. The onboard LED is on GPIO25 on non-wireless Pico 2."
+        },
+        {
+          "origin": "source",
+          "code": "REG(SIO + 0x18) = LED;",
+          "note": "This C assignment writes the bit mask to the SIO output-set register, a hardware location at an address rather than ordinary RAM. The REG macro makes the access volatile so the compiler emits the write; it corresponds to the assembly sw store-word instruction. Offset 0x20 instead clears the selected bit."
+        }
+      ],
+      "prediction": "First follow the local GPIO mux and pad assembly comparison link below, use Build & run and observe the modeled LED and output latch. Return to this C lesson. Predict Modeled LED state and SIO output latch, click Build & run and compare with the assembly. Edit only the final OUT_SET write for the challenge; do not change the prepared pin setup.",
+      "observedFields": [
+        "GPIO25 function",
+        "GPIO25 isolation",
+        "SIO output latch",
+        "SIO output enable",
+        "Modeled LED state"
+      ]
+    }
+  ]
+}

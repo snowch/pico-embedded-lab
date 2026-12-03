@@ -84,3 +84,10 @@ summary::-webkit-details-marker{display:none}.outline-arrow{display:inline-flex;
 #foundation-guide pre,#foundation-build-evidence pre,#physical-build-evidence pre{overflow:auto;max-height:300px;max-width:100%;white-space:pre}
 
 .boot-diagram{margin:12px 0}.boot-diagram figcaption{color:var(--muted);font-size:.9rem}.boot-path li{font-size:.9rem;padding:10px}
+
+/* Compact original-starter code paired with plain-language explanations. */
+.starter-notes{margin:12px 0}
+.starter-notes dt{margin-top:12px;font-weight:600;min-width:0}
+.starter-notes code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;background:var(--soft);border:1px solid var(--border);border-radius:6px}
+.starter-notes dd{margin:6px 0 12px;overflow-wrap:anywhere}
+.starter-notes dt small{display:block;color:var(--muted);margin-bottom:4px}
