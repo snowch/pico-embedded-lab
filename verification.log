@@ -1,0 +1,29 @@
+home 320 light {"viewport":320,"scroll":320,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 320 light {"viewport":320,"scroll":320,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 320 dark {"viewport":320,"scroll":320,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 320 dark {"viewport":320,"scroll":320,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 360 light {"viewport":360,"scroll":360,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 360 light {"viewport":360,"scroll":360,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 360 dark {"viewport":360,"scroll":360,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 360 dark {"viewport":360,"scroll":360,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 390 light {"viewport":390,"scroll":390,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 390 light {"viewport":390,"scroll":390,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 390 dark {"viewport":390,"scroll":390,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 390 dark {"viewport":390,"scroll":390,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 820 light {"viewport":820,"scroll":820,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 820 light {"viewport":820,"scroll":820,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 820 dark {"viewport":820,"scroll":820,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 820 dark {"viewport":820,"scroll":820,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 1440 light {"viewport":1440,"scroll":1440,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 1440 light {"viewport":1440,"scroll":1440,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+home 1440 dark {"viewport":1440,"scroll":1440,"targets":[{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+course 1440 dark {"viewport":1440,"scroll":1440,"targets":[{"name":"Code runner","height":48},{"name":"Offline","height":48},{"name":"Theme","height":48}]}
+Live C actual result 0x0000002a badge ready
+Live step Paused after 2001 instructions.
+assembly runner available
+arm runner available
+firmware runner available
+PASS
+Live offline verified: Offline ready · release 9d33f585 · 16 MiB cached. You may disconnect.
+Published fresh disconnected build: 0x0000002a offline saved, runner ready
+OFFLINE PASS
