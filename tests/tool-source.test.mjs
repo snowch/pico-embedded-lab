@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {withFinalNewline} from '../site/shared/tool-source.mjs';
+import {withFinalNewline,trackToolFactories} from '../site/shared/tool-source.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 import {armLessons} from '../site/arm/lessons.mjs';
 import {rvCases} from './assembly-physical-cases.mjs';
@@ -46,4 +46,21 @@ test('model-entry pure assembly, baseline, Thumb and PIO inputs end in LF only a
   const af=await buildArmFirmware(strip(arm.source));assert.ok(af.fullSource.endsWith('\n'));assert.doesNotMatch(af.diagnostics,newlineWarning);
   const physical=await buildPhysical(strip(program)),full=await buildPhysical(program);
   assert.equal(physical.assembledSource,program);assert.deepEqual(physical.firmware,full.firmware);assert.doesNotMatch(physical.diagnostics,newlineWarning);
+});
+
+test('factory failures retain provenance without rewriting learner diagnostics',async()=>{
+  const failing=new Error('factory could not initialise');
+  const failed=[];
+  const usable={callMain:()=>1};
+  const tracked=trackToolFactories({
+    as:()=>{throw failing;},
+    ld:async()=>{throw failing;},
+    c:async options=>{assert.equal(options.noInitialRun,true);return usable;},
+    pio:undefined,
+  },name=>failed.push(name));
+  await assert.rejects(tracked.as({}),error=>error===failing);
+  await assert.rejects(tracked.ld({}),error=>error===failing);
+  assert.equal((await tracked.c({noInitialRun:true})).callMain(),1);
+  assert.equal(tracked.pio,undefined);
+  assert.deepEqual(failed,['as','ld']);
 });

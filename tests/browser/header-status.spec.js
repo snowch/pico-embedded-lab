@@ -90,3 +90,49 @@ test('verified Offline keeps its existing saved tick and touch-accessible detail
     await expect(badge).toHaveAttribute('data-badge','saved');
   }finally{await context.close();}
 });
+
+test('ADC edits during a held compiler request preserve busy until cancellation',async({page,context},info)=>{
+  test.skip(info.project.name!=='desktop-light','One real compiler gate');
+  let unblock,requested;
+  const held=new Promise(r=>unblock=r),started=new Promise(r=>requested=r);
+  await context.route('**/vendor/compiler/tcc-rv32.mjs',async route=>{
+    requested();await held;await route.continue().catch(()=>{});
+  });
+  await page.goto('/course/?lab=adc-one-shot');
+  const badge=page.locator('#code-runner-open .lab-header-badge');
+  await page.getByRole('button',{name:'Build & run'}).click();
+  try{
+    await started;await expect(badge).toHaveAttribute('data-badge','busy');
+    await page.locator('#adc-input').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#status')).toHaveText('Synthetic ADC input changed. Rebuild to resample.');
+    await expect(page.locator('#adc-value')).toHaveText('2049');
+    await expect(badge).toHaveAttribute('data-badge','busy');
+    await page.locator('header').screenshot({path:info.outputPath('adc-busy.png')});
+    await page.locator('#cancel').click();
+    await expect(badge).toHaveAttribute('data-badge','neutral');
+  }finally{unblock();}
+});
+
+test('HTTP-success corrupt WASM is unavailable, fresh tool retry recovers',async({page,context},info)=>{
+  test.skip(info.project.name!=='desktop-light','Real factory failure across worker entrypoints');
+  test.setTimeout(180000);
+  for(const [name,url,asset] of [
+    ['course','/course/?lab=c-return','**/vendor/compiler/tcc-rv32.wasm'],
+    ['assembly','/assembly/','**/vendor/binutils/as-new.wasm'],
+    ['arm','/arm/?lab=arm-call','**/vendor/arm/as-new.wasm'],
+    ['firmware','/firmware/','**/vendor/binutils/objdump.wasm'],
+  ]){
+    let intercepted=0;
+    const corrupt=async route=>{intercepted++;await route.fulfill({status:200,contentType:'application/wasm',body:Buffer.from('invalid wasm')});};
+    await context.route(asset,corrupt);
+    await page.goto(url);
+    const build=page.locator('#build'),badge=page.locator('#code-runner-open .lab-header-badge');
+    await build.click();await expect(badge).toHaveAttribute('data-badge','unavailable',{timeout:40000});
+    expect(intercepted).toBeGreaterThan(0);
+    await page.locator('header').screenshot({path:info.outputPath(name+'-unavailable.png')});
+    await context.unroute(asset,corrupt);
+    await build.click();await expect(badge).toHaveAttribute('data-badge','ready',{timeout:40000});
+    await page.locator('header').screenshot({path:info.outputPath(name+'-recovered.png')});
+  }
+});

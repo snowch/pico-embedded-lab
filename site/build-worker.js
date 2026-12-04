@@ -3,8 +3,9 @@ const as = Module;
 importScripts('./vendor/binutils/riscv64-linux-gnu-ld.js');
 const ld = Module;
 self.onmessage = async ({data:source}) => {
-  let loading=true;
+  let loading=true,initialisationFailed=false;
   try {
+    const {trackToolFactories}=await import('./shared/tool-source.mjs');
     const {assemble} = await import('./assemble.mjs');
     const load = async name => {
       const r = await fetch('./vendor/binutils/'+name);
@@ -12,7 +13,7 @@ self.onmessage = async ({data:source}) => {
       return r.arrayBuffer();
     };
     const [ab,lb] = await Promise.all([load('as-new.wasm'),load('ld-new.wasm')]);
-    loading=false;const {elf,diagnostics} = await assemble(source,{as,ld},{as:ab,ld:lb});
+    loading=false;const {elf,diagnostics} = await assemble(source,trackToolFactories({as,ld},()=>initialisationFailed=true),{as:ab,ld:lb});
     postMessage({elf,diagnostics},[elf.buffer]);
-  } catch (e) { postMessage({error:String(e.message||e),errorKind:loading?"runner-load":undefined}); }
+  } catch (e) { postMessage({error:String(e.message||e),errorKind:(loading||initialisationFailed)?"runner-load":undefined}); }
 };
