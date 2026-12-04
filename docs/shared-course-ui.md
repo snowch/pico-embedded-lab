@@ -145,3 +145,17 @@ status and diagnostics remain explicit. A route without an existing runner
 does not acquire one. Regression coverage must exercise actual worker
 operations, failed module retrieval/recovery and offline verification, and
 check 320/360/390px, tablet and desktop in both themes.
+
+## Compact code runner settings
+
+The runner control retains the existing terminal badge for actual local
+availability. Its settings now use the CUDA Python guide's header-anchored,
+non-modal popover: title and Close on the same row, consistent themed surfaces,
+viewport-constrained width and keyboard Escape/focus restoration. The panel
+reports the same local build status and distinguishes virtual execution from
+physical-target artifacts. It does not introduce warm-worker settings or
+memory/run timing readouts that this course's on-demand tools do not measure.
+The lesson's own build and run controls remain the only way to start code.
+
+The browser header regression checks panel bounds, initial focus, expanded
+state, Escape and unchanged build status on every runner route in both themes.

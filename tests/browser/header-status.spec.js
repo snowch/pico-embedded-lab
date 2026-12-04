@@ -65,6 +65,27 @@ test('header labels, badge geometry and accessibility across routes and themes',
         const geometry=await runner.locator('.lab-header-badge').evaluate(e=>({size:getComputedStyle(e).width,right:getComputedStyle(e).right,bottom:getComputedStyle(e).bottom,hidden:e.parentElement.getAttribute('aria-hidden')}));
         expect(geometry).toEqual({size:'15px',right:'-5px',bottom:'-3px',hidden:'true'});
         expect(await runner.evaluate(e=>e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+        const statusBefore=await page.locator('#status').textContent();
+        await runner.click();
+        const panel=page.locator('#runner-dialog');
+        await expect(panel).toBeVisible();
+        await expect(runner).toHaveAttribute('aria-expanded','true');
+        await expect(panel.getByRole('button',{name:'Close'})).toBeFocused();
+        const rect=await panel.boundingBox();
+        expect(rect.x).toBeGreaterThanOrEqual(0);
+        expect(rect.x+rect.width).toBeLessThanOrEqual(width);
+        expect(await panel.evaluate(e=>e.matches(':popover-open'))).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(runner).toBeFocused();
+        await expect(runner).toHaveAttribute('aria-expanded','false');
+        await expect(page.locator('#status')).toHaveText(statusBefore);
+        await runner.click();
+        await expect(panel).toBeVisible();
+        await runner.click();
+        await expect(panel).toBeHidden();
+        await expect(runner).toHaveAttribute('aria-expanded','false');
+
       }
       if(name==='course')await page.locator('header').screenshot({path:info.outputPath(width+'-'+theme+'.png')});
     }

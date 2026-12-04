@@ -92,3 +92,25 @@ summary::-webkit-details-marker{display:none}.outline-arrow{display:inline-flex;
 .starter-notes code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;background:var(--soft);border:1px solid var(--border);border-radius:6px}
 .starter-notes dd{margin:6px 0 12px;overflow-wrap:anywhere}
 .starter-notes dt small{display:block;color:var(--muted);margin-bottom:4px}
+
+/* Match the shared course code-runner popover, without changing other dialogs. */
+.code-runner-panel {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+  width: min(380px, calc(100vw - 16px)); max-height: calc(100dvh - 16px);
+  overflow: auto; color: var(--fg); background: var(--card);
+  border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+  box-shadow: 0 8px 28px #0002; z-index: 80; font-size: .9rem;
+}
+.code-runner-panel::backdrop { background: transparent; pointer-events: none; }
+.code-runner-panel [hidden], .code-runner-panel[hidden] { display: none !important; }
+.code-runner-panel .status-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.code-runner-panel .status-heading h2 { font-size: 1.1rem; margin: 0; }
+.code-runner-panel p { margin: 10px 0; }
+.code-runner-panel .runner-setting-note { color: var(--muted); font-size: .83rem; line-height: 1.45; }
+.code-runner-panel button {
+  min-height: 44px; font: inherit; font-weight: 600; color: var(--fg);
+  background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+  padding: 8px 12px; cursor: pointer;
+}
+.code-runner-panel button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+header button#code-runner-open[aria-expanded="true"] { background: color-mix(in srgb, currentColor 9%, transparent) !important; }

@@ -1,5 +1,5 @@
 // Shared native DOM and the sister course's official Material header controls.
-import {mountHeaderControls} from './header-controls.mjs';
+import {mountHeaderControls,mountRunnerPanel} from './header-controls.mjs';
 import {mountCodeEditors} from './editor.mjs';
 const root=new URL('../',import.meta.url);
 const $=id=>document.getElementById(id);
@@ -30,9 +30,13 @@ export function setupShell(){
   if($('source')){
     const runner=create('button',{type:'button',id:'code-runner-open'});
     runner.append(create('span',{className:'lab-runner-label'},'Code runner'));controls.append(runner);
-    const d=dialog('Code runner','runner-dialog'),body=create('p',{id:'runner-detail'},'Ready to compile locally.');
-    d.append(create('p',{},'The compiler and model execute in this browser. Physical candidate builds are separate SDK-linked artifacts. Opening this panel does not start or change a program.'),body);
-    runner.onclick=()=>d.showModal();const status=$('status');
+    const d=create('section',{id:'runner-dialog'}),body=create('p',{id:'runner-detail'},'Ready to compile locally.');
+    d.setAttribute('aria-labelledby','runner-dialog-title');
+    const heading=create('div',{className:'status-heading'}),close=create('button',{type:'button',className:'close-dialog'},'Close');
+    heading.append(create('h2',{id:'runner-dialog-title'},'Code runner'),close);d.append(heading);document.body.append(d);
+    const panel=mountRunnerPanel(runner,d);
+    d.append(create('p',{},'Choose a build action in a lesson to start the code runner automatically.'),body,create('p',{className:'runner-setting-note'},'The compiler and model execute in this browser. Physical candidate builds are separate SDK-linked artifacts. Opening this panel does not start or change your program.'));
+    runner.onclick=()=>panel.opened()?panel.close(true):panel.open(runner);const status=$('status');
     const availability=create('p',{id:'runner-availability'},'Runner not yet checked.');availability.setAttribute('role','status');d.insertBefore(availability,body);runner.setAttribute('aria-describedby','runner-availability');
     if(status){
       const sync=()=>{const t=status.textContent.trim(),state=status.dataset.runnerState||'neutral';
