@@ -12,7 +12,7 @@ const range=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 function invalid(name,offset){throw Error('Unimplemented '+name+' access 0x'+offset.toString(16));}
 export class Peripherals{
   constructor(bus){
-    this.bus=bus;this.fixture={scopeWave:'square',adc:[2048,3000,1024,0,876],uart:'',uartChunks:[],i2cPresent:true,oledPresent:false,modem:null,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
+    this.bus=bus;this.fixture={scopeWave:'square',adc:[2048,3000,1024,0,876],uart:'',uartChunks:[],i2cPresent:true,oledPresent:false,captureLoopback:false,modem:null,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
     this.oled=new Ssd1306();
     this.reset(0xffffffff);
   }
@@ -25,6 +25,7 @@ export class Peripherals{
     for(const name of ['i2c','spi'])if(!Array.isArray(f[name])||f[name].length>256||!f[name].every(v=>range(v,255)))throw Error('Invalid device fixture');
     if(f.modem&&(!Array.isArray(f.modem.registration)||!f.modem.registration.length||!f.modem.registration.every(x=>[0,1,2,3,5].includes(x))))throw Error('Invalid virtual modem registration fixture');
     if(typeof f.oledPresent!=='boolean')throw Error('Invalid OLED fixture');
+    if(typeof f.captureLoopback!=='boolean')throw Error('Invalid digital capture loopback fixture');
     this.oled=new Ssd1306();
     this.fixture={...f,adc:[...f.adc],uartChunks:f.uartChunks.map(x=>({...x})),i2c:[...f.i2c],spi:[...f.spi],modem:f.modem?{...f.modem,registration:[...f.modem.registration]}:null};
     this.resetModem();

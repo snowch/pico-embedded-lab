@@ -8,6 +8,8 @@ import {startupFor,modelLinker} from '../site/course/build-c.mjs';
 import {pioHeader} from '../site/course/build-pio.mjs';
 import {compileC} from '../tests/c-fixture.mjs';
 import {BoardMachine} from '../site/board-machine.mjs';
+import {captureCases,capturePattern} from '../tests/capture-cases.mjs';
+import {digitalFromWords} from '../site/course/digital-capture.mjs';
 import {displayCases,expectedFrame} from '../tests/display-cases.mjs';
 import {stationCases} from '../tests/station-cases.mjs';
 import {lessons,observe,matches} from '../site/course/lessons.mjs';
@@ -32,7 +34,8 @@ for(const l of lessons){
   const cases=[['starter',l.source,l.expect,l.pio,l.fixture],['challenge',l.challenge.target==='pio'?l.source:l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect,l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio,l.fixture]];
   if(l.id==='station-location')for(const c of stationCases)cases.push([c.name,c.sourceEdit?l.source.replace(...c.sourceEdit):l.source,c.expected,undefined,c.fixture,c.telemetry]);
   if(l.id==='i2c-display')for(const c of displayCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture,undefined,c.width??0,c.byte??255]);
-  for(const [name,source,expect,pio,fixture,telemetry,displayWidth,displayByte] of cases){
+  if(l.id==='pio-capture')for(const c of captureCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,c.pioEdit?l.pio.replace(...c.pioEdit):l.pio,c.fixture??l.fixture,undefined,undefined,undefined,c.bits]);
+  for(const [name,source,expect,pio,fixture,telemetry,displayWidth,displayByte,captureBits] of cases){
     let header='';
     if(pio){
       await writeFile(file('program.pio'),withFinalNewline(pio));
@@ -53,6 +56,10 @@ for(const l of lessons){
     m.setInput(3,l.inputLevel??false);m.bus.devices.configure(fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));
+    if(l.id==='pio-capture'){
+      const expected=captureBits??capturePattern(name==='starter'?4:2),actualCapture=digitalFromWords(m.readInspectedWords());
+      if(m.pc!==m.holdAddress||!actualCapture||JSON.stringify(actualCapture.samples)!==JSON.stringify(expected))throw Error(l.id+' '+name+' native capture/return mismatch');
+    }
     if(l.id==='i2c-display'){
       const width=displayWidth??(name==='starter'?32:64);
       if(m.pc!==m.holdAddress||!Buffer.from(m.bus.devices.oled.ram).equals(expectedFrame(width,displayByte??255)))throw Error(l.id+' '+name+' native RAM/return mismatch');

@@ -6,6 +6,8 @@ test('scope trace from compiled firmware, edits, alternate input and serial impo
   const build=page.getByRole('button',{name:'Build & run'});
   await build.click();
   const model=page.locator('#scope-model');
+  await expect(page.locator('#digital-capture-panel')).toBeHidden();
+  const serial=page.locator('#scope-panel').getByLabel('USB serial record',{exact:true});
   await expect(model).toContainText('32 samples');
   await expect(model).toContainText('peak-to-peak 3000 counts');
   await expect(model).toContainText('programmed interval 250 model ticks');
@@ -26,12 +28,12 @@ test('scope trace from compiled firmware, edits, alternate input and serial impo
   await expect(model).toContainText('peak-to-peak 0 counts');
   await page.getByLabel('Vertical scale').selectOption('volts');
   await expect(model.locator('svg')).toBeVisible();
-  await page.getByLabel('USB serial record').fill('SCOPE1,3,250,2000,0,1,500,3000,600,1,500,0,3000,250,500,500');
+  await serial.fill('SCOPE1,3,250,2000,0,1,500,3000,600,1,500,0,3000,250,500,500');
   await page.getByRole('button',{name:'Plot serial capture'}).click();
   await expect(page.locator('#scope-import-status')).toContainText('unverified user-provided');
   await expect(page.locator('#scope-physical')).toContainText('3 samples');
   await expect(page.locator('#scope-physical')).toContainText('µs');
-  await page.getByLabel('USB serial record').fill('SCOPE1,3,0,0');await page.getByRole('button',{name:'Plot serial capture'}).click();
+  await serial.fill('SCOPE1,3,0,0');await page.getByRole('button',{name:'Plot serial capture'}).click();
   await expect(page.locator('#scope-import-status')).toContainText('No complete valid');
   await expect(page.locator('#scope-physical svg')).toHaveCount(0);
   await page.getByLabel('Synthetic time-varying input').selectOption('triangle');await build.click();

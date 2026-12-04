@@ -25,6 +25,6 @@ const scope=[['PWM7B / GPIO15','20','1 kΩ → junction at GPIO26'],['ADC0 / GPI
 const stationPot=[['3V3(OUT)','36','Pot outer terminal'],['AGND','33','Pot other outer terminal'],['ADC0 / GPIO26','31','Pot wiper through 1 kΩ']];
 export const wired={
  'button-c':button,counter:leds(4),'traffic-state':leds(3),'adc-one-shot':pots(2),'adc-scale':pots(1),'photo-threshold':pots(1),
- 'uart-terminal':uart,'i2c-sensor':i2c,'i2c-nack':i2c,'i2c-display':[['I2C0 SDA / GPIO4','6','OLED STEMMA QT SDA'],['I2C0 SCL / GPIO5','7','OLED STEMMA QT SCL'],['3V3(OUT)','36','OLED STEMMA QT V+ (VIN)'],['GND','8','OLED STEMMA QT GND']],'spi-read':spi,'spi-log':spi,'pio-input':button,'scope-buffer':pots(3),
+ 'uart-terminal':uart,'i2c-sensor':i2c,'i2c-nack':i2c,'i2c-display':[['I2C0 SDA / GPIO4','6','OLED STEMMA QT SDA'],['I2C0 SCL / GPIO5','7','OLED STEMMA QT SCL'],['3V3(OUT)','36','OLED STEMMA QT V+ (VIN)'],['GND','8','OLED STEMMA QT GND']],'spi-read':spi,'spi-log':spi,'pio-input':button,'pio-capture':[['GPIO15 (SIO output)','20','1 kΩ resistor → GPIO3, physical pin 5'],['GPIO3 (passive input)','5','Resistor from GPIO15; internal pull-down']],'scope-buffer':pots(3),
  'scope-poll':scope,'scope-dma':scope,'station-sensor':[...uart,...stationPot],'station-storage':[...spi,...stationPot],'station-location':[...spi,...stationPot],'baseline:input':button
 };

@@ -136,6 +136,74 @@ push block
     REG(PIO)=0;
     return bit;
 }`,challenge:{from:'return bit;',to:'return bit+1;',task:'Return the captured bit plus one; with GPIO3 high it becomes 2.',expect:{result:2}},expect:{result:1}},
+{id:'pio-capture',module:9,title:'Capture a digital waveform with PIO and SRAM',outcome:'Trigger real PIO input samples through TX/RX FIFOs, store 32 samples and count transitions in the captured waveform.',explanation:'The code holds an actual GP15 digital output across each PIO token/IN/PUSH handshake. The explicit ideal same-board loopback supplies GP3; each bit is read from the RX FIFO and stored in SRAM. The chart shows sample index, not measured time or a free-running logic analyser.',digitalCapture:true,fixture:{captureLoopback:true},machine:{inspectWords:[{name:'capture_meta',count:4},{name:'capture_bits',count:32}]},budget:100000,pio:`.program capture
+.wrap_target
+pull block
+in pins, 1
+push block
+.wrap
+`,source:`#define REG(a) (*(volatile unsigned *)(a))
+#define PIO 0x50200000u
+#define SIO 0xd0000000u
+#define DRIVE (1u<<15)
+#define INPUT (1u<<3)
+#define LIMIT 2048
+enum { COUNT, EDGES, MISMATCH, STATUS };
+volatile unsigned capture_meta[4],capture_bits[32];
+
+static unsigned setup(void){
+    unsigned i;
+    REG(0x40022000u)=0x800; // reset PIO0, including SM0/FIFOs
+    REG(0x40023000u)=0xa40; // release IO, PADS, PIO0
+    for(i=0;i<LIMIT&&(REG(0x40020008u)&0xa40)!=0xa40;i++){}
+    if((REG(0x40020008u)&0xa40)!=0xa40)return 0;
+    REG(SIO+0x40)=DRIVE|INPUT;
+    REG(SIO+0x20)=DRIVE;
+    REG(0x40028000u+4+8*15)=5; // GP15 SIO output
+    REG(0x40028000u+4+8*3)=6;  // GP3 PIO0 passive input
+    REG(0x40038000u+4+4*15)=0x56;
+    REG(0x40038000u+4+4*3)=0xd6; // IE, pull-down, output disabled
+    REG(SIO+0x38)=DRIVE;
+    for(i=0;i<PIO_LEN;i++)REG(PIO+0x48+4*i)=pio_program[i];
+    REG(PIO+0xc8)=0x10000;
+    REG(PIO+0xcc)=(PIO_WRAP<<12)|(PIO_WRAP_TARGET<<7);
+    REG(PIO+0xd0)=0; // left shift, manual PUSH/PULL
+    REG(PIO+0xdc)=3u<<15; // IN_BASE GP3
+    REG(PIO)=1;
+    return 1;
+}
+int main(void){
+    unsigned i,level,word,polls,runLength=4;
+    volatile unsigned settle;
+    for(i=0;i<4;i++)capture_meta[i]=0;
+    for(i=0;i<32;i++)capture_bits[i]=0;
+    if(!runLength||runLength>32){capture_meta[STATUS]=4;return 0xffffffffu;}
+    if(!setup()){capture_meta[STATUS]=3;return 0xffffffffu;}
+    for(i=0;i<32;i++){
+        level=(i/runLength)&1;
+        if(level)REG(SIO+0x18)=DRIVE;else REG(SIO+0x20)=DRIVE;
+        // Hold the output before and during the token/response exchange.
+        for(settle=0;settle<16;settle++){}
+        for(polls=0;polls<LIMIT&&(REG(PIO+4)&0x10000);polls++){}
+        if(REG(PIO+4)&0x10000)goto timeout;
+        REG(PIO+0x10)=1; // PULL unblocks exactly one sample
+        for(polls=0;polls<LIMIT&&!(REG(PIO+0xc)&0xf0);polls++){}
+        if(!(REG(PIO+0xc)&0xf0))goto timeout;
+        word=REG(PIO+0x20); // actual PIO RX word, not output level
+        if(word>1)goto timeout;
+        capture_bits[i]=word;
+        if(i&&capture_bits[i-1]!=word)capture_meta[EDGES]++;
+        if(word!=level)capture_meta[MISMATCH]++;
+        capture_meta[COUNT]=i+1;
+    }
+    REG(PIO)=0;REG(SIO+0x20)=DRIVE;
+    capture_meta[STATUS]=capture_meta[MISMATCH]?2:1;
+    return capture_meta[EDGES];
+timeout:
+    REG(PIO)=0;REG(SIO+0x20)=DRIVE;
+    capture_meta[STATUS]=3;
+    return 0xffffffffu;
+}`,challenge:{from:'runLength=4',to:'runLength=2',task:'Hold each level for two samples instead of four. Observe 15 transitions in the actual captured 32-bit sequence.',expect:{result:15,captureCount:32,captureEdges:15,captureMismatch:0,captureStatus:1}},expect:{result:7,captureCount:32,captureEdges:7,captureMismatch:0,captureStatus:1}},
 {id:'multicore-mailbox',module:10,title:'A two-hart producer and consumer',outcome:'Share SRAM and signal completion with a volatile flag.',explanation:'Two actual Hazard3 CPU instances execute alternately against one SRAM and bus. The second starts at a named model-entry symbol, not the RP2350 boot/FIFO launch. This deterministic interleaving is not a hardware memory-ordering guarantee.',machine:{dual:true},assembly:dualStub,source:`volatile unsigned data,ready;
 void core1_main(void){
     data=42;

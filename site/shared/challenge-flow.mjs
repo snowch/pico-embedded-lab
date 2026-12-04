@@ -42,6 +42,7 @@ const prompts={
   'pio-wave':['In Editable PIO assembly (not the C setup), change the high set-pins phase to low, retaining its delay.','Compare PIO pin transitions, PIO executed steps and Assembled program length returned. Does the state machine still execute?'],
   'pio-fifo':['In the C program, write zero instead of one to the PIO TX FIFO register at PIO+0x10.','Compare Remaining TX FIFO words and Modeled LED state; leave the PIO program unchanged.'],
   'pio-input':['With Virtual GPIO3 level High, return bit plus one in the C program, not a different PIO capture.','Compare Modeled GPIO3 input, Returned captured word and RX FIFO level.'],
+  'pio-capture':['Change runLength=4 to runLength=2 in the C stimulus body, leaving the PIO token/IN/PUSH program unchanged.','Compare the actual captured waveform, Captured transitions, Captured sample count, Stimulus mismatches and Capture status.'],
   'multicore-mailbox':['Change the producer assignment data=42 to data=77; keep the ready/consumer protocol.','Compare Actual shared data, Actual ready flag and Returned data.'],
   'multicore-atomic':['Increase the main-hart loop bound from 10 to 12; leave the peer’s eight increments unchanged.','Predict Actual shared counter and Returned count; inspect Core 1 executed instructions.'],
   'multicore-reduce':['In the shared array, change the final element from 8 to 18.','Compare Actual peer partial sum and Combined returned sum. Which partition changes?'],

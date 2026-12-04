@@ -18,3 +18,6 @@ Exact deployed base `94fb49f2299b5850ec8a31f4e6c6fd6ee1e90393` ([main CI / Pages
 | Scope DMA | FIFO/DREQ, fixed read and incrementing write, nominal timestamp, threshold crossing | Actual DMA transfers, capture and trigger/no-trigger plot |
 
 The fresh offline desktop/phone journey navigates the nine advanced labs, then selects the scope sequence. It verifies source origin labels, GPIO3 Low/High, actual FIFO and PIO transition results, both real model harts and shared SRAM symbols, DC versus square ADC capture and the separate trigger/interval edits, and the plotted firmware samples and table. It applies the visible exact hint in the proper source editor, checks the recompiled challenge, builds candidate UF2s, saves screenshots and actual rendered values, checks accessibility and forbids external requests. The 77-pair cold offline and 624-layout regressions remain in CI. Model ticks/nominal DMA timestamps, peer interleaving, volatile flags, pin transitions and fixture data do not establish physical sample rate, voltage, hardware memory ordering, throughput, scope calibration or connected-board execution. Final physical qualification remains #24.
+
+
+**#65 follow-up:** the historical twelve-lesson audit above remains unchanged; [PIO digital capture](pio-digital-capture.md) adds the thirteenth guide and actual 32-slot digital waveform.
