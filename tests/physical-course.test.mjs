@@ -8,7 +8,7 @@ import createPio from '../site/vendor/pioasm/pioasm.mjs';
 import createTcc from '../site/vendor/compiler/tcc-rv32.mjs';
 import {buildPhysicalC,physicalSource} from '../site/course/build-physical.mjs';
 import {lessons} from '../site/course/lessons.mjs';
-import {elfFacts,uf2Facts} from '../site/course/foundation-info.mjs';
+import {elfFacts,uf2Facts,wordImage} from '../site/course/foundation-info.mjs';
 const tools={...factories,c:createTcc,pio:createPio,objdump:await tool('objdump')};
 const read=n=>readFile(new URL('../site/vendor/'+n,import.meta.url));
 const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString(),extendedRuntime:await read('pico2-extended/runtime.o'),extendedScript:(await read('pico2-extended/runtime.ld')).toString()};
@@ -28,6 +28,21 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))test('actual physi
       assert.ok(f.sections.some(s=>s.address>=0x10000000&&s.address<0x10400000));
       assert.ok(u.families.includes(0xe48bff5a));assert.ok(u.firstFlash>=0x10000000);
       assert.ok(x.linkerScript.includes('FLASH'));
+      if(l.id==='sections-layout'){
+        const init=wordImage(x.elf,f,'initialized'),zeroed=wordImage(x.elf,f,'zeroed');
+        assert.equal(init.value,12);assert.ok(init.vma>=0x20000000&&init.vma<0x20082000);
+        assert.ok(init.lma>=0x10000000&&init.lma<0x10400000);
+        assert.equal(zeroed.type,'NOBITS');assert.equal(zeroed.lma,null);assert.equal(zeroed.value,null);
+        // Compare original bytes to the actual UF2 target address, not a
+        // prediction based on the source or assumption about flash startup.
+        let actual;
+        for(let p=0;p<x.firmware.length;p+=512){
+          const view=new DataView(x.firmware.buffer,x.firmware.byteOffset,x.firmware.byteLength);
+          const flags=view.getUint32(p+8,true),addr=view.getUint32(p+12,true),size=view.getUint32(p+16,true);
+          if(!(flags&1)&&init.lma>=addr&&init.lma+4<=addr+size)actual=view.getUint32(p+32+init.lma-addr,true);
+        }
+        assert.equal(actual,12);
+      }
       if(l.id==='boot-first'){
         assert.match(x.physicalAssembly,/boot_first:/);assert.match(x.inspection,/<boot_first>:/);
         assert.doesNotMatch(x.physicalAssembly,/_start:|j hold/);

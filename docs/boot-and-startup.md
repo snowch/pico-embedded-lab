@@ -40,3 +40,14 @@ See [the seven annotated starter guides and source audit](beginner-clarity.md). 
 ### Assembly source quality (#45)
 
 See [the source-boundary and diagnostic audit](assembly-diagnostics.md) for correct final newline handling, exact assembled-source downloads and current source hashes. Original source semantics, model and hardware boundaries are unchanged; legitimate GNU linker diagnostics remain visible.
+
+## Bounded clock/reset and link-image evidence (#66)
+
+The existing beginner sequence is preserved. See [clock/reset](clock-reset.md)
+for the later configuration lab. The section table now derives each initial
+file-backed LMA by matching section VMA and file offset to the actual
+PT_LOAD segment. NOBITS has no initial file image; display a dash rather
+than inventing a flash address. The named `initialized` and `zeroed`
+words show actual image metadata. Native objdump and native picotool
+cross-check the actual physical .data mapping and UF2 load bytes, not
+the execution of SDK startup or flash boot.

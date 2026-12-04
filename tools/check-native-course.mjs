@@ -4,6 +4,10 @@ import {withFinalNewline} from '../site/shared/tool-source.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
+import {CLOCKS} from '../site/clocks.mjs';
+import {RESETS} from '../site/board-bus.mjs';
+import {PWM_RESET} from '../site/peripherals.mjs';
+import {elfFacts,wordImage} from '../site/course/foundation-info.mjs';
 import {startupFor,modelLinker} from '../site/course/build-c.mjs';
 import {pioHeader} from '../site/course/build-pio.mjs';
 import {compileC} from '../tests/c-fixture.mjs';
@@ -36,6 +40,7 @@ for(const l of lessons){
   if(l.id==='station-location')for(const c of stationCases)cases.push([c.name,c.sourceEdit?l.source.replace(...c.sourceEdit):l.source,c.expected,undefined,c.fixture,c.telemetry]);
   if(l.id==='i2c-display')for(const c of displayCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture,undefined,c.width??0,c.byte??255]);
   if(l.id==='pio-capture')for(const c of captureCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,c.pioEdit?l.pio.replace(...c.pioEdit):l.pio,c.fixture??l.fixture,undefined,undefined,undefined,c.bits]);
+  if(l.id==='clock-reset')cases.push(['invalid divisor',l.source.replace('divisor=4','divisor=0'),{result:0xffffffff},undefined,l.fixture]);
   if(l.id==='fram-log')for(const c of persistenceCases.slice(2))cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture]);
   for(const [name,source,expect,pio,fixture,telemetry,displayWidth,displayByte,captureBits] of cases){
     let header='';
@@ -58,6 +63,19 @@ for(const l of lessons){
     m.setInput(3,l.inputLevel??false);m.bus.devices.configure(fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));
+    if(l.id==='clock-reset'){
+      const div=name==='starter'?4:name==='challenge'?8:0;
+      const words=m.readInspectedWords().clock_state.values;
+      const expectWords=div?[0x10000900,(div<<16)|0x8000,1,123,0,1,65535,(div<<16)|0x8000,0x100,1]:Array(10).fill(0);
+      if(m.pc!==m.holdAddress||JSON.stringify(words)!==JSON.stringify(expectWords)||m.memory(CLOCKS,4)!==0||m.memory(CLOCKS+4,4)!==0x10000||
+         (m.memory(RESETS+8,4)&PWM_RESET)!==(div?PWM_RESET:0))throw Error(l.id+' '+name+' native clock/reset mismatch');
+      records.push({id:l.id,case:name,actual,clockWords:words});continue;
+    }
+    if(l.id==='sections-layout'){
+      const elf=await readFile(file('program.elf')),f=elfFacts(elf),init=wordImage(elf,f,'initialized'),zeroed=wordImage(elf,f,'zeroed');
+      if(!init||init.vma!==init.lma||init.value!==12||zeroed?.type!=='NOBITS'||zeroed.lma!==null)throw Error('Native model word image mismatch');
+      records.push({id:l.id,case:name,actual,wordImages:[init,zeroed]});continue;
+    }
     if(l.id==='fram-log'){
       const c=persistenceCases.find(c=>c.name===name);
       const bytes=[...m.bus.devices.fram.bytes.slice(0,10)];

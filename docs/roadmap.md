@@ -14,7 +14,7 @@ Learners should be able to:
 
 Recommended preparation: basic programming experience in C or another language. The RISC-V Assembly Lab introductory modules are recommended, not required, for new assembly learners; all Pico labs provide self-contained local bridging explanations. Optional deep links teach instructions, registers, stack and ABI, while Pico focuses on embedded boot, firmware and peripherals.
 
-## Curriculum (76 canonical labs in the current preview; expand by learning objective rather than quota)
+## Curriculum (77 canonical labs in the current preview; expand by learning objective rather than quota)
 
 | Module | Projects | Language emphasis |
 |---|---|---|

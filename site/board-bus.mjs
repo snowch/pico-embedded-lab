@@ -1,3 +1,4 @@
+import {CLOCKS,ClockOutput} from './clocks.mjs';
 import {loadElf} from './elf.mjs';
 import {Peripherals,deviceResets,PWM_RESET} from './peripherals.mjs';
 import {AdvancedDevices,advancedResets,PIO_RESET} from './advanced-devices.mjs';
@@ -22,7 +23,7 @@ export class BoardBus {
     this.ctrl=new Uint32Array(32).fill(0x1f);
     this.pads=new Uint32Array(32).fill(0x116);
     this.external=new Int8Array(32).fill(-1); // -1 = floating; otherwise ideal digital drive
-    this.reset=RESET_MASK;
+    this.reset=RESET_MASK;this.clock=new ClockOutput();
     this.out=0;this.oe=0;this.ticks=0n;this.paused=false;
     // Separate monotonic model clock from resettable/pausable TIMER0.
     // A write is stamped with the number of completed instruction ticks.
@@ -94,6 +95,11 @@ export class BoardBus {
     }
     const base=a&0xffffc000,off=a&0xfff,op=(a>>>12)&3;
     if(op&&!write)throw Error('Unsupported alias read at '+hex(a));
+    if(base===CLOCKS){
+      const result=this.clock.access(off,op,write,value);
+      if(write){this.record(a,value,off===0?'clock_gpout0_ctrl':'clock_gpout0_div',result);return;}
+      return result;
+    }
     if(base===RESETS){
       if(off===0){if(!write)return this.reset;this.setReset(update(this.reset,value,op));this.record(a,value,'reset',this.reset);return;}
       if(off===8&&!write)return this.resetDone;

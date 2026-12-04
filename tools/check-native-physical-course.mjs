@@ -7,6 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {factories,bytes,tool} from '../tests/build-fixture.mjs';
 import createTcc from '../site/vendor/compiler/tcc-rv32.mjs';
 import createPio from '../site/vendor/pioasm/pioasm.mjs';
+import {elfFacts,wordImage} from '../site/course/foundation-info.mjs';
 import {buildPhysicalC} from '../site/course/build-physical.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 const native=resolve(process.env.PICO_NATIVE_TOOLS??'.native-tools');
@@ -28,6 +29,24 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))for(const variant 
   await writeFile(elf,x.elf);
   execFileSync(executable,['uf2','convert',elf,uf2,'--family','0xe48bff5a','--platform','rp2350','--abs-block'],{stdio:'ignore'});
   if(!Buffer.from(x.firmware).equals(await readFile(uf2)))throw Error(name+' native picotool differs');
+  let sectionEvidence;
+  if(l.id==='sections-layout'){
+    const objdump=join(native,'bin','riscv32-pico-elf-objdump');
+    const headers=execFileSync(objdump,['-h',elf],{encoding:'utf8'});
+    const row=headers.match(/^\s*\d+\s+\.data\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)/mi);
+    const f=elfFacts(x.elf),data=f.sections.find(s=>s.name==='.data'),init=wordImage(x.elf,f,'initialized'),zeroed=wordImage(x.elf,f,'zeroed');
+    if(!row||!data||JSON.stringify(row.slice(1).map(v=>parseInt(v,16)))!==JSON.stringify([data.size,data.address,data.lma,data.fileOffset])||
+       !init||init.value!==12||init.vma<0x20000000||init.vma>=0x20082000||init.lma<0x10000000||init.lma>=0x10400000||
+       zeroed?.type!=='NOBITS'||zeroed.lma!==null)throw Error(name+' native objdump VMA/LMA or ELF word mismatch');
+    const view=new DataView(x.firmware.buffer,x.firmware.byteOffset,x.firmware.byteLength);
+    let loadValue;
+    for(let p=0;p<x.firmware.length;p+=512){
+      const flags=view.getUint32(p+8,true),addr=view.getUint32(p+12,true),size=view.getUint32(p+16,true);
+      if(!(flags&1)&&init.lma>=addr&&init.lma+4<=addr+size)loadValue=view.getUint32(p+32+init.lma-addr,true);
+    }
+    if(loadValue!==init.value)throw Error(name+' UF2 load-image word mismatch');
+    sectionEvidence={data,wordImages:[init,zeroed],uf2LoadValue:loadValue,nativeObjdumpRow:row[0].trim()};
+  }
   if(l.hardware.profile==='concurrency'){
     const objdump=join(native,'bin','riscv32-pico-elf-objdump');
     const disassembly=execFileSync(objdump,['-D',elf],{encoding:'utf8',maxBuffer:16*1024*1024});
@@ -42,7 +61,7 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))for(const variant 
       if(l.id==='multicore-atomic')requireInstruction(/<increment>:[\s\S]{0,200}\bamoadd\.w\b/,'missing AMOADD.W');
     }
   }
-  records.push({name,profile:l.hardware.profile,elf:sha(x.elf),uf2:sha(x.firmware),physical:false});
+  records.push({name,profile:l.hardware.profile,elf:sha(x.elf),uf2:sha(x.firmware),...(sectionEvidence?{sectionEvidence}:{}),physical:false});
 }
 await writeFile(join(dir,'candidate-results.json'),JSON.stringify({physical:false,records},null,2));
 console.log('PASS: '+records.length+' candidate UF2 files byte-identical to native picotool (no board execution).');

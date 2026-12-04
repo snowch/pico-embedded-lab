@@ -1,3 +1,4 @@
+import {clockResetLesson} from './clock-reset.mjs';
 import {bootLessons,sectionsLesson,uf2Lesson} from './foundations.mjs';
 export const gpioSetup=`#define REG(a) (*(volatile unsigned *)(a))
 #define RESET_CLR 0x40023000u
@@ -76,6 +77,7 @@ int main(void){
     value+=7;
     return value;
 }`,challenge:{from:'value=35',to:'value=23',task:'Change the initial SRAM word to 23; compare a0=30 with r0=30.',expect:{result:30}},expect:{result:42}},
+  clockResetLesson,
   {id:'led-c',module:2,title:'Lighting the onboard LED',outcome:'Configure mux and pad before writing SIO.',
     explanation:'The volatile stores execute through the bus. The latch and enabled output together drive the virtual LED only when the pin is connected.',
     source:gpioSetup+`int main(void) {

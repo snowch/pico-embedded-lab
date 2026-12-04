@@ -51,6 +51,7 @@ export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
     ['ELF word value','Load → add 7 → store','SRAM updated','a0: same value'],
     'Volatile keeps observable accesses in the source. The reported SRAM word is read at its ELF symbol address, rather than reconstructed from the return register.',
     [['Actual SRAM value','word:value'],['Returned a0','result']],{words:['value'],beginner:true}),
+  'clock-reset':ref('Why does a peripheral reset restore its registers without resetting every clock?','Use the unused GPOUT0 control, a 16.16 divider and a separate PWM reset. No GPIO mux or system-clock changes. Read actual registers into nine readback words and a completion flag in SRAM before restoring GPOUT0.', ['GPOUT0 source and divider','ENABLE → modeled ENABLED','PWM TOP → reset → release','Read back retained clock and TOP'], 'The generator status is immediate in the bounded model, not measured clock output. RESET_DONE follows release immediately here; real firmware uses bounded waits. Clock control and divider remain independent of the PWM reset.', [['GPOUT0 control while enabled','clockControl'],['Programmed 16.16 divider','clockDiv'],['Hardwired SELECTED','clockSelected'],['PWM TOP before reset','clockBeforeTop'],['PWM RESET_DONE while held','clockHeld'],['PWM RESET_DONE after release','clockReleased'],['PWM TOP after reset','clockResetTop'],['Divider retained after reset','clockRetained'],['GPOUT0 control after disable','clockDisabled'],['Returned divisor integer','result']],{trace:true,words:[{name:'clock_state',count:10}],beginner:true}),
   'led-c':ref('How does a CPU write turn on the onboard LED?',
     'The starter prepares GPIO25 as an output, then writes the output latch (stored pin state). The next lab examines the connection and isolation settings.',
     ['GPIO25 mux + pad','SIO OUT / OE','Modeled GPIO25 LED'],
@@ -147,6 +148,7 @@ function value(key,s,format){
   if(key==='uartTx')return JSON.stringify(o.uartTx);
   if(key==='uartRxRemaining')return String(s.bus.devices.uart.rxRemaining);
   if(key==='captureStatus')return o.captureStatus===undefined?'Symbol unavailable':digitalStatuses[o.captureStatus]??String(o.captureStatus);
+  if(['clockControl','clockDiv','clockRetained','clockDisabled'].includes(key))return o[key]===undefined?'—':hex(o[key]);
   if(key==='displayOn')return o.displayOn?'On':'Off';
   if(key==='i2cAddress')return '0x'+s.bus.devices.i2c.tar.toString(16);
   if(key==='i2cAbort')return o.i2cAbort?'Yes':'No';
@@ -182,6 +184,7 @@ export function referenceValues(design,snapshot){return design.metrics.map(([lab
 export function displayReferenceValues(design,snapshot){
   const partial=snapshot&&!(snapshot.returned??snapshot.pc===0x20000008);
   return design.metrics.map(([label,key,format])=>{
+    if(partial&&key.startsWith('clock'))return {label,value:'—'};
     if(partial&&key==='booleanResult')return {label:'Comparison not yet complete',value:'—'};
     if(partial&&key==='result'&&!label.startsWith('Current '))label='Current result register (not completed)';
     else if(partial&&label.startsWith('Final '))label='Current '+label.slice(6);

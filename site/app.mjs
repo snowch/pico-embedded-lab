@@ -83,7 +83,7 @@ profiles.addEventListener('change',()=>{
   $('explanation').textContent=lesson?.explanation??'The first store enables output on pin 25. The second store sets the output latch high. Both are writes to the SIO register bank, not ordinary SRAM. The final jump keeps the processor in a loop; the LED stays on.';
   $('baseline-extra').hidden=!!lesson;
   $('switch-panel').hidden=profile!=='input';
-  $('profile-notice').textContent=lesson?'Hazard3 CPU adapter, explicit GPIO/reset subset, and deterministic instruction ticks. Starts at linked program entry with clocks assumed. No boot ROM or physical timing emulation. Use the separate matched physical candidate build.':'Virtual board preview. The RV32I reference model assumes pin mux and pads configured. No boot ROM or physical timing emulation. Use the separate matched physical candidate build.';
+  $('profile-notice').textContent=lesson?'Hazard3 CPU adapter, explicit GPIO/reset subset, and deterministic instruction ticks. Starts at linked program entry with CPU/peripheral time assumed; only GPOUT0 configuration is modeled. No boot ROM or physical timing emulation. Use the separate matched physical candidate build.':'Virtual board preview. The RV32I reference model assumes pin mux and pads configured. No boot ROM or physical timing emulation. Use the separate matched physical candidate build.';
   src.dispatchEvent(new Event('input'));
 });
 $('switch').addEventListener('change',()=>{if(machine?.bus){machine.setInput(3,$('switch').value==='high');state('GPIO3 input changed. Step or run to observe the firmware response.');render();}});

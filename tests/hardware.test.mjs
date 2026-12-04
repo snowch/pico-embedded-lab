@@ -25,11 +25,11 @@ test('GPIO3 and ADC pin mappings verified against non-W Pico 2 pinout',()=>{
 
 import {wired} from './wiring-contract.mjs';
 import {physicalSource} from '../site/course/build-physical.mjs';
-test('all 80 profiles have exactly the independently enumerated wiring or explicitly none',()=>{
+test('all 81 profiles have exactly the independently enumerated wiring or explicitly none',()=>{
   const profiles=[...lessons.map(l=>[l.id,l.hardware]),...armLessons.map(l=>[l.id,armHardware(l)]),...['baseline','led','input','timer'].map(p=>['baseline:'+p,assemblyHardware(p)])];
-  assert.equal(profiles.length,80);
+  assert.equal(profiles.length,81);
   assert.equal(Object.keys(wired).length,22);
-  assert.equal(new Set(profiles.map(([id])=>id)).size,80);
+  assert.equal(new Set(profiles.map(([id])=>id)).size,81);
   for(const [id,h] of profiles){
     assert.notEqual(h.profile,'none',id);
     assert.deepEqual(h.wiring,wired[id]??[],id);
