@@ -79,8 +79,10 @@ export function mountCodeEditors(){
       if(index>=0)view.dispatch({selection:{anchor:index},effects:EditorView.scrollIntoView(index,{y:'center'})});
       view.focus();host.scrollIntoView({block:'center'});
     });
+    const wasFocused=document.activeElement===textarea;
     textarea.dataset.editorMounted='true';textarea.hidden=true;textarea.tabIndex=-1;textarea.setAttribute('aria-hidden','true');
     label.removeAttribute('for');label.addEventListener('click',()=>view.focus());textarea.after(host);
+    if(wasFocused)view.focus();
     new MutationObserver(()=>view.dispatch({effects:editable.reconfigure(enabled())})).observe(textarea,{attributes:true,attributeFilter:['disabled']});
   }
 }

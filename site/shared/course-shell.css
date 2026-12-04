@@ -116,10 +116,10 @@ summary::-webkit-details-marker{display:none}.outline-arrow{display:inline-flex;
 header button#code-runner-open[aria-expanded="true"] { background: color-mix(in srgb, currentColor 9%, transparent) !important; }
 
 
-.outline-header,.lesson-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
+.outline-header,.lesson-actions,.home-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
 .lesson-actions{margin:12px 0 22px}
 .lesson-actions button{background:var(--accent);color:var(--on-accent);font-weight:600}
-.lesson-actions a{display:inline-flex;align-items:center;min-height:44px}
+.lesson-actions a,.home-actions a{display:inline-flex;align-items:center;min-height:44px}
 .board-setup{margin-top:32px;border-top:1px solid var(--border)}
 .lesson-jump select{max-width:min(100%,560px)!important}
 @media(max-width:740px){.course-row{align-items:center}.lesson-jump label{display:block}}

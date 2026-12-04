@@ -95,3 +95,22 @@ test('the lesson opens at the exercise, and Back restores the previous lesson', 
   await expect(title).toBeInViewport();
   await expect(title).toHaveText('From reset to the first instruction');
 });
+
+test('home resumes an unfinished lesson and advances after a reading mark', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link', {name:'Browse modules'}).click();
+  await expect(page.locator('#outline-title')).toBeFocused();
+  await page.goto('/arm/?lab=arm-call');
+  const brand = page.locator('.lab-brand');
+  await brand.click();
+  const start = page.locator('#course-start');
+  await expect(start).toHaveText(/Resume lesson/);
+  await expect(start).toHaveAttribute('href', /arm\/\?lab=arm-call$/);
+  await expect(page.locator('#home-modules details[open] summary')).toContainText('ARM comparisons');
+  await start.click();
+  await page.getByRole('button',{name:'Mark lesson complete'}).click();
+  const next = await page.getByRole('link',{name:/Next lesson/}).getAttribute('href');
+  await brand.click();
+  await expect(start).toHaveText(/Continue course/);
+  await expect(start).toHaveAttribute('href',next);
+});

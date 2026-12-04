@@ -9,13 +9,15 @@ export const rvEntries=entries(lessons,'rv','course/');
 export const armEntries=entries(armLessons,'arm','arm/');
 export const baselineEntries=entries([{id:'baseline',title:'Light an LED using CPU instructions'},{id:'led',title:'GPIO mux and pad'},{id:'input',title:'GPIO3 button'},{id:'timer',title:'Timer polling'}],'baseline','assembly/','profile');
 export const groups=[...modules.map((name,i)=>({name:i+'. '+name,items:rvEntries.filter(l=>l.module===i)})),{name:'ARM comparisons',items:armEntries},{name:'Assembly experiments',items:baselineEntries}];
-const total=groups.reduce((n,g)=>n+g.items.length,0);
+const allLessons=groups.flatMap(group=>group.items);
+const total=allLessons.length;
+const lastLessonKey=root.pathname+':last-lesson';
 function el(tag,props={},text=''){let x=document.createElement(tag);Object.assign(x,props);x.textContent=text;return x;}
-export function buildOutline(host,{current=null,onSelect=null,openFirst=false}={}){
+export function buildOutline(host,{current=null,onSelect=null,openGroupKey=current}={}){
   const state=completed();host.replaceChildren();
   for(const [i,g] of groups.entries()){
     const d=document.createElement('details');d.dataset.group=String(i);
-    d.open=g.items.some(l=>l.key===current)||(openFirst&&i===0);
+    d.open=g.items.some(l=>l.key===openGroupKey);
     const sum=el('summary'),arrow=el('span',{className:'outline-arrow'});
     arrow.append(el('span',{className:'module-count'},g.items.filter(l=>state.has(l.key)).length+' / '+g.items.length));
     arrow.insertAdjacentHTML('beforeend',icon('expand_more'));sum.append(el('span',{},g.name),arrow);
@@ -32,8 +34,31 @@ export function buildOutline(host,{current=null,onSelect=null,openFirst=false}={
 }
 function progressText(){const state=completed();return groups.flatMap(g=>g.items).filter(l=>state.has(l.key)).length+' / '+total+' lessons and assembly experiments complete';}
 export function setupHome(){
-  buildOutline(document.getElementById('home-modules'),{openFirst:true});
-  document.getElementById('home-progress').textContent=progressText();
+  function refreshHome(){
+    let lastKey;
+    try{lastKey=localStorage.getItem(lastLessonKey);}catch{}
+    const marks=completed();
+    const lastIndex=allLessons.findIndex(lesson=>lesson.key===lastKey);
+    const last=allLessons[lastIndex];
+    const firstUnmarked=allLessons.find(lesson=>!marks.has(lesson.key));
+    let target=allLessons[0], label='Start the course';
+    if(!firstUnmarked){
+      label='Review course';
+    }else if(last&&!marks.has(last.key)){
+      target=last;
+      label='Resume lesson';
+    }else if(last||allLessons.some(lesson=>marks.has(lesson.key))){
+      target=allLessons.slice(lastIndex+1).find(lesson=>!marks.has(lesson.key))||firstUnmarked;
+      label='Continue course';
+    }
+    const start=document.getElementById('course-start');
+    start.href=target.url;
+    start.textContent=label==='Start the course'?label:label+' · '+target.title;
+    buildOutline(document.getElementById('home-modules'),{openGroupKey:target.key});
+    document.getElementById('home-progress').textContent=progressText();
+  }
+  refreshHome();
+  window.addEventListener('pageshow',event=>{if(event.persisted)refreshHome();});
 }
 // Shared lesson navigation and learner-owned completion. This does not modify
 // source or execution state when the outline is opened, closed or browsed.
@@ -50,7 +75,9 @@ export function createLessonChrome({list,current,onSelect,host,before,lessonJump
   const outlineGroups=el('div');
   outline.append(outlineHeader,outlineGroups);
   host.before(row,outline);
-  document.getElementById('open-editor').onclick=()=>focusEditor('source');
+  const openEditor=document.getElementById('open-editor');
+  openEditor.onclick=()=>focusEditor('source');
+  openEditor.disabled=false;
   const prediction=el('div',{className:'prediction'}),label=el('label',{htmlFor:'prediction'},'Prediction (optional)'),input=el('input',{id:'prediction',type:'text',maxLength:2000,placeholder:'What do you expect to observe?'});
   prediction.append(label,input);before.before(prediction);
   const end=el('section',{className:'lesson-end'}),h=el('h3',{},'Lesson completion'),complete=el('button',{className:'complete',type:'button'}),cards=el('div',{className:'lesson-nav-cards'});
@@ -78,6 +105,9 @@ export function createLessonChrome({list,current,onSelect,host,before,lessonJump
     const changed=initialized&&active!==id;
     active=id;const l=get(),i=list.indexOf(l),g=groups.find(x=>x.items.some(x=>x.key===l.key));
     progress.textContent=progressText();
+    if(!initialized||changed){
+      try{localStorage.setItem(lastLessonKey,l.key);}catch{}
+    }
     const position=g.items.indexOf(l)+1;
     crumb.textContent=g.name+' · Lesson '+position+' of '+g.items.length;
     document.title=l.title+' · Pico Embedded Systems Lab';
