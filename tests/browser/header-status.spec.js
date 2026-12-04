@@ -31,6 +31,8 @@ test('compact global availability follows real builds, cancellation, errors and 
   hold=false;release();await check('neutral','not yet checked');
   await build.click();await expect(page.locator('#result')).toHaveText('0x0000002a');await check('ready');
   await expect(status).toContainText('Paused after');
+  // Stepping stays local, while the runner returns to availability.
+  await page.locator('#step').click();await expect(status).toContainText('Paused after');await check('ready');
   await runner.focus();await page.keyboard.press('Enter');await expect(page.locator('#runner-availability')).toHaveText('Runner available.');
   await page.keyboard.press('Escape');await expect(runner).toBeFocused();
   const good=await editorValue(page);await editor.fill(good+'\nnot valid C;');
@@ -39,6 +41,8 @@ test('compact global availability follows real builds, cancellation, errors and 
   await expect(status).toHaveText('Build failed.');await check('unavailable');
   await expect(page.locator('#build-recovery')).toContainText('retry also failed');
   fail=false;await build.click();await expect(page.locator('#result')).toHaveText('0x0000002a');await check('ready');
+  hold=true;gate=new Promise(r=>release=r);const requestedAgain=new Promise(r=>requestStarted=r);
+  await build.click();await requestedAgain;await check('busy');await page.locator('#cancel').click();hold=false;release();await check('ready');
   expect(await runner.evaluate(e=>e.getBoundingClientRect().height)).toBe(height);
   await page.goto('/');await expect(page.locator('#code-runner-open')).toHaveCount(0);
 });
