@@ -111,3 +111,8 @@ The first seven foundations now pair exact original-starter excerpts with concis
 ### GPIO and time/event follow-up (#48)
 
 The seven [Module 2/3 introductory annotations](gpio-event-clarity.md) reuse the foundation guide for exact code excerpts and meaningful predictions. Explicit GPIO/latch/mask/ideal-input distinctions and timer/ISR execution observations support the broader #29 educational review. No hardware claim or change to compiled sources.
+
+The [hardware/authoring qualification contract](hardware-authoring-qualification.md)
+adds independently reviewed wiring references, exhaustive 77-profile metadata
+and 18 wired-screen checks, real browser download bytes, prefixed offline
+favicon and reproducible software budgets. Physical observations remain pending.

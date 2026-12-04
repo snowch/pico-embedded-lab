@@ -5,7 +5,8 @@ import {test as base,expect} from '@playwright/test';
 import http from 'node:http';
 const optionalUpdatePaths=new Set(['/sw.js','/release-manifest.js']);
 export const test=base.extend({
-  originGate:async({baseURL,context},use,info)=>{
+  originPrefix:['',{option:true}],
+  originGate:async({baseURL,context,originPrefix},use,info)=>{
     let denied=false;const blocked=[],served=[];
     const server=http.createServer((req,res)=>{
       if(denied){
@@ -14,7 +15,8 @@ export const test=base.extend({
       }
       if(!req.url.startsWith('/')||req.url.startsWith('//')){res.writeHead(400).end();return;}
       served.push(req.url);
-      const upstream=http.get(baseURL+req.url,r=>{
+      if(originPrefix&&!req.url.startsWith(originPrefix+'/')){res.writeHead(404).end();return;}
+      const upstream=http.get(baseURL+req.url.slice(originPrefix.length),r=>{
         // No browser HTTP cache may substitute for the verified CacheStorage.
         res.writeHead(r.statusCode,{...r.headers,'cache-control':'no-store'});r.pipe(res);
       });
@@ -28,13 +30,13 @@ export const test=base.extend({
     let servedBeforeDenial=null;
     try{
       await use({
-        url:path=>new URL(path,origin).href,
+        url:path=>new URL(originPrefix+path,origin).href,
         deny(){if(denied)throw Error('Origin already denied');servedBeforeDenial=served.length;denied=true;}
       });
     }finally{
       context.off('request',observe);
       server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
-      const requiredAssetAttempts=blocked.filter(r=>!optionalUpdatePaths.has(r.path));
+      const requiredAssetAttempts=blocked.filter(r=>!optionalUpdatePaths.has(r.path.slice(originPrefix.length)));
       await info.attach('origin-denial-evidence.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',
         originDenied:denied,servedBeforeDenial,servedAfterDenial:denied?served.length-servedBeforeDenial:null,
         optionalUpdatePaths:[...optionalUpdatePaths],blocked,requiredAssetAttempts,outsideOriginRequests,physicalBoardTested:false},null,2),contentType:'application/json'});
