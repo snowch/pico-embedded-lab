@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from '@playwright/test';
 import {lessons} from '../../site/course/lessons.mjs';
 import {armLessons} from '../../site/arm/lessons.mjs';
@@ -28,6 +29,7 @@ test('all 664 course configurations retain focused layout and actionable challen
       }
     }
     if(design){
+      await openWalkthrough(page);
       if(id==='boot-first'){
         await expect(page.locator('.boot-path li')).toHaveCount(5);
         const physical=await page.locator('.boot-path li').evaluateAll(es=>es.map(e=>{const b=e.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].every(t=>t.left>=b.left-1&&t.right<=b.right+1&&t.top>=b.top-1&&t.bottom<=b.bottom+1);}));

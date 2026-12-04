@@ -65,3 +65,33 @@ test('shared UI screenshot matrix and geometry, home and introductory and advanc
     }
   }
 });
+
+test('the lesson opens at the exercise, and Back restores the previous lesson', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link', {name:'Start the course'}).click();
+  const title = page.getByRole('heading', {level:1});
+  const editor = page.getByRole('textbox', {name:'Editable RISC-V assembly'});
+  await expect(page.getByRole('button', {name:'Open editor'})).toBeInViewport();
+  await expect(page.locator('.lesson-walkthrough')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#hardware')).not.toBeInViewport();
+  await page.getByRole('button', {name:'Open editor'}).click();
+  await expect(editor).toBeFocused();
+  await expect(editor).toBeInViewport();
+  await page.getByRole('link', {name:'Pico 2 setup', exact:true}).click();
+  await expect(page.locator('#pico-setup')).toBeInViewport();
+  await page.goBack();
+  await expect(title).toHaveText('From reset to the first instruction');
+
+  await page.getByRole('button', {name:'Course contents'}).click();
+  await page.getByRole('link', {name:/Preparing the stack and calling main/}).first().click();
+  await expect(page).toHaveURL(/lab=boot-stack$/);
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  await page.goBack();
+  await expect(title).toHaveText('From reset to the first instruction');
+  await page.goForward();
+  await expect(title).toHaveText('Preparing the stack and calling main()');
+  await page.getByRole('link', {name:/Previous lesson/}).click();
+  await expect(title).toBeInViewport();
+  await expect(title).toHaveText('From reset to the first instruction');
+});

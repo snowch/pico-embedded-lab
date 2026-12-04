@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {gpioEventNotes} from '../../site/course/gpio-event-notes.mjs';
@@ -61,6 +62,7 @@ test('fresh Module 2/3 learner predicts, observes and edits all eight labs offli
     if(i)await page.getByRole('link',{name:/^Next lesson/}).click();
     await expect(select).toHaveValue(id);
     const l=lessons.find(x=>x.id===id),notes=gpioEventNotes[id],prediction=page.getByLabel('Prediction (optional)');
+    await openWalkthrough(page);
     await expect(guide.getByRole('heading',{name:'Read the starter'})).toBeVisible();
     await expect(guide.locator('.starter-notes dt')).toHaveCount(notes.snippets.length);
     for(const [,code] of notes.snippets)await expect(guide.locator('.starter-notes code').filter({hasText:code}).first()).toBeVisible();

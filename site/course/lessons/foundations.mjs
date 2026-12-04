@@ -16,7 +16,7 @@ export const bootStackSource=`int main(void) {
 }`;
 export const bootLessons=[
   {id:'boot-first',module:0,language:'assembly',title:'From reset to the first instruction',
-    outcome:'Explain the difference between ROM boot and the linked entry point; predict, step and inspect a real instruction.',
+    outcome:'Use Build & step to pause at the first instruction. Predict what it will write to register a0, then choose Step to check.',
     explanation:'RP2350 begins in on-chip ROM. On an ordinary Pico 2 boot the ROM locates a suitable image in external flash and transfers control to its declared entry; the SDK then performs startup. BOOTSEL is a separate ROM USB transfer path. The model starts directly at the ELF entry in SRAM, not at reset. It never runs ROM or accesses flash.',
     source:bootFirstSource,machine:{prepareStack:false,inspectStartup:true},expect:{result:12},
     challenge:{from:'addi a0, zero, 7',to:'addi a0, zero, 9',task:'Change the first immediate to nine; predict the first and final register values.',expect:{result:14}}},

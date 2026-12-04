@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {comparisonNotes,armNotes,baselineNotes} from '../../site/shared/architecture-notes.mjs';
@@ -28,6 +29,7 @@ test('fresh offline learner compares three RV32, five Thumb and four standalone 
   const records=[],build=page.getByRole('button',{name:'Build & run'}),check=page.getByRole('button',{name:'Check challenge'}),guide=page.locator('#foundation-guide'),status=page.locator('#status');
   const metric=(host,label)=>page.locator(host+' dt').filter({hasText:label}).locator('..').locator('dd').first();
   async function annotations(notes,sourceLabel){
+    await openWalkthrough(page);
     await expect(guide.getByRole('heading',{name:'Read the starter'})).toBeVisible();await expect(guide.getByRole('heading',{name:'Predict and compare'})).toBeVisible();
     await expect(guide.locator('.starter-notes dt')).toHaveCount(notes.snippets.length);await expect(page.locator('#hardware')).toBeVisible();
     for(const [origin,code] of notes.snippets){

@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {runtimeInferenceNotes} from '../../site/course/runtime-inference-notes.mjs';
@@ -34,6 +35,7 @@ test('fresh runtime, DSP and TinyML learner navigates and edits ten labs offline
     else if(i)await page.getByRole('link',{name:/^Next lesson/}).click();
     await expect(select).toHaveValue(id);
     const l=lessons.find(x=>x.id===id),notes=runtimeInferenceNotes[id],prediction=page.getByLabel('Prediction (optional)');
+    await openWalkthrough(page);
     await expect(guide.getByRole('heading',{name:'Read the starter'})).toBeVisible();
     await expect(guide.locator('.starter-notes dt')).toHaveCount(notes.snippets.length);
     for(const [origin,code] of notes.snippets){

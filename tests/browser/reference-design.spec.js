@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {referenceDesigns} from '../../site/course/reference-design.mjs';
@@ -6,6 +7,7 @@ test('focused reference diagrams and observations follow real compiled workbench
   await page.goto('/course/?lab=memory-layout');
   const build=page.getByRole('button',{name:'Build & run'}),select=page.getByLabel('Choose a lab');
   const metrics=page.locator('#reference-results'),diagram=page.locator('.concept-flow');
+  await openWalkthrough(page);
   await expect(diagram).toBeVisible();await build.click();await expect(metrics).toContainText('12 @ 0x20');
   await expect(metrics).toContainText('5 @ 0x20');
   const source=page.getByRole('textbox',{name:'Editable C program'});
@@ -38,6 +40,7 @@ test('concept-path boxes and connectors stay distinct at narrow and wide widths'
       await page.emulateMedia({colorScheme:theme});
       for(const id of ['abi-mixed','scope-dma']){
         await page.goto('/course/?lab='+id);
+        await openWalkthrough(page);
         const diagram=page.locator('.concept-flow');await expect(diagram).toBeVisible();
         const boxes=await diagram.locator('li').evaluateAll(es=>es.map(e=>{
           const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const text=[...range.getClientRects()].map(t=>({left:t.left,right:t.right,top:t.top,bottom:t.bottom}));return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,text};

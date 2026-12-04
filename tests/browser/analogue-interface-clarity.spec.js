@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {analogueInterfaceNotes} from '../../site/course/analogue-interface-notes.mjs';
@@ -42,6 +43,7 @@ test('fresh Module 4–7 learner predicts, observes and edits all seventeen labs
     if(i)await page.getByRole('link',{name:/^Next lesson/}).click();
     await expect(select).toHaveValue(id);
     const l=lessons.find(x=>x.id===id),notes=analogueInterfaceNotes[id],prediction=page.getByLabel('Prediction (optional)');
+    await openWalkthrough(page);
     await expect(guide.getByRole('heading',{name:'Read the starter'})).toBeVisible();
     await expect(guide.locator('.starter-notes dt')).toHaveCount(notes.snippets.length);
     for(const [,code] of notes.snippets)await expect(guide.locator('.starter-notes code').filter({hasText:code}).first()).toBeVisible();

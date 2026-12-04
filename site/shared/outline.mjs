@@ -2,6 +2,7 @@ import {lessons,modules} from '../course/lessons.mjs';
 import {armLessons} from '../arm/lessons.mjs';
 import {completed,toggleComplete,getPrediction,savePrediction} from './progress.mjs';
 import {icon} from './icons.mjs';
+import {focusEditor} from './challenge-flow.mjs';
 const root=new URL('../',import.meta.url);
 const entries=(list,category,route,param='lab')=>list.map(l=>({...l,key:category+':'+l.id,url:new URL(route+'?'+param+'='+encodeURIComponent(l.id),root).href}));
 export const rvEntries=entries(lessons,'rv','course/');
@@ -36,30 +37,59 @@ export function setupHome(){
 }
 // Shared lesson navigation and learner-owned completion. This does not modify
 // source or execution state when the outline is opened, closed or browsed.
-export function createLessonChrome({list,current,onSelect,host,before,footer,select}){
+export function createLessonChrome({list,current,onSelect,host,before,lessonJump,routeParam='lab'}){
   const row=el('div',{className:'course-row'}),toggle=el('button',{type:'button',id:'contents-toggle'},'Course contents');
   toggle.insertAdjacentHTML('beforeend',icon('expand_more'));toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','course-outline');
-  const progress=el('span',{className:'course-progress',id:'course-progress'});row.append(toggle,progress);
-  const crumb=el('p',{className:'crumbs',id:'course-crumbs'}),outline=el('div',{className:'course-outline',id:'course-outline',hidden:true});
-  host.before(row,crumb,outline);
-  if(select){const label=document.querySelector('label[for="'+select.id+'"]');if(label){const jump=el('div',{className:'lesson-jump'});label.before(jump);jump.append(label,select);}}
+  const crumb=el('span',{className:'crumbs',id:'course-crumbs'});
+  row.append(toggle,crumb);
+  const outline=el('nav',{className:'course-outline',id:'course-outline',hidden:true});
+  outline.setAttribute('aria-label','Course contents');
+  const progress=el('span',{className:'course-progress',id:'course-progress'});
+  const outlineHeader=el('div',{className:'outline-header'});
+  outlineHeader.append(el('a',{href:root.href},'Course home'),progress);
+  const outlineGroups=el('div');
+  outline.append(outlineHeader,outlineGroups);
+  host.before(row,outline);
+  document.getElementById('open-editor').onclick=()=>focusEditor('source');
   const prediction=el('div',{className:'prediction'}),label=el('label',{htmlFor:'prediction'},'Prediction (optional)'),input=el('input',{id:'prediction',type:'text',maxLength:2000,placeholder:'What do you expect to observe?'});
   prediction.append(label,input);before.before(prediction);
   const end=el('section',{className:'lesson-end'}),h=el('h3',{},'Lesson completion'),complete=el('button',{className:'complete',type:'button'}),cards=el('div',{className:'lesson-nav-cards'});
-  complete.setAttribute('aria-pressed','false');end.append(h,complete,cards);footer.before(end);
-  let active=current;
+  complete.setAttribute('aria-pressed','false');end.append(h,complete,cards);lessonJump.before(end);
+  let active=current, initialized=false;
+  const heading=document.querySelector('main h1');
+  heading.tabIndex=-1;
+  function showLessonStart(){
+    heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
   const get=()=>list.find(l=>l.id===active)||list[0];
-  const navigate=l=>{if(!l)return;if(onSelect){onSelect(l.id);close();}else location.href=l.url;};
+  function navigate(entry){
+    close();
+    if(entry.id===active)showLessonStart();
+    else onSelect(entry.id);
+  }
   function close(){outline.hidden=true;toggle.setAttribute('aria-expanded','false');}
-  function open(){outline.hidden=false;toggle.setAttribute('aria-expanded','true');buildOutline(outline,{current:get().key,onSelect:l=>{if(list.some(i=>i.key===l.key)){navigate(l);return true;}return false;}});}
+  function open(){outline.hidden=false;toggle.setAttribute('aria-expanded','true');buildOutline(outlineGroups,{current:get().key,onSelect:l=>{if(list.some(i=>i.key===l.key)){navigate(l);return true;}return false;}});}
   toggle.onclick=()=>outline.hidden?open():close();
   outline.addEventListener('keydown',e=>{if(e.key==='Escape'){close();toggle.focus();}});
   input.oninput=()=>savePrediction(get().key,input.value);
   complete.onclick=()=>{toggleComplete(get().key);refresh(active);};
   function refresh(id){
+    const changed=initialized&&active!==id;
     active=id;const l=get(),i=list.indexOf(l),g=groups.find(x=>x.items.some(x=>x.key===l.key));
     progress.textContent=progressText();
-    crumb.replaceChildren(el('a',{href:root.href},'Course home'),document.createTextNode(' / '+g.name+' / '+(l.module!==undefined?l.module+'.'+(g.items.indexOf(l)+1)+' · ':'')+'Lesson '+(g.items.indexOf(l)+1)+' of '+g.items.length));
+    const position=g.items.indexOf(l)+1;
+    crumb.textContent=g.name+' · Lesson '+position+' of '+g.items.length;
+    document.title=l.title+' · Pico Embedded Systems Lab';
+    const url=new URL(location.href);
+    if(url.searchParams.get(routeParam)!==id){
+      url.searchParams.set(routeParam,id);
+      if(changed)url.hash='';
+      if(initialized)history.pushState(null,'',url);
+      else history.replaceState(null,'',url);
+    }
+    initialized=true;
+    if(changed)showLessonStart();
     input.value=getPrediction(l.key);
     const done=completed().has(l.key);complete.textContent=done?'Completed · mark incomplete':'Mark lesson complete';complete.setAttribute('aria-pressed',String(done));
     cards.replaceChildren();
@@ -69,5 +99,9 @@ export function createLessonChrome({list,current,onSelect,host,before,footer,sel
     }
     if(!outline.hidden)open();
   }
-  refresh(active);return {refresh,close};
+  window.addEventListener('popstate',()=>{
+    const id=new URL(location.href).searchParams.get(routeParam)||list[0].id;
+    if(id!==active&&list.some(l=>l.id===id))onSelect(id);
+  });
+  return {refresh,close};
 }

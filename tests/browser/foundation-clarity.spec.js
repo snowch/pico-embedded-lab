@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {lessons} from '../../site/course/lessons.mjs';
@@ -38,6 +39,7 @@ test('fresh learner walks all eight foundations offline from annotated starter t
     if(id==='led-c'){
       // The ABI/ISA comparison lessons remain in sequence; jump explicitly to 2.1.
       await select.selectOption(id);
+      await openWalkthrough(page);
       await guide.getByRole('link',{name:'GPIO mux and pad'}).click();
       await expect(page).toHaveURL(/assembly\/\?profile=led/);
       await build.click();await expect(page.locator('#led-label')).toHaveText('ON');await expect(page.locator('#out')).toHaveText('0x02000000');
@@ -46,6 +48,7 @@ test('fresh learner walks all eight foundations offline from annotated starter t
     await expect(select).toHaveValue(id);
     const prediction=page.getByLabel('Prediction (optional)');
     await expect(prediction).toBeEmpty();
+    await openWalkthrough(page);
     await expect(guide.getByRole('heading',{name:'Read the starter'})).toBeVisible();
     await expect(guide.getByRole('heading',{name:'Predict and compare'})).toBeVisible();
     await expect(page.locator('.starter-notes dt')).toHaveCount(starterNotes[id].snippets.length);
