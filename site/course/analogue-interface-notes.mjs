@@ -116,5 +116,13 @@ export const analogueInterfaceNotes={
       ['source','unsigned sum=frame[0]+frame[1]+frame[2];\n    return (sum&255)==frame[3];','Calculate the sum, keep its low eight bits with mask 255, and compare with the stored checksum. Equality returns 1 (true); mismatch returns 0 (false). This simple additive check can miss errors and is not authentication.']
     ],
     prediction:'Predict Checksum comparison and Returned flag, then Build & run. Change data byte 10 to 11 while leaving stored 33 unchanged; predict the comparison. This illustrates error detection, not cryptographic integrity or physical storage reliability.'
+  },
+  'fram-log':{
+    snippets:[
+      ['source','if(!fram_write(a+4,&marker,1)||!fram_write(a,r,4))return 0;','Invalidate the marker before writing the new payload; the previous committed slot is independent.'],
+      ['source','return !commit||fram_write(a+4,&marker,1);','The commit marker is written last, or deliberately omitted. This models a chosen incomplete record, not a live power failure.'],
+      ['source','if(valid(newer,2))return newer[2];\n    if(valid(old,1))return old[2];','After reinitializing I2C0, both slots are read into SRAM; check the fixed sequence, version, checksum and marker before accepting a value.']
+    ],
+    prediction:'Predict FRAM bytes written, FRAM bytes read, Actual slot 0 bytes, Actual slot 1 bytes and Recovered sample or status. Build & run, then omit the newer commit marker. Will the reader recover 42 instead of 99? The controller reset is not physical power loss.'
   }
 };

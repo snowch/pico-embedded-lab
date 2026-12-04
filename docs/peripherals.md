@@ -30,3 +30,9 @@ separate milestones. No full RP2350 conformance or physical timing claim.
 
 
 **#65 display follow-up:** see [SSD1306 logical GDDRAM and exact candidate wiring](i2c-display.md). I²C0 now additionally routes actual write streams to an explicitly present 0x3D OLED fixture (not the sensor path). This is the bounded horizontal-addressing/framebuffer subset, not full SSD1306 or electrical timing. The historical table above records the original M5 scope.
+
+**#65 storage follow-up:** see [bounded MB85RC256V FRAM recovery](fram-log.md).
+I²C0 at 0x50 implements two-byte memory pointers, sequential reads/writes,
+repeated START and retention across controller-only reset. Fresh fixture
+creation is isolated; physical retention and arbitrary interruption remain
+unverified. The SPI fixture remains volatile.

@@ -7,8 +7,8 @@ import {armDesigns} from '../site/shared/assembly-designs.mjs';
 import {challengeGuide,baselineGuides,assessmentState} from '../site/shared/challenge-flow.mjs';
 import {rvCases} from './assembly-physical-cases.mjs';
 
-test('all 79 authored learner actions identify a unique editable starter fragment and relevant named evidence',()=>{
-  assert.equal(lessons.length+armLessons.length+rvCases.length,79);
+test('all 80 authored learner actions identify a unique editable starter fragment and relevant named evidence',()=>{
+  assert.equal(lessons.length+armLessons.length+rvCases.length,80);
   for(const lesson of [...lessons,...armLessons]){
     const arm=!!armDesigns[lesson.id],guide=challengeGuide(lesson,arm);
     const original=lesson[guide.target];

@@ -1,3 +1,4 @@
+import {Fram} from './fram.mjs';
 import {Ssd1306} from './ssd1306.mjs';
 // Qualified functional register subsets. Deliberate timing/electrical omissions:
 // one modeled tick per retired CPU instruction, ideal digital links, synthetic
@@ -12,8 +13,8 @@ const range=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 function invalid(name,offset){throw Error('Unimplemented '+name+' access 0x'+offset.toString(16));}
 export class Peripherals{
   constructor(bus){
-    this.bus=bus;this.fixture={scopeWave:'square',adc:[2048,3000,1024,0,876],uart:'',uartChunks:[],i2cPresent:true,oledPresent:false,captureLoopback:false,modem:null,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
-    this.oled=new Ssd1306();
+    this.bus=bus;this.fixture={scopeWave:'square',adc:[2048,3000,1024,0,876],uart:'',uartChunks:[],i2cPresent:true,oledPresent:false,framPresent:false,framImage:[],captureLoopback:false,modem:null,i2c:[0x19,0x80,0x42,0],spi:[0x12,0x34,0x56,0x78]};
+    this.oled=new Ssd1306();this.fram=new Fram();
     this.reset(0xffffffff);
   }
   configure(fixture={}){
@@ -24,10 +25,11 @@ export class Peripherals{
     if(!Array.isArray(f.uartChunks)||f.uartChunks.length>32||!f.uartChunks.every((x,i)=>x&&range(x.after,100000)&&(!i||x.after>=f.uartChunks[i-1].after)&&typeof x.data==='string'&&[...x.data].every(c=>c.charCodeAt(0)<=255))||f.uartChunks.reduce((n,x)=>n+x.data.length,0)+f.uart.length>1024)throw Error('Invalid UART chunks');
     for(const name of ['i2c','spi'])if(!Array.isArray(f[name])||f[name].length>256||!f[name].every(v=>range(v,255)))throw Error('Invalid device fixture');
     if(f.modem&&(!Array.isArray(f.modem.registration)||!f.modem.registration.length||!f.modem.registration.every(x=>[0,1,2,3,5].includes(x))))throw Error('Invalid virtual modem registration fixture');
+    if(typeof f.framPresent!=='boolean'||!Array.isArray(f.framImage)||f.framImage.length>32768||!f.framImage.every(v=>range(v,255)))throw Error('Invalid FRAM fixture');
     if(typeof f.oledPresent!=='boolean')throw Error('Invalid OLED fixture');
     if(typeof f.captureLoopback!=='boolean')throw Error('Invalid digital capture loopback fixture');
-    this.oled=new Ssd1306();
-    this.fixture={...f,adc:[...f.adc],uartChunks:f.uartChunks.map(x=>({...x})),i2c:[...f.i2c],spi:[...f.spi],modem:f.modem?{...f.modem,registration:[...f.modem.registration]}:null};
+    this.oled=new Ssd1306();this.fram=new Fram(f.framImage);
+    this.fixture={...f,framImage:[...f.framImage],adc:[...f.adc],uartChunks:f.uartChunks.map(x=>({...x})),i2c:[...f.i2c],spi:[...f.spi],modem:f.modem?{...f.modem,registration:[...f.modem.registration]}:null};
     this.resetModem();
     this.uart.rx=Array.from(f.uart,c=>c.charCodeAt(0));this.uart.elapsed=0;this.uart.chunk=0;this.spi.mem=new Uint8Array(256);this.spi.mem.set(f.spi);
   }
@@ -35,7 +37,7 @@ export class Peripherals{
     if(mask&ADC_RESET)this.adc={cs:0,result:0,pending:0,fcs:0,div:0,fifo:[],over:false,under:false};
     if(mask&PWM_RESET){this.pwm=Array.from({length:12},()=>({csr:0,div:16,ctr:0,cc:0,top:65535,phase:0,wraps:0,history:[],samples:0,high:0}));}
     if(mask&UART_RESET){this.uart={ibrd:0,fbrd:0,lcr:0,cr:0x300,rx:Array.from(this.fixture.uart,c=>c.charCodeAt(0)),tx:[],elapsed:0,chunk:0};this.resetModem();}
-    if(mask&I2C_RESET){this.i2c={con:0x65,tar:0x55,enable:0,rx:[],ptr:0,first:true,stop:false,abort:false,transactions:0};this.oled.cancel();}
+    if(mask&I2C_RESET){this.i2c={con:0x65,tar:0x55,enable:0,rx:[],ptr:0,first:true,stop:false,abort:false,transactions:0};this.oled.cancel();this.fram.cancel();}
     if(mask&SPI_RESET){this.spi={cr0:0,cr1:0,cpsr:0,rx:[],state:0,cmd:0,addr:0,mem:new Uint8Array(256),transactions:0};this.spi.mem.set(this.fixture.spi);}
   }
   resetModem(){
@@ -204,7 +206,7 @@ export class Peripherals{
         const field=off===0?'con':off===4?'tar':'enable',mask=off===0?0x7ff:off===4?0x7f:1;
         if(!write)return p[field];
         if(p.enable&&field!=='enable')throw Error('Disable I2C before configuring');
-        p[field]=reg(p[field],v,op,mask);if(!p.enable){p.rx=[];p.first=true;this.oled.cancel();}
+        p[field]=reg(p[field],v,op,mask);if(!p.enable){p.rx=[];p.first=true;this.oled.cancel();this.fram.cancel();}
         return record('i2c_'+field,p[field]);
       }
       if(off===0x10){
@@ -213,6 +215,13 @@ export class Peripherals{
         if(!this.bus.linkPin(4,3,true)||!this.bus.linkPin(5,3,true))throw Error('I2C0 SDA/SCL pins not configured');
         if(!write){if(!p.rx.length)throw Error('I2C RX empty');return p.rx.shift();}
         if(v&~0x7ff)throw Error('Unsupported I2C DATA_CMD bits');
+        if(p.tar===0x50&&this.fixture.framPresent){
+          if((v&0x100)&&p.rx.length>=16)throw Error('I2C RX FIFO full');
+          const value=this.fram.command(v);
+          if(value!==undefined)p.rx.push(value);
+          if(v&0x200){p.stop=true;p.transactions++;p.first=true;}
+          return record('i2c_command',v&0x7ff);
+        }
         if(p.tar===0x3d&&this.fixture.oledPresent){
           if(v&0x100){p.abort=true;p.stop=true;this.oled.cancel();p.first=true;return record('i2c_nack',1);}
           if(v&0x400)throw Error('Unsupported SSD1306 repeated START');
