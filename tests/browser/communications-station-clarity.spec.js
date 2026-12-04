@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {communicationsStationNotes} from '../../site/course/communications-station-notes.mjs';
@@ -38,6 +39,7 @@ test('fresh communication and station learner navigates and edits fourteen labs 
     else if(i)await page.getByRole('link',{name:/^Next lesson/}).click();
     await expect(select).toHaveValue(id);
     const l=lessons.find(x=>x.id===id),notes=communicationsStationNotes[id],prediction=page.getByLabel('Prediction (optional)');
+    await openWalkthrough(page);
     await expect(guide.getByRole('heading',{name:'Read the starter'})).toBeVisible();
     await expect(guide.locator('.starter-notes dt')).toHaveCount(notes.snippets.length);
     for(const [,code] of notes.snippets){

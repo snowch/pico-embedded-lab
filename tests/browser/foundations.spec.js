@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from '@playwright/test';
 import {courseCount} from './course-count.mjs';
 import {editorValue} from './editors.mjs';
@@ -9,6 +10,7 @@ test('boot-first and startup genuinely step from ELF entry, then inspect section
   await expect(page.getByRole('link',{name:'RISC-V Assembly Lab',exact:true})).toHaveAttribute('href','https://snowch.github.io/riscv-assembly-lab/');
   await expect(page.locator('#home-progress')).toContainText('0 / '+courseCount);
   await page.getByRole('link',{name:'Start the course'}).click();
+  await openWalkthrough(page);
   await expect(page).toHaveURL(/lab=boot-first/);
   const select=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),step=page.getByRole('button',{name:'Step',exact:true}),buildStep=page.getByRole('button',{name:'Build & step'}),run=page.getByRole('button',{name:'Run more'}),check=page.getByRole('button',{name:'Check challenge'}),metrics=page.locator('#reference-results'),status=page.locator('#status');
   const evidence=page.locator('#foundation-build-evidence'),phys=page.locator('#physical-build-evidence');
@@ -63,6 +65,7 @@ test('optional sister-course links are accessible and never needed for an offlin
   await page.locator('#offline-dialog').getByRole('button',{name:'Close'}).click();
   await context.setOffline(true);await page.reload();
   await page.getByRole('link',{name:'Start the course'}).click();
+  await openWalkthrough(page);
   await expect(page.getByRole('link',{name:'Meet the machine',exact:true})).toBeVisible();
   await expect(page.locator('#foundation-guide')).toContainText('not required for this Pico lab');
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);

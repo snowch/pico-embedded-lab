@@ -189,7 +189,6 @@ function select(id,initial=false){
   $('explanation').textContent=lesson.explanation;renderChallenge($('challenge'),challengeGuide(lesson));
   $('prev').disabled=lessons.indexOf(lesson)===0;$('next').disabled=lessons.indexOf(lesson)===lessons.length-1;
   chrome?.refresh(id);chrome?.close();
-  try{history.replaceState(null,'','?lab='+encodeURIComponent(id));}catch{}
   status('Ready to compile locally.');
 }
 for(let i=0;i<modules.length;i++){
@@ -248,7 +247,7 @@ $('import-project').onchange=async()=>{
   finally{$('import-project').value='';}
 };
 
-chrome=createLessonChrome({list:rvEntries,current:lesson.id,onSelect:select,host:document.querySelector('main .eyebrow'),before:document.querySelector('label[for=source]'),footer:document.querySelector('footer'),select:$('lesson')});
+chrome=createLessonChrome({list:rvEntries,current:lesson.id,onSelect:select,host:document.querySelector('main .eyebrow'),before:document.querySelector('label[for=source]'),lessonJump:document.querySelector('.lesson-jump')});
 
 window.addEventListener('pagehide',()=>{save();stop();runner?.terminate();clearArtifacts();});
 const requested=new URLSearchParams(location.search).get('lab');select(lessons.some(l=>l.id===requested)?requested:lessons[0].id,true);

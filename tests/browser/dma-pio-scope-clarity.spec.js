@@ -1,3 +1,4 @@
+import {openWalkthrough} from './walkthrough.mjs';
 import {test,expect} from './origin-denial.mjs';
 import {editorValue} from './editors.mjs';
 import {dmaPioScopeNotes} from '../../site/course/dma-pio-scope-notes.mjs';
@@ -47,6 +48,7 @@ test('fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen l
     else if(i)await page.getByRole('link',{name:/^Next lesson/}).click();
     await expect(select).toHaveValue(id);
     const l=lessons.find(x=>x.id===id),notes=dmaPioScopeNotes[id],prediction=page.getByLabel('Prediction (optional)');
+    await openWalkthrough(page);
     await expect(guide.getByRole('heading',{name:'Read the starter'})).toBeVisible();
     await expect(guide.locator('.starter-notes dt')).toHaveCount(notes.snippets.length);
     for(const [origin,code] of notes.snippets){

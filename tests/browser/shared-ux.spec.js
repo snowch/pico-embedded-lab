@@ -65,3 +65,52 @@ test('shared UI screenshot matrix and geometry, home and introductory and advanc
     }
   }
 });
+
+test('the lesson opens at the exercise, and Back restores the previous lesson', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link', {name:'Start the course'}).click();
+  const title = page.getByRole('heading', {level:1});
+  const editor = page.getByRole('textbox', {name:'Editable RISC-V assembly'});
+  await expect(page.getByRole('button', {name:'Open editor'})).toBeInViewport();
+  await expect(page.locator('.lesson-walkthrough')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#hardware')).not.toBeInViewport();
+  await page.getByRole('button', {name:'Open editor'}).click();
+  await expect(editor).toBeFocused();
+  await expect(editor).toBeInViewport();
+  await page.getByRole('link', {name:'Pico 2 setup', exact:true}).click();
+  await expect(page.locator('#pico-setup')).toBeInViewport();
+  await page.goBack();
+  await expect(title).toHaveText('From reset to the first instruction');
+
+  await page.getByRole('button', {name:'Course contents'}).click();
+  await page.getByRole('link', {name:/Preparing the stack and calling main/}).first().click();
+  await expect(page).toHaveURL(/lab=boot-stack$/);
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  await page.goBack();
+  await expect(title).toHaveText('From reset to the first instruction');
+  await page.goForward();
+  await expect(title).toHaveText('Preparing the stack and calling main()');
+  await page.getByRole('link', {name:/Previous lesson/}).click();
+  await expect(title).toBeInViewport();
+  await expect(title).toHaveText('From reset to the first instruction');
+});
+
+test('home resumes an unfinished lesson and advances after a reading mark', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link', {name:'Browse modules'}).click();
+  await expect(page.locator('#outline-title')).toBeFocused();
+  await page.goto('/arm/?lab=arm-call');
+  const brand = page.locator('.lab-brand');
+  await brand.click();
+  const start = page.locator('#course-start');
+  await expect(start).toHaveText(/Resume lesson/);
+  await expect(start).toHaveAttribute('href', /arm\/\?lab=arm-call$/);
+  await expect(page.locator('#home-modules details[open] summary')).toContainText('ARM comparisons');
+  await start.click();
+  await page.getByRole('button',{name:'Mark lesson complete'}).click();
+  const next = await page.getByRole('link',{name:/Next lesson/}).getAttribute('href');
+  await brand.click();
+  await expect(start).toHaveText(/Continue course/);
+  await expect(start).toHaveAttribute('href',next);
+});
