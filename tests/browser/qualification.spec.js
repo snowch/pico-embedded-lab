@@ -27,6 +27,14 @@ test('qualification inventory, routes, preview labels and responsive shell remai
       if(g.scroll>g.client){
         await region.focus();await expect(region).toBeFocused();await page.keyboard.press('ArrowRight');
         await expect.poll(()=>region.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0);
+        // Keyboard scrolling can animate. Wait for its real position to
+        // settle before moving to the far column and returning for screenshots.
+        await region.evaluate(e=>new Promise(resolve=>{
+          let last=e.scrollLeft,stable=0;
+          const tick=()=>{const now=e.scrollLeft;stable=now===last?stable+1:0;last=now;
+            if(stable>=6)resolve();else requestAnimationFrame(tick);};
+          requestAnimationFrame(tick);
+        }));
         await region.evaluate(e=>e.scrollTo({left:e.scrollWidth,behavior:'instant'}));
         expect(await region.evaluate(e=>e.querySelector('thead th:last-child').getBoundingClientRect().right<=e.getBoundingClientRect().right+1)).toBe(true);
         await region.evaluate(e=>e.scrollTo({left:0,behavior:'instant'}));
