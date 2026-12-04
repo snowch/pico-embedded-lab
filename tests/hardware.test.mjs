@@ -28,7 +28,7 @@ import {physicalSource} from '../site/course/build-physical.mjs';
 test('all 77 profiles have exactly the independently enumerated wiring or explicitly none',()=>{
   const profiles=[...lessons.map(l=>[l.id,l.hardware]),...armLessons.map(l=>[l.id,armHardware(l)]),...['baseline','led','input','timer'].map(p=>['baseline:'+p,assemblyHardware(p)])];
   assert.equal(profiles.length,77);
-  assert.equal(Object.keys(wired).length,18);
+  assert.equal(Object.keys(wired).length,19);
   assert.equal(new Set(profiles.map(([id])=>id)).size,77);
   for(const [id,h] of profiles){
     assert.notEqual(h.profile,'none',id);
@@ -50,12 +50,12 @@ test('physical source uses matching pins, functions and component protocols',()=
     assert.match(src[id],/gpio_set_function\(4,3\);gpio_set_function\(5,3\)/,id);
     assert.match(src[id],/i2c_read_timeout_per_char_us\(&i2c0_inst,sensor_address,data,2/,id);
   }
-  for(const id of ['spi-read','spi-log','station-storage']){
+  for(const id of ['spi-read','spi-log','station-storage','station-location']){
     assert.match(src[id],/#define CS \(1u<<5\)/,id);
     assert.match(src[id],/gpio_init\(5\)/,id);
     assert.match(src[id],/gpio_set_function\(4,1\);gpio_set_function\(6,1\);gpio_set_function\(7,1\)/,id);
   }
-  for(const id of ['adc-one-shot','adc-scale','photo-threshold','scope-buffer','scope-poll','scope-dma','station-sensor','station-storage']){
+  for(const id of ['adc-one-shot','adc-scale','photo-threshold','scope-buffer','scope-poll','scope-dma','station-sensor','station-storage','station-location']){
     assert.match(src[id],/pin=26;pin<=28;pin\+\+/,id);
   }
   assert.match(src['adc-one-shot'],/sample\(0\)/);

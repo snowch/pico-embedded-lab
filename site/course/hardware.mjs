@@ -8,7 +8,7 @@ import {serialProfiles,hasPhysicalAdc} from './physical-peripherals.mjs';
 const cpu=new Set(['boot-first','boot-stack','sections-layout','uf2-transfer','c-return','abi-mixed','memory-layout','compare-loop','compare-memory','debounce-fixture','ring-buffer','logger-checksum','cooperative-ticks','deadline-budget','runtime-state','fixed-point-filter','mixed-kernel','audio-table','ml-features','ml-quantized','ml-classifier','dma-copy','dma-fill','dma-capture']);
 const gpio=new Set(['led-c','pad-isolation','button-c','counter','traffic-state','pwm-dimmer','pwm-period','servo-counts','synth-pwm','pio-wave','pio-fifo','pio-input','timer-c']);
 const analog={ 'adc-one-shot':2,'adc-scale':1,'photo-threshold':1,'temperature-fixed':0,'scope-buffer':3 };
-const replay=new Set(['uart-parser','gnss-checksum','gnss-frame-boundary','gnss-fix','gnss-utc','gnss-position','gnss-stream','modem-attention','modem-retry','modem-timeout','telemetry-auth','telemetry-interruption','station-location']);
+const replay=new Set(['uart-parser','gnss-checksum','gnss-frame-boundary','gnss-fix','gnss-utc','gnss-position','gnss-stream','modem-attention','modem-retry','modem-timeout','telemetry-auth','telemetry-interruption']);
 const common={board:'Raspberry Pi Pico 2 (non-wireless, RP2350). Pico 2 W is not qualified.',virtual:'No physical hardware required. All controls and fixtures are local.',evidence:'Not tested on connected physical hardware.'};
 const baseParts=['1 × Raspberry Pi Pico 2 (non-wireless)','1 × compatible USB data cable','1 × host with mass-storage and USB serial terminal support'];
 const ledNote='GPIO25 is the non-wireless Pico 2 onboard LED; no external LED or breadboard is required.';
@@ -94,6 +94,11 @@ export function hardwareFor(l){
       wiring.push(['3V3(OUT)','36','Pot outer terminal'],['AGND','33','Pot other outer terminal'],['ADC0 / GPIO26','31','Pot wiper through 1 kΩ']);
       diagram+='\n3V3 ── pot ── AGND; wiper via 1 kΩ → GP26 / pin 31.';
       setup+='Set knob midrange and reset after adjustments. Never drive an ADC pin outside 0–3.3 V. ';
+    }
+    if(id==='station-location'){
+      note='The same 23K256 SPI SRAM/pot circuit as station-storage is reused. Navigation and modem inputs are synthetic board-side CPU replay; no external UART jumper, GNSS, radio, network or credential is needed. The actual ADC count and SRAM readback will be reported over USB serial. The one pending record is volatile, not durable.';
+      setup+='Reset to take one sample; look for the repeated STATION1 line (raw ADC, UTC seconds, packed readback, pending flag, SEND attempts, status). No real location or network is involved. ';
+      physicalExpected='Expected only: actual ADC raw/16 × 100000 + 43200 read back from SPI SRAM, then local replay acknowledgement (pending 0, two SEND attempts, status 4); two-attempt edit retains the record (pending 1, one SEND, status 3). Counts depend on the pot; status 2 indicates readback mismatch.';
     }
     physicalExpected+=' Actual connected-board observation pending.';
   }

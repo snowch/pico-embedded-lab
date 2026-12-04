@@ -100,10 +100,13 @@ export const communicationsStationNotes={
   },
   'station-location':{
     snippets:[
-      ['source',"if(receive(b)!=1||*field(b,2)!='A')return 0;",'Require a checksum-accepted prepared sentence with active status before sending practice commands. Failure returns zero immediately. This is a gate in an educational fixture, not a verified live location.'],
-      ['source','send("AT+CREG?");reply(b);send("AT+AUTH=LAB");reply(b);send("AT+SEND=42");','Run the local registration, toy authorization and practice submission sequence. The value sent is the constant record 42; the code does not compute or transmit coordinates. No real credentials or network are used.'],
-      ['source',"return n>0&&b[0]!='E';",'The reply helper tests for nonempty content whose first byte is not E. It is deliberately limited; the response flag is not robust delivery or security verification. Compare it with the actual accepted practice records.']
+      ['source','station_state[RAW]=sample(0);\n    station_state[PENDING]=1;','Acquire one actual ADC conversion and reserve the one-slot pending record. The raw sample remains in SRAM even if a fix is unavailable.'],
+      ['source','uart_init();station_state[UTC]=fix_seconds(b);','Read a checksum-valid prepared RMC frame with active status and valid UTC digits/ranges. A void/damaged fix stops before transmission; no coordinates are sent.'],
+      ['source','record=(station_state[RAW]/16)*100000+station_state[UTC];','Pack a quantized sample and seconds since midnight into one numeric record. With 2080 counts and UTC 43200 the value is 13043200, within the fixture’s eight-digit bound.'],
+      ['source','for(i=0;i<4;i++)store_byte(i,(record>>(8*i))&255);\n    for(i=0;i<4;i++)readback|=load_byte(i)<<(8*i);','Write four bytes to volatile SPI SRAM, then read back four separate bytes. The recovered value, not the original computed value, is submitted only after comparison.'],
+      ['source','for(attempt=0;attempt<3;attempt++){','Bound registration/submission attempts. First registration searches, second registers but SEND fails; third registers and acknowledges. Reduce the bound to two to retain the record.'],
+      ['source','if(acknowledged(b,readback)){\n            station_state[PENDING]=0;station_state[STATUS]=4;return 1;','Only an exact ACK for the read-back number clears the pending flag. This is an educational local reply, not secure delivery or durable storage.']
     ],
-    prediction:'Predict Observed practice commands, Accepted practice records and Returned response flag for the supplied A-status sentence. Build & run; change only the gate to require V for the challenge, then compare whether any commands ran. This is fixture control flow, not live GNSS or cellular telemetry.'
+    prediction:'Predict ADC conversion code (2080), Stored UTC seconds, SPI readback record, Completed SPI transactions, Pending flag (1 = retained), SEND attempts and Final station status. Build & run; compare Observed practice commands, Accepted practice records and Returned ACK flag. Reduce the bound to two; the same record remains pending after interruption. Change the ADC control to see a new record; restore 2080 for the challenge.'
   }
 };

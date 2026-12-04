@@ -9,8 +9,10 @@ import {serialProfiles,physicalSerialBody,hasPhysicalReport,hasPhysicalAdc,requi
 import {concurrencyProfiles,concurrencyBody,concurrencyAssembly,concurrencySetup} from './physical-concurrency.mjs';
 import {replayHelper} from './physical-replay.mjs';
 import {assemblePio} from './build-pio.mjs';
-import {uartSetup} from './lessons/peripherals.mjs';
+import {uartSetup,spiSetup} from './lessons/peripherals.mjs';
 import {lessons} from './lessons.mjs';
+import {stationSpiSetup} from './lessons/communications.mjs';
+import {stationReport} from './physical-station.mjs';
 const serialWrapper=`
 #undef main
 extern int stdio_init_all(void);
@@ -35,6 +37,11 @@ export function physicalBody(id,source){
   if(!l||l.hardware.profile==='none')throw Error('Matching physical profile unavailable.');
   if(scopeIds.has(id))return source+'\n'+scopeReport;
   if(concurrencyProfiles.has(id))return concurrencyBody(id,source);
+  if(id==='station-location'){
+    const prefix=uartSetup+stationSpiSetup;
+    if(!source.startsWith(prefix))throw Error('Physical station requires the unmodified starter support helper; edit the learner body below it.');
+    return replayHelper(l.fixture)+physicalSerialBody('station-storage',spiSetup+source.slice(prefix.length))+stationReport;
+  }
   if(serialProfiles.has(id))return physicalSerialBody(id,source);
   if(l.hardware.profile==='replay'){
     if(!source.startsWith(uartSetup))throw Error('Physical replay requires the unmodified UART support helper. Edit the parser below the helper.');
@@ -52,7 +59,7 @@ export function physicalSource(id,source){
         *(volatile unsigned*)(0x40038000u+4+4*pin)=0x92;
     }`:'';
   const startup=concurrencyProfiles.has(id)?concurrencySetup(id):scopeIds.has(id)?scopeSetup:'';
-  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup+startup).replace('/* PHYSICAL_REPORT */',(hasPhysicalReport(id)||concurrencyProfiles.has(id)||scopeIds.has(id))?'physical_report();':'');
+  return '#define main lab_main\n'+physicalBody(id,source)+'\n'+serialWrapper.replace('/* PHYSICAL_SETUP */',setup+startup).replace('/* PHYSICAL_REPORT */',(hasPhysicalReport(id)||concurrencyProfiles.has(id)||scopeIds.has(id)||id==='station-location')?'physical_report();':'');
 }
 export async function buildPhysicalC({id,source,assembly='',pioSource=''},factories,bytes){
   if(!source.trim()||new TextEncoder().encode(source+assembly+pioSource).length>65536)throw Error('Enter between 1 and 65536 bytes of source.');

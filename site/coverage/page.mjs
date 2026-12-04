@@ -8,7 +8,7 @@ for(const [list,route,arch] of [[lessons,'course','RV32'],[armLessons,'arm','ARM
     const row=rows.insertRow(),link=document.createElement('a');
     link.href='../'+route+'/?lab='+encodeURIComponent(l.id);link.textContent=l.title;row.insertCell().append(link);
     row.insertCell().textContent=arch+' · functional model checks';
-    row.insertCell().textContent=profiles[arch==='ARM'?armHardware(l).profile:l.hardware?.profile??'none'];
+    row.insertCell().textContent=l.id==='station-location'?'SDK-linked candidate · ADC/SPI + local CPU replay':profiles[arch==='ARM'?armHardware(l).profile:l.hardware?.profile??'none'];
     row.insertCell().textContent='Not tested';
   }
 }

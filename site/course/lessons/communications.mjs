@@ -9,6 +9,7 @@ const valid=nmea('GPRMC,120000,A,4807.038,N,01131.000,E,0,0,010126');
 const missing=nmea('GPRMC,120001,V,0000.000,N,00000.000,E,0,0,010126');
 const invalid=valid.slice(0,-4)+'00\r\n';
 const nextFix=nmea('GPRMC,120010,A,4807.038,N,01131.000,E,0,0,010126');
+export const stationSpiSetup=spiSetup.slice(spiSetup.indexOf('#define SPI'));
 const nmeaParser=uartSetup+`
 static int hex(unsigned c){
     if(c>='0' && c<='9')return c-'0';
@@ -184,20 +185,90 @@ int main(void){
     select_device();xfer(3);xfer(9);unsigned readback=xfer(0);deselect_device();
     return readback;
 }`,challenge:{from:'raw/16',to:'raw/32',task:'Use a coarser quantization; read back 65 from the virtual storage.',expect:{result:65,spiTransactions:2}},expect:{result:130,spiTransactions:2}},
-{id:'station-location',module:15,title:'Location-aware station: authorize a synthetic fix',outcome:'Validate fix status before starting a local telemetry session.',explanation:'The exercise uses a deterministic NMEA fixture then a practice modem on a sequential virtual UART link. No personal location, real network or hardware compatibility is implied.',fixture:{uart:valid,modem:{registration:[1]}},budget:50000,source:nmeaParser+`
+{id:'station-location',module:15,title:'Integrated environmental station: sample, log and submit',outcome:'Acquire ADC0, validate a synthetic fix, read back a bounded stored record and retain it until an exact practice acknowledgment.',explanation:'One compiled application combines an ADC sample, checksum-valid synthetic RMC time, eight actual SPI byte transactions to volatile SRAM and bounded local UART registration/submission attempts. The same-board physical candidate uses a potentiometer and 23K256 SRAM; the navigation and modem exchange are board-side replay. Nothing is sent to a network and no real location or credentials are used.',fixture:{adc:[2080,3000,1024,0,876],uart:valid,modem:{registration:[2,1],dropSend:1}},adcInput:true,budget:100000,machine:{inspectWords:[{name:'station_state',count:6}]},source:uartSetup+stationSpiSetup+nmeaParser.slice(uartSetup.length)+adcSetup+`
+/* One pending record; SRAM is volatile. Return 1 only after matching ACK.
+ * Record = quantized ADC byte * 100000 + UTC seconds (no coordinates).
+ * UTC 99999 means no valid synthetic fix. Status: 1 bad fix, 2 storage
+ * mismatch, 3 attempts exhausted, 4 acknowledged. 0 = not completed. */
+enum { RAW, UTC, READBACK, PENDING, SENDS, STATUS };
+volatile unsigned station_state[6];
 static void send(const char *s){while(*s){put(*s);s++;}put('\\r');}
-static int reply(char *b){
+static int equal_reply(const char *a,const char *b){
+    while(*a&&*a==*b){a++;b++;}
+    return *a==*b;
+}
+static void reply(char *b){
     unsigned i,n=0;int c;
-    for(i=0;i<100;i++){c=get();if(c<0){if(n)break;continue;}if(n<95)b[n++]=c;}
+    for(i=0;i<120;i++){
+        c=get();if(c<0){if(n)break;continue;}
+        if(n==95){b[0]=0;return;}
+        b[n++]=c;
+    }
     b[n]=0;
-    return n>0&&b[0]!='E';
+}
+static unsigned decimal(char *out,unsigned v){
+    char rev[8];unsigned n=0,i;
+    do{rev[n++]='0'+v%10;v/=10;}while(v&&n<8);
+    for(i=0;i<n;i++)out[i]=rev[n-1-i];
+    out[n]=0;return n;
+}
+static void submit(unsigned v){
+    char digits[9];decimal(digits,v);
+    const char *p="AT+SEND=";while(*p)put(*p++);
+    p=digits;while(*p)put(*p++);put('\\r');
+}
+static int acknowledged(const char *b,unsigned v){
+    char digits[9],ack[20];unsigned n=decimal(digits,v),i;
+    ack[0]='+';ack[1]='A';ack[2]='C';ack[3]='K';ack[4]=':';
+    for(i=0;i<n;i++)ack[5+i]=digits[i];
+    ack[5+n]='\\r';ack[6+n]='\\n';ack[7+n]='O';ack[8+n]='K';
+    ack[9+n]='\\r';ack[10+n]='\\n';ack[11+n]=0;
+    return equal_reply(b,ack);
+}
+static unsigned fix_seconds(char *b){
+    unsigned i,h,m,s;char *t;
+    if(receive(b)!=1)return 99999;
+    if(b[0]!='$'||b[1]!='G'||b[2]!='P'||b[3]!='R'||b[4]!='M'||b[5]!='C'||b[6]!=',')return 99999;
+    t=field(b,2);if(t[0]!='A'||t[1]!=',')return 99999;
+    t=field(b,1);
+    for(i=0;i<6;i++)if(t[i]<'0'||t[i]>'9')return 99999;
+    if(t[6]!=',')return 99999;
+    h=number(t,2);m=number(t+2,2);s=number(t+4,2);
+    if(h>=24||m>=60||s>=60)return 99999;
+    return h*3600+m*60+s;
+}
+static void store_byte(unsigned addr,unsigned byte){
+    select_device();xfer(2);xfer(addr);xfer(byte);deselect_device();
+}
+static unsigned load_byte(unsigned addr){
+    select_device();xfer(3);xfer(addr);unsigned b=xfer(0);deselect_device();
+    return b;
 }
 int main(void){
-    uart_init();char b[96];
-    if(receive(b)!=1||*field(b,2)!='A')return 0;
-    send("AT+CREG?");reply(b);send("AT+AUTH=LAB");reply(b);send("AT+SEND=42");
-    return reply(b);
-}`,challenge:{from:"*field(b,2)!='A'",to:"*field(b,2)!='V'",task:'Require a void fix instead; no telemetry command should be sent.',expect:{result:0,telemetryCount:0}},expect:{result:1,telemetryCount:1}},
+    char b[96];unsigned i,attempt,readback=0,record;
+    for(i=0;i<6;i++)station_state[i]=0;
+    station_state[RAW]=sample(0);
+    station_state[PENDING]=1;
+    uart_init();station_state[UTC]=fix_seconds(b);
+    if(station_state[UTC]==99999){station_state[STATUS]=1;return 0;}
+    record=(station_state[RAW]/16)*100000+station_state[UTC];
+    spi_init();
+    for(i=0;i<4;i++)store_byte(i,(record>>(8*i))&255);
+    for(i=0;i<4;i++)readback|=load_byte(i)<<(8*i);
+    station_state[READBACK]=readback;
+    if(readback!=record){station_state[STATUS]=2;return 0;}
+    for(attempt=0;attempt<3;attempt++){
+        send("AT+CREG?");reply(b);
+        if(!equal_reply(b,"+CREG: 0,1\\r\\nOK\\r\\n")&&!equal_reply(b,"+CREG: 0,5\\r\\nOK\\r\\n"))continue;
+        send("AT+AUTH=LAB");reply(b);if(!equal_reply(b,"OK\\r\\n"))continue;
+        station_state[SENDS]++;
+        submit(readback);reply(b);
+        if(acknowledged(b,readback)){
+            station_state[PENDING]=0;station_state[STATUS]=4;return 1;
+        }
+    }
+    station_state[STATUS]=3;return 0;
+}`,challenge:{from:'attempt<3',to:'attempt<2',task:'Allow only two registration/submission attempts; observe the same stored record, one failed SEND and a retained pending flag.',expect:{result:0,adc:2080,spiTransactions:8,telemetryCount:0,stationReadback:13043200,stationPending:1,stationSends:1,stationStatus:3}},expect:{result:1,adc:2080,spiTransactions:8,telemetryCount:1,stationReadback:13043200,stationPending:0,stationSends:2,stationStatus:4}},
 {id:'ml-features',module:16,title:'Extract bounded integer features',outcome:'Compute mean absolute amplitude from synthetic samples.',explanation:'The feature window is synthetic, and the real C program computes a bounded integer feature. No trained external model or medical/safety prediction is claimed.',source:`int samples[]={-4,2,-6,8};
 int main(void){
     unsigned i,total=0;
