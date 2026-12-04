@@ -288,8 +288,16 @@ export function mountRunnerPanel(button, panel) {
     if (!opened()) return;
     if (native) panel.hidePopover(); else panel.hidden = true;
     button.setAttribute("aria-expanded", "false");
-    if (restore && origin?.isConnected && origin.getClientRects().length)
-      origin.focus({ preventScroll: true });
+    if (restore) {
+      const target = origin?.isConnected && origin.getClientRects().length ? origin : button;
+      target.focus({ preventScroll: true });
+      const rect = target.getBoundingClientRect(), viewport = window.visualViewport;
+      const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
+      const right = left + (viewport?.width ?? innerWidth);
+      const bottom = top + (viewport?.height ?? innerHeight);
+      if (rect.top < top || rect.bottom > bottom || rect.left < left || rect.right > right)
+        target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
   }
   function open(from = button) {
     if (opened()) return;

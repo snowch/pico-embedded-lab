@@ -75,9 +75,18 @@ test('header labels, badge geometry and accessibility across routes and themes',
         expect(rect.x).toBeGreaterThanOrEqual(0);
         expect(rect.x+rect.width).toBeLessThanOrEqual(width);
         expect(await panel.evaluate(e=>e.matches(':popover-open'))).toBe(true);
+        if(name==='course'&&[390,1440].includes(width)){
+          // Real wheel scrolling on the exposed page must not strand keyboard
+          // focus above the viewport when the anchored panel closes.
+          await page.mouse.move(2,890);
+          await page.mouse.wheel(0,900);
+          await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(100);
+          await expect.poll(()=>panel.evaluate(e=>e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(7);
+        }
         await page.keyboard.press('Escape');
         await expect(panel).toBeHidden();
         await expect(runner).toBeFocused();
+        await expect.poll(()=>runner.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;})).toBe(true);
         await expect(runner).toHaveAttribute('aria-expanded','false');
         await expect(page.locator('#status')).toHaveText(statusBefore);
         await runner.click();
