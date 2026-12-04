@@ -83,3 +83,6 @@ Recommend independent review of #2 scoped software closure and #29 guide migrati
 
 
 **#64 follow-up (preview):** The [integrated station](integrated-station.md) now combines actual ADC acquisition, SPI SRAM write/readback, synthetic fix checking and bounded local submission in the existing station-location lesson. The historical exact-main audit above is unchanged; acceptance of the new software evidence awaits its own independent review. Durable logger, display/PIO capture, scoped architecture and real-board verification remain separate.
+
+
+**#65 first focused batch:** [SSD1306 display](i2c-display.md) adds an actual bus-written GDDRAM lesson and candidate with a concrete manufacturer-documented I²C circuit proposed for independent review. The previous exact-main audit above is historical. PIO capture, durable storage, broader architecture and connected-board testing remain separate.

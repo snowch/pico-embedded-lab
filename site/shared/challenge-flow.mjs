@@ -31,6 +31,7 @@ const prompts={
   'uart-parser':['Inside the digit test, add one per valid digit instead of adding its numeric value.','Predict Returned sum or count; compare RX bytes remaining.'],
   'i2c-sensor':['Call read_sensor for register 1 rather than register 0.','Compare Returned byte and Completed modeled transactions. The fixture byte 0x80 equals 128 decimal.'],
   'i2c-nack':['Use the modeled sensor address 0x48 rather than 0x49 in i2c_init.','Compare Configured target, Transmit abort observed and Returned value.'],
+  'i2c-display':['Change only barWidth=32 to barWidth=64 in the learner body.','Compare the logical OLED bar, Set RAM bits, GDDRAM bytes written and Returned transfer flag.'],
   'spi-read':['In the read command sequence, send address 2 instead of address 0; leave command byte 3 unchanged.','Compare Returned byte (decimal and hex) and Completed SPI transactions.'],
   'spi-log':['Change the data byte written in the SPI exchange from 42 to 99; leave the subsequent read unchanged.','Compare Readback byte and Completed SPI transactions. Why is a separate read useful?'],
   'ring-buffer':['Stop after five writes instead of six by changing the inclusive loop bound.','Predict the four Actual SRAM slots after wrapping and the Returned encoded value (ten times slot 0 plus slot 1).'],

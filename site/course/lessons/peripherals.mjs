@@ -65,6 +65,22 @@ static unsigned read_sensor(unsigned ptr) {
     return REG(I2C+0x10)&255;
 }
 `;
+export const oledSetup=reg+`#define I2C 0x40090000u
+static void oled_init(unsigned addr){
+    mux(4,3);mux(5,3);REG(RESET_CLR)=0x10;
+    REG(I2C+0x6c)=0;REG(I2C+4)=addr;REG(I2C+0x6c)=1;
+}
+static unsigned oled_write(const unsigned char *data,unsigned n){
+    unsigned i;
+    if(n<2||n>129)return 0;
+    REG(I2C+0x60);REG(I2C+0x54); // clear STOP / abort
+    for(i=0;i<n;i++){
+        REG(I2C+0x10)=data[i]|(i==n-1?0x200:0);
+        if(REG(I2C+0x34)&0x40)return 0;
+    }
+    return (REG(I2C+0x34)&0x200)!=0;
+}
+`;
 export const spiSetup=reg+`#define SPI 0x40080000u
 #define SIO 0xd0000000u
 #define CS (1u<<5)
@@ -141,6 +157,28 @@ int main(void){
     i2c_init(0x49);
     return read_sensor(0);
 }`,challenge:{from:'i2c_init(0x49)',to:'i2c_init(0x48)',task:'Address the existing sensor; observe a real successful byte.',expect:{result:25,i2cTransactions:1}},expect:{result:65535,i2cAbort:true}},
+{id:'i2c-display',module:6,title:'Draw a progress bar on an I²C OLED',outcome:'Send SSD1306 command and data streams, address GDDRAM and redraw a complete visible frame from compiled C.',explanation:'The 128×64 logical OLED frame is derived from actual SSD1306 model RAM written through I2C0. Each data byte holds eight vertical pixels; horizontal addressing advances the column then page. The physical candidate sends the corresponding commands and bytes to the specified Adafruit breakout; no panel or electrical behavior is measured.',display:true,fixture:{oledPresent:true,i2cPresent:false},budget:100000,source:oledSetup+`
+int main(void){
+    // Display off, fixed 128x64 initialization, horizontal addressing.
+    const unsigned char init[]={0x00,0xae,0xd5,0x80,0xa8,0x3f,0xd3,0,
+        0x40,0x8d,0x14,0x20,0,0xa1,0xc8,0xda,0x12,0x81,0xcf,
+        0xd9,0xf1,0xdb,0x20,0xa4,0xa6,0x2e};
+    const unsigned char window[]={0x00,0x21,0,127,0x22,0,7};
+    const unsigned char show[]={0x00,0xaf};
+    unsigned char frame[129];unsigned page,col;
+    unsigned barWidth=32;
+    if(barWidth>112)return 0;
+    oled_init(0x3d);
+    if(!oled_write(init,sizeof(init))||!oled_write(window,sizeof(window)))return 0;
+    frame[0]=0x40; // data stream, not a command
+    for(page=0;page<8;page++){
+        for(col=0;col<128;col++)
+            frame[col+1]=(page>=3&&page<5&&col>=16&&col<16+barWidth)?255:0;
+        if(!oled_write(frame,sizeof(frame)))return 0;
+    }
+    if(!oled_write(show,sizeof(show)))return 0;
+    return 1; // transfers completed, not a measured pixel check
+}`,challenge:{from:'barWidth=32',to:'barWidth=64',task:'Double the bar width to 64 columns. The actual RAM holds a 64×16 bar (1024 set bits); the same 1024 bytes are transferred.',expect:{result:1,i2cTransactions:11,displayWrites:1024,displayPixels:1024,displayOn:true}},expect:{result:1,i2cTransactions:11,displayWrites:1024,displayPixels:512,displayOn:true}},
 {id:'spi-read',module:6,title:'Read from a selected SPI memory device',outcome:'Assert chip select, transmit READ and address, then clock a reply.',explanation:'The SPI0 fixture contains 256 volatile bytes. Full-duplex transfers occur on actual writes to SSPDR; no flash erase/write durability or wire timing is claimed.',source:spiSetup+`int main(void){
     spi_init();select_device();
     xfer(3);xfer(0);

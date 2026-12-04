@@ -17,12 +17,13 @@ const cases={
   'uart-parser':{'RX bytes remaining':['0','0'],'Returned sum or count':['6','3']},
   'i2c-sensor':{'Configured target':['0x48','0x48'],'Completed modeled transactions':['1','1'],'Returned byte':['25','128']},
   'i2c-nack':{'Configured target':['0x49','0x48'],'Transmit abort observed':['Yes','No'],'Returned value':['65535','25']},
+  'i2c-display':{'Configured target':['0x3d','0x3d'],'Completed modeled transactions':['11','11'],'GDDRAM bytes written':['1024','1024'],'Set RAM bits':['512','1024'],'Display state':['On','On'],'Transmit abort observed':['No','No'],'Returned transfer flag':['1','1']},
   'spi-read':{'Completed SPI transactions':['1','1'],'Returned byte':['18','86']},
   'spi-log':{'Completed SPI transactions':['2','2'],'Readback byte':['42','99']},
   'ring-buffer':{'Actual SRAM slots':['[5,6,3,4]','[5,2,3,4]'],'Returned encoded value':['56','52']},
   'logger-checksum':{'Checksum comparison':['True (1)','False (0)'],'Returned flag':['1','0']}
 };
-test('fresh Module 4–7 learner predicts, observes and edits all fifteen labs offline',async({page,context,originGate},info)=>{
+test('fresh Module 4–7 learner predicts, observes and edits all sixteen labs offline',async({page,context,originGate},info)=>{
   test.setTimeout(300000);
   const remote=[];
   page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))remote.push(r.url());});
@@ -56,15 +57,41 @@ test('fresh Module 4–7 learner predicts, observes and edits all fifteen labs o
       else await expect(metric('Returned code')).toHaveText(count);
       await input.fill('2048');await expect(check).toBeDisabled();
     }
+    const pathFor=width=>Array.from({length:16},(_,i)=>'M16 '+(24+i)+'h'+width+'v1h-'+width+'z').join('');
+    if(id==='i2c-display'){
+      const editor=page.getByRole('textbox',{name:'Editable C program',exact:true});
+      const bad=l.source.replace('oled_init(0x3d)','oled_init(0x3c)');
+      await editor.focus();await editor.press('Control+a');await page.keyboard.insertText(bad);
+      await expect.poll(()=>editorValue(page)).toBe(bad);
+      await build.click();await expect(metric('Returned transfer flag')).toHaveText('0');
+      await expect(metric('Transmit abort observed')).toHaveText('Yes');
+      await expect(metric('GDDRAM bytes written')).toHaveText('0');
+      await expect(page.locator('[data-display-pixels]')).toHaveAttribute('d','');
+      await page.getByRole('button',{name:'Restore starter'}).click();await expect.poll(()=>editorValue(page)).toBe(l.source);
+    }
     await build.click();for(const [label,values] of Object.entries(fields))await expect(metric(label)).toHaveText(values[0]);
+    if(id==='i2c-display'){
+      await expect(page.locator('[data-display-pixels]')).toHaveAttribute('d',pathFor(32));
+      await page.locator('#display-panel').screenshot({path:info.outputPath('oled-starter.png')});
+    }
     await expect(check).toBeEnabled();
     const original=await editorValue(page),editor=page.getByRole('textbox',{name:'Editable C program',exact:true});
     expect(original).toBe(l.source);
     const challenge=page.locator('#challenge');await challenge.getByText('Show exact edit hint').click();
     const [from,to]=await challenge.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);
     await challenge.getByRole('button',{name:'Go to Editable C program'}).click();await expect(editor).toBeFocused();
-    await editor.fill(original.replace(from,to));await expect(check).toBeDisabled();
+    if(id==='i2c-display'){
+      for(const _ of from)await editor.press('Shift+ArrowRight');await page.keyboard.insertText(to);
+      await expect.poll(()=>editorValue(page)).toBe(original.replace(from,to));
+    }else await editor.fill(original.replace(from,to));
+    await expect(check).toBeDisabled();
     await build.click();for(const [label,values] of Object.entries(fields))await expect(metric(label)).toHaveText(values[1]);
+    if(id==='i2c-display'){
+      await expect(page.locator('[data-display-pixels]')).toHaveAttribute('d',pathFor(64));
+      await page.locator('#display-panel').screenshot({path:info.outputPath('oled-edited.png')});
+      expect((await new AxeBuilder({page}).include('#display-panel').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
     await check.click();await expect(page.locator('#feedback')).toContainText('Challenge passed');
     await expect(prediction).toHaveValue(/I predict/);
     await guide.locator('.starter-notes').screenshot({path:info.outputPath(id+'-annotations.png')});
@@ -74,7 +101,7 @@ test('fresh Module 4–7 learner predicts, observes and edits all fifteen labs o
     await expect(page.locator('#physical-uf2')).toHaveAttribute('href',/^blob:/);
     records.push({id,fields,physicalBoardTested:false});
   });
-  expect(records).toHaveLength(15);expect(remote).toEqual([]);
+  expect(records).toHaveLength(16);expect(remote).toEqual([]);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
   await info.attach('analogue-interface-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);

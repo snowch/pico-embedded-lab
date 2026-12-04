@@ -24,12 +24,12 @@ test('twelve original architecture guides pair source origins and actual observa
     assert.ok(design.metrics.every(([label])=>guide.prediction.includes(label)),id);assert.match(guide.prediction,/Predict|predict/);assert.match(guide.prediction,/Build & (run|step)/);
   }
 });
-test('exactly one original-code guide for every one of the 77 lesson screens',()=>{
+test('exactly one original-code guide for every one of the 78 lesson screens',()=>{
   const groups=[starterNotes,gpioEventNotes,analogueInterfaceNotes,dmaPioScopeNotes,runtimeInferenceNotes,communicationsStationNotes,comparisonNotes];
   const ids=groups.flatMap(g=>Object.keys(g));assert.equal(new Set(ids).size,ids.length);
   assert.deepEqual(ids.sort(),lessons.map(l=>l.id).sort());
   assert.deepEqual(Object.keys(armNotes).sort(),armLessons.map(l=>l.id).sort());
   assert.deepEqual(Object.keys(baselineNotes).sort(),rvCases.map(l=>l.id).sort());
-  assert.equal(ids.length+Object.keys(armNotes).length+Object.keys(baselineNotes).length,77);
+  assert.equal(ids.length+Object.keys(armNotes).length+Object.keys(baselineNotes).length,78);
   assert.ok(lessons.every(l=>referenceFor(l.id).beginner));assert.ok(Object.values(armDesigns).every(d=>d.beginner));assert.ok(Object.values(baselineDesigns).every(d=>d.beginner));
 });

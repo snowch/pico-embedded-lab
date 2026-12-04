@@ -74,6 +74,13 @@ export function hardwareFor(l){
       note='SDK initializes real UART0 at 115200 8N1. Each transmit is read back through the physical jumper with bounded polling; USB serial prints captured RX, not the virtual TX fixture.';
       physicalExpected=id==='uart-terminal'?'Expected only: actual UART RX Pico (edit: Lab); return count 4 or 3. If loopback fails, USB reports an error.':'Expected only: actual ADC input determines H or L on the UART wire, captured by the loopback. USB reports actual raw count and RX category.';
       setup+='Check the TX-to-RX jumper; the USB serial output includes UART RX and a loopback error message if applicable. ';
+    }else if(id==='i2c-display'){
+      parts.push('1 × Adafruit product 326 0.96-inch 128×64 SSD1306 STEMMA QT revision (I²C default)','1 × short labelled STEMMA QT-to-header cable and suitable installed Pico 2 headers');
+      wiring.push(['I2C0 SDA / GPIO4','6','OLED STEMMA QT SDA'],['I2C0 SCL / GPIO5','7','OLED STEMMA QT SCL'],['3V3(OUT)','36','OLED STEMMA QT V+ (VIN)'],['GND','8','OLED STEMMA QT GND']);
+      diagram='GP4/pin 6 SDA ── OLED SDA\nGP5/pin 7 SCL ── OLED SCL\n3V3(OUT)/pin 36 ── OLED V+\nGND/pin 8 ── OLED GND\nBreakout has pull-ups; no RST wire.';
+      setup+='Use product 326 STEMMA QT revision only, J1/J2 default closed for I²C, SA0 default high (0x3D); no jumper modification. Confirm labelled cable pins and V+ polarity, no other I²C devices. Power cycle the OLED for its auto-reset. Compare actual visible bar and USB result; 1 means all SDK writes completed, not pixel readback. ';
+      note='Actual SDK I2C0 writes use 100 kHz and bounded per-character timeout. The documented breakout has on-board 10 kΩ I²C pull-ups, level shifting and auto-reset. No extra pull-ups or reset lead needed for this exact board on short wiring. Model GDDRAM is a logical frame, not measured brightness, orientation or timing.';
+      physicalExpected='Expected only: one 32×16 pixel bar (edit 64×16); USB result=0x00000001 if all writes complete, 0 on transfer failure. No actual visible panel or bus observation yet.';
     }else if(id==='i2c-sensor'||id==='i2c-nack'){
       parts.push('1 × TI TMP102 on a pre-soldered 6-pin SOT-563 breakout adapter','2 × 4.7 kΩ pull-up resistors','1 × 10 nF decoupling capacitor','Breadboard, headers and jumpers');
       wiring.push(['I2C0 SDA / GPIO4','6','TMP102 SDA pin 6 plus 4.7 kΩ to 3V3'],['I2C0 SCL / GPIO5','7','TMP102 SCL pin 1 plus 4.7 kΩ to 3V3'],['3V3(OUT)','36','TMP102 V+ pin 5, both pull-ups'],['GND','8','TMP102 GND pin 2 and ADD0 pin 4'],['Supply bypass','—','10 nF between V+ pin 5 and GND pin 2'],['ALERT','—','TMP102 pin 3 not connected']);

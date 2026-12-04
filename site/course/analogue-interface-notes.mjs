@@ -79,6 +79,15 @@ export const analogueInterfaceNotes={
     ],
     prediction:'Predict Configured target, Transmit abort observed and Returned value for absent 0x49. Build & run, then change only the target to 0x48 for the challenge. Does the abort clear and a real modeled byte replace the sentinel? No physical bus acknowledgement is observed.'
   },
+  'i2c-display':{
+    snippets:[
+      ['source','const unsigned char window[]={0x00,0x21,0,127,0x22,0,7};','Command control 0x00, column range 0–127 and page range 0–7. Horizontal addressing advances columns and wraps into the next page.'],
+      ['source','frame[0]=0x40; // data stream, not a command','Control byte 0x40 distinguishes GDDRAM data from commands. The 128 following bytes form one page of eight rows.'],
+      ['source','frame[col+1]=(page>=3&&page<5&&col>=16&&col<16+barWidth)?255:0;','Set all eight bits in a byte only within the chosen two pages and bar width. Every other byte is zero; the code actually redraws the full 1024-byte frame.'],
+      ['source','if(!oled_write(show,sizeof(show)))return 0;','Only turn the display on after the data transfers complete. The return flag is transfer status, not a pixel read or physical display measurement.']
+    ],
+    prediction:'Predict Configured target, Completed modeled transactions, GDDRAM bytes written, Set RAM bits, Display state, Transmit abort observed and Returned transfer flag for 32 columns. Build & run, then double the bar width to 64. Will the bit count double while the transferred byte count stays 1024?'
+  },
   'spi-read':{
     snippets:[
       ['source','static void select_device(void){REG(SIO+0x20)=CS;}\nstatic void deselect_device(void){REG(SIO+0x18)=CS;}','SPI exchanges bytes while a device is selected. Here GPIO5 is active-low chip select (CS): clear its latch to select, set it to end the transaction.'],
