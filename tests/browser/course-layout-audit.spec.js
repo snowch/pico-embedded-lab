@@ -5,7 +5,7 @@ import {referenceDesigns} from '../../site/course/reference-design.mjs';
 import {armDesigns,baselineDesigns} from '../../site/shared/assembly-designs.mjs';
 
 // Exact-course geometry checks, not a claim of human learning effectiveness.
-test('all 656 course configurations retain focused layout and actionable challenge hints',async({browser,baseURL},info)=>{
+test('all 664 course configurations retain focused layout and actionable challenge hints',async({browser,baseURL},info)=>{
   test.skip(info.project.name!=='desktop-light','Complete layout matrix runs once, at explicit viewports and color schemes.');
   test.setTimeout(360000);
   const jobs=[320,390,820,1440].flatMap(width=>['light','dark'].map(theme=>({width,theme})));
@@ -97,6 +97,6 @@ test('all 656 course configurations retain focused layout and actionable challen
       }finally{await context.close();}
     }
   }
-  try{await Promise.all([worker(),worker(),worker()]);expect(records).toHaveLength(656);}
+  try{await Promise.all([worker(),worker(),worker()]);expect(records).toHaveLength(664);}
   finally{await info.attach('course-layout-audit.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});}
 });

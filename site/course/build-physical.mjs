@@ -1,3 +1,4 @@
+import {physicalExceptionAssembly} from './lessons/machine-exception.mjs';
 import {withFinalNewline} from '../shared/tool-source.mjs';
 import {physicalBootFirst,bootFirstPhysicalC} from './lessons/foundations.mjs';
 // Physical candidate: actual TinyCC RV32 object + GNU link with pinned Pico SDK
@@ -69,6 +70,7 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
   if(requiresExtendedRuntime(id)&&!bytes.extendedRuntime)throw Error('Extended physical SDK runtime required.');
   const runtime=requiresExtendedRuntime(id)?bytes.extendedRuntime:bytes.runtime,script=requiresExtendedRuntime(id)?bytes.extendedScript:bytes.script;
   if(id==='boot-first')assembly=physicalBootFirst(source);
+  if(id==='machine-ecall')assembly=physicalExceptionAssembly(assembly);
   if(concurrencyProfiles.has(id))assembly=concurrencyAssembly(id,assembly,lesson.assembly);
   if(assembly)assembly=withFinalNewline(assembly);
   if(Boolean(lesson?.pio)!==Boolean(pioSource))throw Error('Physical PIO profile requires its editable PIO source.');
@@ -98,7 +100,7 @@ export async function buildPhysicalC({id,source,assembly='',pioSource=''},factor
     const o=await factories.objdump({noInitialRun:true,wasmBinary:bytes.objdump,print:dump,printErr:log});
     o.FS.writeFile('physical.elf',elf);
     if(o.callMain(['-h','--disassemble=lab_main','physical.elf']))throw Error('Physical disassembly failed');
-    const helper={ 'boot-first':'boot_first','c-return':'add_asm','sections-layout':'read_word','memory-layout':'load_initialized','uf2-transfer':'add_marker'}[id];
+    const helper={ 'boot-first':'boot_first','c-return':'add_asm','sections-layout':'read_word','memory-layout':'load_initialized','uf2-transfer':'add_marker','machine-ecall':'isr_riscv_machine_exception'}[id];
     if(helper){
       const a=await factories.objdump({noInitialRun:true,wasmBinary:bytes.objdump,print:dump,printErr:log});
       a.FS.writeFile('physical.elf',elf);

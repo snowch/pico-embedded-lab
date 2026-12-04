@@ -5,7 +5,7 @@ import {lessons} from '../site/course/lessons.mjs';
 import {buildCourse} from './c-fixture.mjs';
 import {snapshot} from '../site/course/run-worker.mjs';
 test('authored reference diagrams are specific, complete and have distinct stages',()=>{
-  assert.equal(Object.keys(referenceDesigns).length,72);
+  assert.equal(Object.keys(referenceDesigns).length,73);
   for(const [id,d] of Object.entries(referenceDesigns)){
     assert.ok(lessons.some(l=>l.id===id),id);
     assert.ok(d.question&&d.prepared&&d.why&&d.stages.length>=3&&d.metrics.length>=1,id);

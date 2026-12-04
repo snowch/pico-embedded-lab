@@ -1,3 +1,4 @@
+import {exceptionLesson} from './machine-exception.mjs';
 import {gpioSetup} from './early.mjs';
 export const dmaSetup=`#define REG(a) (*(volatile unsigned *)(a))
 #define DMA 0x50000000u
@@ -69,13 +70,14 @@ timer_handler:
     mret
 `;
 export const advanced=[
-{id:'machine-timer-irq',module:3,title:'Handle a machine timer interrupt',outcome:'Set a trap vector, enable MIE/MTIE, acknowledge the comparator and return with MRET.',explanation:'Only this explicit machine-timer profile permits the qualified machine-mode CSRs and traps. SIO mtime advances in modeled ticks; the real RP2350 IRQ controller, clock and physical interrupt latency remain unqualified.',machine:{machineTimer:true},assembly:timerAsm,source:`volatile unsigned fired;
+{id:'machine-timer-irq',module:3,title:'Handle a machine timer interrupt',outcome:'Set a trap vector, enable MIE/MTIE, acknowledge the comparator and return with MRET.',explanation:'This explicit machine-timer profile permits only the qualified timer CSRs/trap; the separate machine-ECALL lesson handles a synchronous exception. SIO mtime advances in modeled ticks; the real RP2350 IRQ controller, clock and physical interrupt latency remain unqualified.',machine:{machineTimer:true},assembly:timerAsm,source:`volatile unsigned fired;
 extern void timer_setup(unsigned delta);
 int main(void){
     timer_setup(100);
     while(!fired){}
     return fired;
 }`,challenge:{from:'return fired;',to:'return fired+1;',task:'Return the observed interrupt count plus one; actual trap count remains one.',expect:{result:2,traps:1}},expect:{result:1,traps:1}},
+exceptionLesson,
 {id:'dma-copy',module:8,title:'Copy words with a DMA channel',outcome:'Program source, destination, count and CTRL_TRIG; poll BUSY.',explanation:'Channel 0 moves one aligned SRAM transfer per modeled instruction tick. This is unpaced normal DMA, not real bus timing or DREQ.',source:dmaSetup+`unsigned src[4]={3,7,11,13},dst[4];
 int main(void){
     copy(src,dst,4);

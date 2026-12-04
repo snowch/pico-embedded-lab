@@ -11,9 +11,10 @@ const cases={
   'traffic-state':{field:'Decoded modeled state',starter:'Green',edit:'Amber'},
   'timer-c':{field:'Modeled LED state',starter:'On',edit:'Off'},
   'debounce-fixture':{field:'Accepted transition count',starter:'2',edit:'6'},
-  'machine-timer-irq':{field:'Returned integer',starter:'1',edit:'2'}
+  'machine-timer-irq':{field:'Returned integer',starter:'1',edit:'2'},
+  'machine-ecall':{field:'Returned restored MIE bit',starter:'0',edit:'1'}
 };
-test('fresh Module 2/3 learner predicts, observes and edits all seven labs offline',async({page,context,originGate},info)=>{
+test('fresh Module 2/3 learner predicts, observes and edits all eight labs offline',async({page,context,originGate},info)=>{
   test.setTimeout(180000);
   const remote=[];
   page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))remote.push(r.url());});
@@ -39,6 +40,18 @@ test('fresh Module 2/3 learner predicts, observes and edits all seven labs offli
       await expect(metric('Returned delay constant')).toHaveText('64');
       const ticks=Number(await metric('Release → OUT write (model ticks)').textContent());expect(ticks).toBeGreaterThanOrEqual(64);
     }
+    if(id==='machine-ecall'){
+      await expect(metric('Machine trap count')).toHaveText('1');
+      await expect(metric('Last model trap cause')).toHaveText('0x0000000b');
+      await expect(metric('Actual handler count')).toHaveText('1');
+      await expect(metric('Handler MSTATUS (MPP/MPIE/MIE)')).toHaveText(edited?'0x00001880':'0x00001800');
+      await expect(metric('MIE before ECALL (mask)')).toHaveText(edited?'0x00000008':'0x00000000');
+      await expect(metric('MSTATUS after MRET (mask)')).toHaveText(edited?'0x00000088':'0x00000080');
+      await expect(metric('Resume delta (bytes)')).toHaveText('4');
+      await expect(metric('Actual resume count')).toHaveText('1');
+      const saved=Number(await metric('Saved ECALL PC').textContent()),target=Number(await metric('Programmed return PC').textContent()),resumed=Number(await metric('Actual resumed PC').textContent());
+      expect(saved).toBeGreaterThanOrEqual(0x20000000);expect(target).toBe(saved+4);expect(resumed).toBe(target);
+    }
     if(id==='machine-timer-irq'){
       await expect(metric('Machine trap count')).toHaveText('1');await expect(metric('Actual ISR count in SRAM')).toContainText('1 @');
       await expect(metric('Last model trap cause')).toHaveText('0x80000007');
@@ -60,6 +73,14 @@ test('fresh Module 2/3 learner predicts, observes and edits all seven labs offli
       await expect(metric('Returned input test')).toHaveText('0');await expect(metric('Modeled LED state')).toHaveText('Off');
       await input.selectOption('high');await expect(check).toBeDisabled();
     }
+    if(id==='machine-ecall'){
+      const editor=page.getByRole('textbox',{name:'Editable C program',exact:true});
+      await editor.fill(l.source.replace('enable=0','enable=2'));
+      await build.click();await expect(metric('Returned restored MIE bit')).toHaveText('4294967295');
+      await expect(metric('Machine trap count')).toHaveText('0');await expect(metric('Saved ECALL PC')).toHaveText('—');
+      await page.getByRole('button',{name:'Restore starter'}).click();await expect.poll(()=>editorValue(page)).toBe(l.source);
+      await prediction.fill('I predict '+c.field+' will be '+c.starter);
+    }
     await build.click();await expect(metric(c.field)).toHaveText(c.starter);await expect(check).toBeEnabled();await extra(id,false);
     const original=await editorValue(page),editor=page.getByRole('textbox',{name:'Editable C program',exact:true});
     expect(original).toBe(l.source);
@@ -74,9 +95,10 @@ test('fresh Module 2/3 learner predicts, observes and edits all seven labs offli
     await page.getByRole('button',{name:'Build physical candidate UF2'}).click();
     await expect(page.locator('#status')).toContainText('Connected-board execution unverified');
     await expect(page.locator('#physical-uf2')).toHaveAttribute('href',/^blob:/);
+    if(id==='machine-ecall')await expect(page.locator('#physical-inspection')).toContainText('<isr_riscv_machine_exception>:');
     records.push({id,field:c.field,starter:c.starter,edited:c.edit,physicalBoardTested:false});
   });
-  expect(records).toHaveLength(7);expect(remote).toEqual([]);
+  expect(records).toHaveLength(8);expect(remote).toEqual([]);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
   await info.attach('gpio-event-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);

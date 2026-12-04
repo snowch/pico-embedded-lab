@@ -8,6 +8,7 @@ import {CLOCKS} from '../site/clocks.mjs';
 import {RESETS} from '../site/board-bus.mjs';
 import {PWM_RESET} from '../site/peripherals.mjs';
 import {elfFacts,wordImage} from '../site/course/foundation-info.mjs';
+import {findElfSymbol} from '../site/elf.mjs';
 import {startupFor,modelLinker} from '../site/course/build-c.mjs';
 import {pioHeader} from '../site/course/build-pio.mjs';
 import {compileC} from '../tests/c-fixture.mjs';
@@ -40,6 +41,7 @@ for(const l of lessons){
   if(l.id==='station-location')for(const c of stationCases)cases.push([c.name,c.sourceEdit?l.source.replace(...c.sourceEdit):l.source,c.expected,undefined,c.fixture,c.telemetry]);
   if(l.id==='i2c-display')for(const c of displayCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture,undefined,c.width??0,c.byte??255]);
   if(l.id==='pio-capture')for(const c of captureCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,c.pioEdit?l.pio.replace(...c.pioEdit):l.pio,c.fixture??l.fixture,undefined,undefined,undefined,c.bits]);
+  if(l.id==='machine-ecall')cases.push(['invalid enable',l.source.replace('enable=0','enable=2'),{result:0xffffffff,traps:0},undefined,l.fixture]);
   if(l.id==='clock-reset')cases.push(['invalid divisor',l.source.replace('divisor=4','divisor=0'),{result:0xffffffff},undefined,l.fixture]);
   if(l.id==='fram-log')for(const c of persistenceCases.slice(2))cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture]);
   for(const [name,source,expect,pio,fixture,telemetry,displayWidth,displayByte,captureBits] of cases){
@@ -63,6 +65,22 @@ for(const l of lessons){
     m.setInput(3,l.inputLevel??false);m.bus.devices.configure(fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));
+    if(l.id==='machine-ecall'){
+      const elf=await readFile(file('program.elf')),ecall=findElfSymbol(elf,'lab_ecall'),resume=findElfSymbol(elf,'lab_resume'),handler=findElfSymbol(elf,'lab_exception_handler');
+      const words=m.readInspectedWords().exception_state.values,enabled=name==='challenge';
+      const expected=name==='invalid enable'?Array(10).fill(0):[1,11,ecall,enabled?0x1880:0x1800,resume,resume,enabled?8:0,enabled?0x88:0x80,1,1];
+      const t=m.traps[0];
+      if(m.pc!==m.holdAddress||resume!==ecall+4||m.memory(ecall,4)!==0x73||JSON.stringify(words)!==JSON.stringify(expected)||
+        (name==='invalid enable'?m.traps.length!==0:!t||t.cause!==11||t.mepc!==ecall||t.pc!==ecall||t.vector!==handler||
+        (t.mstatusEntry&0x1888)!==(enabled?0x1880:0x1800)||(t.mstatusBefore&8)!==(enabled?8:0))||
+        m.cpu.csrs[0x300]&8)throw Error(name+' native ECALL snapshot mismatch');
+      records.push({id:l.id,case:name,actual,exceptionWords:words,trap:m.traps[0]??null});continue;
+    }
+    if(l.id==='machine-timer-irq'){
+      const t=m.traps[0];
+      if(!t||t.cause!==0x80000007||t.mepc!==t.pc||(t.mstatusEntry&0x1888)!==0x1880)throw Error('native timer trap entry mismatch');
+      records.push({id:l.id,case:name,actual,trap:t});continue;
+    }
     if(l.id==='clock-reset'){
       const div=name==='starter'?4:name==='challenge'?8:0;
       const words=m.readInspectedWords().clock_state.values;
