@@ -4,7 +4,7 @@ import {starterNotes,foundationIds} from '../site/course/foundation-info.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 import {startupFor} from '../site/course/build-c.mjs';
 import {referenceFor} from '../site/course/reference-design.mjs';
-test('all seven beginner guides annotate exact original code and identify real evidence before prediction',()=>{
+test('all eight beginner guides annotate exact original code and identify real evidence before prediction',()=>{
   assert.deepEqual(Object.keys(starterNotes).sort(),[...foundationIds].sort());
   for(const [id,guide] of Object.entries(starterNotes)){
     const l=lessons.find(l=>l.id===id),design=referenceFor(id);

@@ -12,7 +12,7 @@ The source-level review also found that the upstream whole-chip implementation p
 
 ## Program-entry profile contract
 
-A fresh load resets the entire **model** deterministically: SRAM/BSS, CPU register file with stack at SRAM end, reset latches, pad isolation, mux, SIO latches, timer and traces. It starts directly at the ELF entry, not at hardware reset vector. Core 1 is not run. Clocks are assumed; clock-tree register accesses are rejected.
+A fresh load resets the entire **model** deterministically: SRAM/BSS, CPU register file with stack at SRAM end, reset latches, pad isolation, mux, SIO latches, timer and traces. It starts directly at the ELF entry, not at hardware reset vector. Core 1 is not run. CPU/peripheral timing is assumed. The original M2 clock-register rejection has a bounded GPOUT0 follow-up; see [clock/reset](clock-reset.md). Other clock-tree registers remain rejected.
 
 | Block | Qualified implemented subset | Not qualified / rejected |
 |---|---|---|

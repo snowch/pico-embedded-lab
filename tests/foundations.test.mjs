@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {lessons,modules,observe} from '../site/course/lessons.mjs';
 import {buildCourse} from './c-fixture.mjs';
-import {elfFacts,uf2Facts} from '../site/course/foundation-info.mjs';
+import {elfFacts,uf2Facts,wordImage} from '../site/course/foundation-info.mjs';
 import {physicalBootFirst} from '../site/course/lessons/foundations.mjs';
 import {referenceFor,referenceValues} from '../site/course/reference-design.mjs';
 import {snapshot} from '../site/course/run-worker.mjs';
@@ -43,7 +43,14 @@ test('actual model C and assembly objects, ELF sections and entry memory demonst
   const f=elfFacts(elf);
   for(const name of ['.text','.rodata','.data','.bss'])assert.ok(f.sections.some(x=>x.name===name&&x.address>=0x20000000&&x.address<0x20082000),name);
   assert.ok(f.sections.some(x=>x.name==='.bss'&&x.type==='NOBITS'));
-  assert.ok(f.loads.some(x=>x.memoryBytes>x.fileBytes));assert.match(linkerScript,/ORIGIN = 0x20000000/);
+  assert.ok(f.loads.some(x=>x.memoryBytes>x.fileBytes));
+  for(const name of ['.text','.rodata','.data']){const sec=f.sections.find(x=>x.name===name);assert.equal(sec.lma,sec.address,name);}
+  assert.equal(f.sections.find(x=>x.name==='.bss').lma,null);
+  const initialized=wordImage(elf,f,'initialized'),zeroed=wordImage(elf,f,'zeroed');
+  assert.equal(initialized.value,12);assert.equal(initialized.vma,initialized.lma);
+  assert.equal(zeroed.lma,null);assert.equal(zeroed.value,null);assert.equal(zeroed.type,'NOBITS');
+  assert.equal(wordImage(elf,f,'missing'),null);
+assert.match(linkerScript,/ORIGIN = 0x20000000/);
   assert.equal(m.entryWords.zeroed.value,0);m.run(2000);assert.equal(m.readInspectedWords().zeroed.value,9);
   const memory=await build('memory-layout');assert.equal(memory.machine.entryWords.initialized.value,12);assert.equal(memory.machine.entryWords.zeroed.value,0);
   memory.machine.run(2000);assert.equal(memory.machine.entryWords.zeroed.value,0);assert.equal(memory.machine.readInspectedWords().zeroed.value,5);

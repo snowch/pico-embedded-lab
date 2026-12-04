@@ -1,3 +1,4 @@
+import {findElfSymbol} from '../elf.mjs';
 import {comparisonNotes} from '../shared/architecture-notes.mjs';
 import {appendStarterGuide} from '../shared/starter-guide.mjs';
 import {communicationsStationNotes} from './communications-station-notes.mjs';
@@ -6,7 +7,7 @@ import {dmaPioScopeNotes} from './dma-pio-scope-notes.mjs';
 import {analogueInterfaceNotes} from './analogue-interface-notes.mjs';
 import {gpioEventNotes} from './gpio-event-notes.mjs';
 import {startupFor,modelLinker} from './build-c.mjs';
-export const foundationIds=new Set(['boot-first','boot-stack','c-return','sections-layout','memory-layout','uf2-transfer','led-c']);
+export const foundationIds=new Set(['boot-first','boot-stack','c-return','sections-layout','memory-layout','uf2-transfer','clock-reset','led-c']);
 // Introductory explanations are paired with actual starter excerpts. They are
 // not computed observations, and never overwrite the learner's editor.
 export const starterNotes={
@@ -59,6 +60,15 @@ export const starterNotes={
     ],
     prediction:'Predict Returned marker and use Build & run to check it. Separately click Build physical candidate UF2; inspect Actual SDK ELF and UF2 metadata (candidate only) for family tag(s), block count and first/last flash targets. The output is a genuine file for a physical target, not proof of transfer or board execution. After the edit, rebuild the model and check, then build a new candidate.'
   },
+  'clock-reset':{
+    snippets:[
+      ['source','REG(CLK+4)=(divisor<<16)|0x8000;','The upper sixteen bits are the integer part and the lower sixteen are the fractional part. 0x8000 represents half, so the starter encodes 4.5. This is configuration, not a measured frequency.'],
+      ['source','REG(CLK+0x2000)=ENABLE;','The APB atomic SET alias sets only ENABLE without changing AUXSRC. The model updates ENABLED immediately; the physical firmware waits for actual status with a bounded poll.'],
+      ['source','REG(RESETS+0x2000)=PWM_RESET;','Assert only PWM reset via the SET alias. RESET_DONE goes low; TOP cannot be read until the block is released. Other clock configuration remains unchanged.'],
+      ['source','clock_state[6]=REG(PWM_TOP);\n    clock_state[7]=REG(CLK+4);','Read actual restored PWM TOP and retained clock divider after release. The firmware records the reads into SRAM before disabling GPOUT0 and restoring its prior configuration.']
+    ],
+    prediction:'Predict GPOUT0 control while enabled, Programmed 16.16 divider, Hardwired SELECTED, PWM TOP before reset, PWM RESET_DONE while held, PWM RESET_DONE after release, PWM TOP after reset, Divider retained after reset, GPOUT0 control after disable and Returned divisor integer. Build & run, then edit the integer divider from 4 to 8. Compare the register values, not an output waveform.'
+  },
   'led-c':{
     snippets:[
       ['source','init_pin(25, 1);','Configure the connection to GPIO25 and allow it to drive an output; the prepared helper selects the pin function and enables the output. The details of these settings are the subject of the next lab.'],
@@ -71,6 +81,7 @@ export const starterNotes={
 const texts={
   'boot-first':[
     ['Physical boot (simplified, not executed here)','Normally, the RP2350 immutable boot ROM locates and checks a suitable flash image. The model instead starts at the entry address in SRAM of a linked executable file (ELF). It does not run ROM, select boot media or execute SDK initialization.'],
+    ['Actual model entry path','Load file-backed PT_LOAD bytes into SRAM, clear uninitialized memory, set PC to the linked ELF entry, then execute the first instruction when you Step. This path is the observed model; it does not represent any of the physical boot stages before learner code.'],
     ['Physical counterpart','The Pico software development kit (SDK) supplies actual startup. The physical build adapts the model entry and hold into an ordinary called function, preserving the instructional body; its result is reported via USB serial. Keep the labels intact for this adapter.']
   ],
   'boot-stack':[
@@ -92,6 +103,10 @@ const texts={
     ['ELF versus UF2','An ELF executable contains linked instructions, data, the entry address and other information for tools. UF2 wraps loadable bytes from the separate SDK ELF in 512-byte transfer blocks; the payload is the data part of a block, and the family number identifies the intended firmware target. A candidate is a built file for that target, not an observed result.'],
     ['Offline physical workflow','Prepare offline use and a local USB serial terminal while connected. Save existing firmware/data, build and download the physical UF2, disconnect USB, hold BOOTSEL while reconnecting, release when the RP2350 volume mounts, copy the matching .uf2, wait for eject/reboot, then open the serial port. The SDK wrapper is intended to print the actual return as a result=0x… report; only a connected-board observation can verify it. Do not transfer the model ELF.'],
     ['Transfer is not boot','BOOTSEL is ROM USB programming mode. After transfer/reboot the ROM normally selects the flash image and SDK startup calls the program. These are separate events; actual board execution remains NOT TESTED.']
+  ],
+  'clock-reset':[
+    ['Different reset domains','Reset of the PWM peripheral is not a processor reset or boot. The model begins with all supported peripherals held in reset, but the clock generator has its specified reset configuration. The physical candidate instead runs after real SDK startup.'],
+    ['What is and is not modeled','GPOUT0 only: AUXSRC PLL_SYS (reset), clk_sys or clk_ref, ENABLE/ENABLED, nonzero-integer 16.16 DIV and hardwired SELECTED. ENABLED and RESET_DONE are instantaneous in the model. No PLL, main clock tree, elapsed settling time, GPIO output or frequency measurement.']
   ],
   'led-c':[
     ['From instructions to a peripheral','GPIO means general-purpose input/output. The CPU writes memory-mapped SIO (single-cycle I/O) registers that store the output state and enable its drive. The non-W Pico 2 onboard LED is on GPIO25, unlike the wireless variant. A latch alone is not a measured pin voltage.']
@@ -154,10 +169,31 @@ export function elfFacts(bytes){
     const p=sh+i*ss,n=start+w(p);if(n>=end)throw Error('Invalid section name');
     let stop=n;while(stop<end&&bytes[stop])stop++;
     const name=new TextDecoder().decode(bytes.subarray(n,stop)),type=w(p+4),flags=w(p+8);
-    if(flags&2)sections.push({name,address:w(p+12),size:w(p+20),type:type===8?'NOBITS':'File-backed'});
+    if(flags&2)sections.push({name,address:w(p+12),size:w(p+20),fileOffset:type===8?null:w(p+16),type:type===8?'NOBITS':'File-backed'});
   }
-  const loads=[];for(let i=0;i<pn;i++){const p=ph+i*ps;if(w(p)===1)loads.push({vma:w(p+8),lma:w(p+12),fileBytes:w(p+16),memoryBytes:w(p+20)});}
+  const loads=[];for(let i=0;i<pn;i++){const p=ph+i*ps;if(w(p)===1)loads.push({fileOffset:w(p+4),vma:w(p+8),lma:w(p+12),fileBytes:w(p+16),memoryBytes:w(p+20)});}
+  for(const s of sections){
+    // ELF section VMA alone does not establish where initial bytes are
+    // stored. Match both the file offset and runtime address to PT_LOAD.
+    const candidates=s.fileOffset===null||!s.size?[]:loads.filter(l=>
+      s.address>=l.vma&&s.address+s.size<=l.vma+l.fileBytes&&
+      s.fileOffset===l.fileOffset+s.address-l.vma&&s.fileOffset+s.size<=bytes.length);
+    const lmas=[...new Set(candidates.map(l=>l.lma+s.address-l.vma))];
+    s.lma=lmas.length===1?lmas[0]:null;
+  }
   return {entry:w(24),sections,loads};
+}
+// Evidence for a named 32-bit word only if its ELF symbol and section
+// really exist. No bytes are invented for NOBITS or unmapped sections.
+export function wordImage(bytes,f,name){
+  let vma;try{vma=findElfSymbol(bytes,name,4);}catch{return null;}
+  const section=f.sections.find(s=>vma>=s.address&&vma+4<=s.address+s.size);
+  if(!section)return null;
+  if(section.type==='NOBITS')return {name,vma,lma:null,value:null,type:section.type};
+  const delta=vma-section.address,offset=section.fileOffset+delta;
+  if(section.lma===null||offset+4>bytes.length)return null;
+  const value=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(offset,true);
+  return {name,vma,lma:section.lma+delta,value,type:section.type};
 }
 export function uf2Facts(bytes){
   if(!bytes.length||bytes.length%512)throw Error('Invalid UF2 length');
@@ -173,7 +209,16 @@ export function renderFoundationArtifacts(host,id,data,physical=false){
   host.replaceChildren();host.hidden=!foundationIds.has(id)||!data;if(host.hidden)return;
   const f=elfFacts(data.elf);
   host.append(el('h3',physical?'Actual SDK ELF and UF2 metadata (candidate only)':'Actual linked model artifacts'),el('p','ELF entry '+hex(f.entry)+' · '+data.elf.length+' ELF bytes · '+data.object.length+' '+(id==='boot-first'&&!physical?'assembled':'C object')+' bytes'+(data.assemblyObject?' · '+data.assemblyObject.length+' assembled startup/companion object bytes':'')));
-  const table=el('pre','Allocated section      SRAM/Flash VMA   bytes    storage\n'+f.sections.map(s=>s.name.padEnd(23)+hex(s.address)+'   '+String(s.size).padStart(6)+'   '+s.type).join('\n')+'\n\nLOAD segments\n'+f.loads.map(s=>'VMA '+hex(s.vma)+' · LMA '+hex(s.lma)+' · file '+s.fileBytes+' B · memory '+s.memoryBytes+' B').join('\n'));table.tabIndex=0;host.append(table);
+  const table=el('pre','Allocated section      Runtime VMA   File-backed LMA   bytes    storage\n'+f.sections.map(s=>s.name.padEnd(23)+hex(s.address)+'   '+(s.lma===null?'—'.padEnd(10):hex(s.lma))+'   '+String(s.size).padStart(6)+'   '+s.type).join('\n')+'\n\nLOAD segments\n'+f.loads.map(s=>'VMA '+hex(s.vma)+' · LMA '+hex(s.lma)+' · file '+s.fileBytes+' B · memory '+s.memoryBytes+' B').join('\n'));table.tabIndex=0;host.append(table);
+  host.append(el('p','VMA is the address used at runtime. File-backed LMA is derived from the matching ELF LOAD segment; — means no mapped file payload (including NOBITS). This is link-image metadata, not a startup trace.'));
+  if(['sections-layout','memory-layout'].includes(id)){
+    const list=el('ul','');list.setAttribute('aria-label','Actual named word image evidence');
+    for(const name of ['initialized','zeroed']){
+      const w=wordImage(data.elf,f,name);
+      list.append(el('li',w?name+' · VMA '+hex(w.vma)+(w.lma===null?' · NOBITS, no initial file bytes':' · LMA '+hex(w.lma)+' · initial file word '+w.value):name+' · Symbol or mapped file bytes unavailable'));
+    }
+    host.append(list);
+  }
   if(physical){
     const u=uf2Facts(data.firmware);host.append(el('p',u.blocks+' UF2 blocks × 512 bytes; family tag(s) '+u.families.map(hex).join(', ')+'; payload size(s) '+u.payloads.join(', ')+' bytes'+(u.firstFlash===null?'':'; first / last flash block target '+hex(u.firstFlash)+' / '+hex(u.lastFlash))+'. These are actual file bytes, not evidence of transfer or execution.'));
     const details=el('details',''),summary=el('summary','Inspect the exact SDK linker script');const pre=el('pre',data.linkerScript);pre.tabIndex=0;details.append(summary,pre);host.append(details);

@@ -12,6 +12,7 @@ const prompts={
   'memory-layout':['Increase the amount added to zeroed from 5 to 8.','Compare Initialized SRAM word, Zeroed SRAM word after update and Returned sum. Which word changes?'],
   'compare-loop':['Start the countdown at 4 instead of 5.','Predict the sum of 4 through 1; compare Returned sum with the Thumb exercise, not execution speed.'],
   'compare-memory':['Initialize the global value to 23 instead of 35.','Predict the value after adding seven; compare Actual SRAM value with Returned a0.'],
+  'clock-reset':['Change divisor=4 to divisor=8, preserving the fractional half and the reset sequence.','Compare Programmed 16.16 divider, Divider retained after reset, PWM TOP after reset and Returned divisor integer.'],
   'led-c':['Use the SIO OUT_CLR alias (offset 0x20) instead of OUT_SET (0x18) in the final LED write; do not change OE.','Compare SIO output latch and Modeled LED state. Why is output enable alone insufficient?'],
   'pad-isolation':['In the GPIO25 pad write, clear the ISO bit (0x100) from 0x156, leaving 0x56.','Compare GPIO25 isolation, SIO output latch and Modeled LED state. Does clearing ISO alter the latch?'],
   'button-c':['With Virtual GPIO3 level set to High, negate the condition in if (v).','Compare Model GPIO3 input, Returned input test and Modeled LED state. Is the sampled input changed by negating the branch?'],

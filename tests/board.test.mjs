@@ -80,7 +80,7 @@ test('deterministic timer ticks, pause and GPIO toggle via actual program',async
 });
 test('strict unsupported MMIO/ISA rejection and deterministic fresh reset',async()=>{
   const m=await make();m.run(100);
-  assert.throws(()=>m.memory(0x40010000,4),/Unimplemented/);
+  assert.throws(()=>m.memory(0x4001000c,4),/Unimplemented/);
   assert.throws(()=>m.memory(IO_BANK0+0xcc,2),/width/);
   assert.throws(()=>m.memory(IO_BANK0+0xcc,4,true,8),/Unsupported GPIO/);
   assert.throws(()=>m.memory(RESETS+0x3000,4,true,2),/Unsupported reset/);

@@ -122,7 +122,7 @@ originTest('real favicon and representative artifact downloads survive prefix an
     expect(source.toString()).toMatch(/lab_main|main/);
     records.push({route:new URL(page.url()).search,buildElapsedMs:elapsedMs});
   }
-  for(const id of ['c-return','adc-one-shot','uart-terminal','i2c-display','fram-log','gnss-utc','multicore-mailbox','pio-capture','scope-dma','station-location']){
+  for(const id of ['c-return','clock-reset','adc-one-shot','uart-terminal','i2c-display','fram-log','gnss-utc','multicore-mailbox','pio-capture','scope-dma','station-location']){
     await page.goto(originGate.url('/course/?lab='+id));await candidate(0xe48bff5a);
   }
   await page.goto(originGate.url('/arm/?lab=arm-call'));await candidate(0xe48bff59);
