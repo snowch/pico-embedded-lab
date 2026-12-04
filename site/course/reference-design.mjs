@@ -1,3 +1,4 @@
+import {digitalStatuses} from './digital-capture.mjs';
 // Authored reference designs for modules 1–3 and the scope sequence.
 // The diagram explains relationships; observed values are read from the
 // executing model, never inferred from an expected answer or fixture.
@@ -145,6 +146,7 @@ function value(key,s,format){
   if(key==='pwmDuty')return (o.pwmDuty/10)+'%';
   if(key==='uartTx')return JSON.stringify(o.uartTx);
   if(key==='uartRxRemaining')return String(s.bus.devices.uart.rxRemaining);
+  if(key==='captureStatus')return o.captureStatus===undefined?'Symbol unavailable':digitalStatuses[o.captureStatus]??String(o.captureStatus);
   if(key==='displayOn')return o.displayOn?'On':'Off';
   if(key==='i2cAddress')return '0x'+s.bus.devices.i2c.tar.toString(16);
   if(key==='i2cAbort')return o.i2cAbort?'Yes':'No';
@@ -170,7 +172,7 @@ function value(key,s,format){
     return r&&w?String(w.tick-r.tick):'Not yet observed / trace unavailable';
   }
   if(key==='captureInterval')return s.scopeCapture?String(s.scopeCapture.interval):'No completed capture';
-  if(key==='captureCount')return s.scopeCapture?String(s.scopeCapture.count):'No completed capture';
+  if(key==='captureCount')return o.captureCount!==undefined?String(o.captureCount):s.scopeCapture?String(s.scopeCapture.count):'No completed capture';
   if(key==='result')return formatScalar(o.result,format??'u32');
   return o[key]===undefined?'—':String(o[key]);
 }

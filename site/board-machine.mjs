@@ -49,7 +49,7 @@ export class BoardMachine{
     this.inspectWords=Object.create(null);
     for(const descriptor of inspectWords){
       const name=typeof descriptor==='string'?descriptor:descriptor.name,count=typeof descriptor==='string'?1:descriptor.count;
-      if(typeof name!=='string'||!Number.isInteger(count)||count<1||count>16)continue;
+      if(typeof name!=='string'||!Number.isInteger(count)||count<1||count>32)continue;
       try{const a=findElfSymbol(elf,name,count*4);if(a>=RAM&&a+count*4<=RAM+SIZE&&a%4===0)this.inspectWords[name]={address:a,count};}catch{/* optional observation when learner renames a symbol */}
     }
     const cache=new Float64Array(SIZE/2),cores=[];

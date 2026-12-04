@@ -25,11 +25,11 @@ test('GPIO3 and ADC pin mappings verified against non-W Pico 2 pinout',()=>{
 
 import {wired} from './wiring-contract.mjs';
 import {physicalSource} from '../site/course/build-physical.mjs';
-test('all 78 profiles have exactly the independently enumerated wiring or explicitly none',()=>{
+test('all 79 profiles have exactly the independently enumerated wiring or explicitly none',()=>{
   const profiles=[...lessons.map(l=>[l.id,l.hardware]),...armLessons.map(l=>[l.id,armHardware(l)]),...['baseline','led','input','timer'].map(p=>['baseline:'+p,assemblyHardware(p)])];
-  assert.equal(profiles.length,78);
-  assert.equal(Object.keys(wired).length,20);
-  assert.equal(new Set(profiles.map(([id])=>id)).size,78);
+  assert.equal(profiles.length,79);
+  assert.equal(Object.keys(wired).length,21);
+  assert.equal(new Set(profiles.map(([id])=>id)).size,79);
   for(const [id,h] of profiles){
     assert.notEqual(h.profile,'none',id);
     assert.deepEqual(h.wiring,wired[id]??[],id);
@@ -42,6 +42,10 @@ test('all 78 profiles have exactly the independently enumerated wiring or explic
 test('physical source uses matching pins, functions and component protocols',()=>{
   const src=Object.fromEntries(lessons.filter(l=>wired[l.id]).map(l=>[l.id,physicalSource(l.id,l.source)]));
   assert.match(src['button-c'],/init_pin\(3, 0\)/);
+  assert.match(src['pio-capture'],/0x40028000u\+4\+8\*15\)=5/);
+  assert.match(src['pio-capture'],/0x40028000u\+4\+8\*3\)=6/);
+  assert.match(src['pio-capture'],/0x40038000u\+4\+4\*3\)=0xd6/);
+  assert.match(src['pio-capture'],/REG\(PIO\+0xdc\)=3u<<15/);
   assert.match(src['pio-input'],/pio_init\(25,3\)/);
   assert.match(src.counter,/i<4; \+\+i\) init_pin\(i, 1\)/);
   assert.match(src['traffic-state'],/i<3;i\+\+\) init_pin\(i,1\)/);

@@ -48,6 +48,15 @@ export const dmaPioScopeNotes={
     ],
     prediction:'Select Low in Virtual GPIO3 level, predict Modeled GPIO3 input, Returned captured word and RX FIFO level (may contain additional words). Build & run, then select High and rebuild. Keep High for the challenge and add one only to the C return. Does the actual input change? No physical sample rate or waveform is measured.'
   },
+  'pio-capture':{
+    snippets:[
+      ['pio','pull block\nin pins, 1\npush block','Wait for a TX token, sample the configured input GPIO into ISR, and push the actual result into RX. The machine does not copy the C stimulus variable.'],
+      ['source','level=(i/runLength)&1;\n        if(level)REG(SIO+0x18)=DRIVE;else REG(SIO+0x20)=DRIVE;','Hold each actual SIO output level for runLength token exchanges. The virtual link is from the configured GP15 output pad to GP3; the physical candidate requires the resistor link.'],
+      ['source','REG(PIO+0x10)=1; // PULL unblocks exactly one sample','Send the token after the output has settled for bounded CPU instructions. Poll RX with a bound; sample index is not a measured interval.'],
+      ['source','word=REG(PIO+0x20); // actual PIO RX word, not output level','Read the word from actual RX FIFO. Store it in SRAM; compare adjacent captured bits to count transitions and compare with the stimulus only to detect mismatches.']
+    ],
+    prediction:'Predict Captured sample count, Captured transitions, Stimulus mismatches, Capture status and Returned edge count or sentinel for four samples per level. Build & run to view the actual waveform. Change the run length to two; compare 7 versus 15 transitions. The plot shows sample index, never calibrated physical time.'
+  },
   'multicore-mailbox':{
     snippets:[
       ['assembly','_core1_start:\n    call core1_main\n1: j 1b','In this model harness the second hart (hardware thread) starts at a separately linked assembly entry and calls its C function. The final local-label jump holds that hart after it returns. Physical SDK core launch is a different path.'],

@@ -32,3 +32,6 @@ BSD licence are distributed with the tool; hashes verified by
 Broader DMA/PIO rules, real board, IRQ controller, startup, hardware timing,
 hardware capture and RTOS qualification remain open. The completed model
 profile is deliberately narrower than the chip.
+
+
+**#65 capture follow-up:** [PIO digital capture](pio-digital-capture.md) adds a bounded token-triggered input/RX waveform from actual SRAM with a same-board candidate. It does not add whole-chip PIO timing, free-running analysis or physical evidence.

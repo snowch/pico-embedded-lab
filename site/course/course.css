@@ -12,3 +12,5 @@
 .lesson #scope-serial{min-height:90px}.scope-stats{font-weight:600}.scope-active .flow{display:block}.scope-active .flow>div:first-child{width:fit-content}
 
 .oled-frame{display:block;width:min(100%,512px);height:auto;aspect-ratio:2/1;border:2px solid var(--border);border-radius:5px;shape-rendering:crispEdges}#display-panel p{margin:.55rem 0}
+
+.digital-frame{display:block;width:min(100%,640px);height:auto;border:1px solid var(--border);border-radius:6px}.digital-bits{font-family:monospace;overflow-wrap:anywhere}#digital-capture-panel p{margin:.6rem 0}

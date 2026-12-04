@@ -38,7 +38,13 @@ export class BoardBus {
     const output=connected&&!(pad&0x80)&&(pwm?pwm.output:mux===5&&bit(this.oe,pin));
     const high=output&&(pwm?pwm.high:bit(this.out,pin));
     // Ideal digital pin; no contention, thresholds, hysteresis or electrical timing.
-    const external=this.external[pin];
+    let external=this.external[pin];
+    // Only the explicit capture fixture connects GP15 to GP3. Resolve the
+    // actual configured output pad, not the source expression or a pattern.
+    // A disconnected/isolated output leaves the input to its pad pull-down.
+    if(pin===3&&this.devices?.fixture.captureLoopback){
+      const drive=this.pin(15);external=drive.output?+drive.high:-1;
+    }
     const level=output?high:external>=0?!!external:!!(pad&8)&&!(pad&4);
     return {mux,pad,output,high,input:connected&&!!(pad&0x40)&&level};
   }

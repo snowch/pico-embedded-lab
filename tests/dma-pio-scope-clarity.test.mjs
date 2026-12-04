@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {dmaPioScopeNotes} from '../site/course/dma-pio-scope-notes.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 import {referenceFor} from '../site/course/reference-design.mjs';
-test('twelve DMA, PIO, dual-core and scope guides pair exact starter code and named predictions',()=>{
+test('thirteen DMA, PIO, dual-core and scope guides pair exact starter code and named predictions',()=>{
   assert.deepEqual(Object.keys(dmaPioScopeNotes),lessons.filter(l=>[8,9,10].includes(l.module)||l.id.startsWith('scope-')).map(l=>l.id));
   for(const [id,guide] of Object.entries(dmaPioScopeNotes)){
     const l=lessons.find(x=>x.id===id),design=referenceFor(id);

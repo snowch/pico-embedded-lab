@@ -2,6 +2,7 @@ import {renderFoundation,renderFoundationArtifacts,foundationIds} from './founda
 import {challengeGuide,renderChallenge,assessmentState} from '../shared/challenge-flow.mjs';
 import {referenceFor,renderReferenceConcept,renderReferenceResult} from './reference-design.mjs';
 import {createLessonChrome,rvEntries} from '../shared/outline.mjs';
+import {digitalFromWords,parseDigitalSerial,renderDigitalCapture} from './digital-capture.mjs';
 import {renderDisplay} from './display-view.mjs';
 import {renderScope} from './scope-view.mjs';
 import {parseSerialCapture} from './scope-data.mjs';
@@ -23,6 +24,7 @@ function render(){
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=o?hex(o.out):'—';
   $('oe').textContent=o?'SIO OE '+hex(o.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
+  if(lesson.digitalCapture)renderDigitalCapture($('digital-model'),digitalFromWords(m?.words));
   if(lesson.display)renderDisplay($('oled-model'),m?.display);
   if(lesson.scope)renderScope($('scope-model'),m?.scopeCapture,{volts:$('scope-scale').value==='volts'});
   const d=m?.bus.devices;
@@ -154,6 +156,11 @@ function select(id,initial=false){
   $('advanced-panel').querySelector('h3').textContent=reference?.pio?'Modeled PIO state machine':'DMA, PIO and CPU observations';
   $('scope-controls').hidden=$('scope-panel').hidden=!lesson.scope;
   $('display-panel').hidden=!lesson.display;if(lesson.display)renderDisplay($('oled-model'),null);
+  $('digital-capture-panel').hidden=!lesson.digitalCapture;
+  if(lesson.digitalCapture){
+    $('digital-serial').value='';$('digital-import-status').textContent='';
+    renderDigitalCapture($('digital-model'),null);renderDigitalCapture($('digital-physical'),null,{physical:true});
+  }
   const observation=document.querySelector('.observation');
   observation.classList.toggle('scope-active',!!lesson.scope);
   observation.classList.toggle('reference-active',!!reference);
@@ -213,6 +220,13 @@ $('check').onclick=()=>{
   if(!machine.returned){$('feedback').textContent='The program has not returned to the hold loop. Run more instructions before checking.';return;}
   $('feedback').textContent=matches(actual,expected)?'Challenge passed: executed state matches the requested observation.':
     'Not yet. Observed '+Object.keys(expected).map(k=>k+'='+actual[k]).join(', ')+'. Change the program and rebuild.';
+};
+$('digital-import').onclick=()=>{
+  try{
+    const capture=parseDigitalSerial($('digital-serial').value);
+    renderDigitalCapture($('digital-physical'),capture,{physical:true});
+    $('digital-import-status').textContent='Supplied record plotted (not independently verified hardware evidence).';
+  }catch(e){renderDigitalCapture($('digital-physical'),null,{physical:true});$('digital-import-status').textContent=e.message;}
 };
 $('export-project').onclick=()=>{
   try{

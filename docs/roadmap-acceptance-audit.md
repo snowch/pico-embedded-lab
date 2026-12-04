@@ -86,3 +86,6 @@ Recommend independent review of #2 scoped software closure and #29 guide migrati
 
 
 **#65 first focused batch:** [SSD1306 display](i2c-display.md) adds an actual bus-written GDDRAM lesson and candidate with a concrete manufacturer-documented I²C circuit proposed for independent review. The previous exact-main audit above is historical. PIO capture, durable storage, broader architecture and connected-board testing remain separate.
+
+
+**#65 second focused batch:** [PIO digital capture](pio-digital-capture.md) implements actual assembled PIO token/IN/PUSH and SRAM sample-index visualization, with a documented same-board resistor loopback candidate for independent review. Not a calibrated real analyser. Persistence and broader architecture remain.
