@@ -1,3 +1,4 @@
+import {reportRunnerStatus as state} from './shared/runner-status.mjs';
 import {baselineNotes} from './shared/architecture-notes.mjs';
 import {appendStarterGuide} from './shared/starter-guide.mjs';
 import {renderManualChallenge} from './shared/challenge-flow.mjs';
@@ -14,7 +15,7 @@ const src=$('source');src.value=demo;try{src.value=localStorage.getItem('pico-as
 const profiles=$('profile'), drafts=new Map([['baseline',src.value]]);
 let profile='baseline', generation=0;
 let machine=null,worker=null,timeout=null,faulted=false,urls=[];
-function state(text){$('status').textContent=text;}
+
 function render(){
   const m=machine;
   $('cpu').textContent=m?.last?.kind||'Not executed';
@@ -43,27 +44,28 @@ function clearArtifacts(){for(const u of urls)URL.revokeObjectURL(u);urls=[];$('
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
 function start(run,physical=false){
   const revision=++generation;clearWorker();clearArtifacts();machine=null;faulted=false;render();$('diagnostics').hidden=true;$('diagnostics').textContent='';
-  state(physical?'Building SDK-backed physical candidate in WebAssembly…':'Compiling with GNU assembler and linker in WebAssembly…');
+  state(physical?'Building SDK-backed physical candidate in WebAssembly…':'Compiling with GNU assembler and linker in WebAssembly…','busy');
   let w,fullSource;
-  try{if(physical)fullSource=physicalRvAssembly(profile,src.value);w=new Worker(new URL(physical?'./firmware/build-worker.js':'./build-worker.js',import.meta.url));}catch(e){state('Could not start build worker: '+e.message);return;}
+  try{if(physical)fullSource=physicalRvAssembly(profile,src.value);}catch(e){state(e.message);return;}
+  try{w=new Worker(new URL(physical?'./firmware/build-worker.js':'./build-worker.js',import.meta.url));}catch(e){state('Could not start build worker: '+e.message,'unavailable');return;}
   worker=w;render();
-  const fail=msg=>{if(worker!==w)return;clearWorker();state(msg);render();};
+  const fail=msg=>{if(worker!==w)return;clearWorker();state(msg,'unavailable');render();};
   w.onerror=e=>fail('Build worker failed: '+e.message);
   timeout=setTimeout(()=>fail('Build timed out. Try again.'),30000);
   w.onmessage=async({data})=>{
     if(worker!==w)return;clearWorker();
-    if(data.error){state('Build failed.');$('diagnostics').textContent=data.error;$('diagnostics').hidden=false;render();return;}
+    if(data.error){state('Build failed.',data.errorKind?'unavailable':'ready');$('diagnostics').textContent=data.error;$('diagnostics').hidden=false;render();return;}
     try{
       if(physical){
         download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',data.assembledSource,'text/plain');
         $('physical-inspection').textContent=data.inspection;$('physical-artifact').hidden=false;
         if(data.diagnostics?.trim()){$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=false;}
-        state('Physical-target candidate built. Connected-board execution unverified.');render();return;
+        state('Physical-target candidate built. Connected-board execution unverified.','ready');render();return;
       }
       const Machine=profile==='baseline'?RP2350:(await import('./board-machine.mjs')).BoardMachine;
       if(revision!==generation)return;
       machine=new Machine(data.elf);
-      if(machine.bus)machine.setInput(3,$('switch').value==='high');if(data.diagnostics?.trim()){$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=false;}state('Built actual ELF32. Paused at entry.');if(run)execute(2000);else render();}
+      if(machine.bus)machine.setInput(3,$('switch').value==='high');if(data.diagnostics?.trim()){$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=false;}state('Built actual ELF32. Paused at entry.','ready');if(run)execute(2000);else render();}
     catch(e){if(revision!==generation)return;state(e.message);machine=null;render();}
   };
   w.postMessage(physical?{source:fullSource,inspectionSymbol:'lab_main'}:src.value);

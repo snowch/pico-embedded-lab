@@ -29,6 +29,17 @@ const symbols = {
 };
 const icon = (name) =>
   `<svg data-symbol="${name}" width="24" height="24" viewBox="${symbols[name].viewBox}" aria-hidden="true" focusable="false">${symbols[name].body}</svg>`;
+// Shared icon overlay; saved and update retain the original Offline visuals.
+function statusBadge(state) {
+  const glyph = {
+    saved: icon("check"),
+    ready: icon("check"),
+    busy: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1a5 5 0 1 1-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    neutral: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    unavailable: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="10" r="1"/></svg>',
+  }[state];
+  return glyph || state === "update" ? `<span class="lab-header-badge" data-badge="${state}">${glyph || ""}</span>` : "";
+}
 const set = (node, name, value) => {
   if (node.getAttribute(name) !== value) node.setAttribute(name, value);
 };
@@ -150,13 +161,7 @@ export function mountHeaderControls({ statusOnly = false } = {}) {
       visual.className = "lab-header-visual";
       visual.setAttribute("aria-hidden", "true");
       visual.dataset.key = visualKey;
-      visual.innerHTML =
-        icon(symbol) +
-        (state === "saved"
-          ? `<span class="lab-header-badge" data-badge="saved">${icon("check")}</span>`
-          : state === "update"
-            ? '<span class="lab-header-badge" data-badge="update"></span>'
-            : "");
+      visual.innerHTML = icon(symbol) + statusBadge(state);
       control.append(visual);
     }
     let caption = control.querySelector(":scope > .lab-header-label");
@@ -186,22 +191,23 @@ export function mountHeaderControls({ statusOnly = false } = {}) {
     if (!control) return;
     control.classList.add("lab-header-runner");
     control.dataset.headerAction = "runner";
-    // Keep native status nodes and their references intact as the runtime changes state.
-    for (const node of [...control.childNodes]) {
-      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
-        const label = document.createElement("span");
-        label.className = "lab-runner-label";
-        node.replaceWith(label);
-        label.append(node);
-      }
-    }
-    if (!control.querySelector(":scope > .lab-runner-icon")) {
-      const visual = document.createElement("span");
+    const state = control.dataset.runnerState || "neutral";
+    const detail = { neutral: "not yet checked", busy: "busy", ready: "ready", unavailable: "unavailable" }[state];
+    let visual = control.querySelector(":scope > .lab-runner-icon");
+    if (!visual) {
+      visual = document.createElement("span");
       visual.className = "lab-runner-icon lab-header-visual";
       visual.setAttribute("aria-hidden", "true");
       visual.innerHTML = icon("terminal");
       control.prepend(visual);
     }
+    if (visual.dataset.key !== state) {
+      visual.dataset.key = state;
+      visual.querySelector(".lab-header-badge")?.remove();
+      visual.insertAdjacentHTML("beforeend", statusBadge(state));
+    }
+    set(control, "aria-label", "Code runner: " + detail);
+    set(control, "title", "Code runner: " + detail);
   }
   function render() {
     decorateRunner();
@@ -212,7 +218,7 @@ export function mountHeaderControls({ statusOnly = false } = {}) {
     );
     if (!statusOnly && document.getElementById("app-status-summary"))
       set(offline, "aria-describedby", "app-status-summary offline-status");
-    const state = offline?.dataset.offlineState || "none";
+    const state = offline?.dataset.offlineState || (statusOnly ? "none" : "neutral");
     const description = statusOnly
       ? ""
       : ["app-status-summary", "offline-status"]
@@ -240,7 +246,7 @@ export function mountHeaderControls({ statusOnly = false } = {}) {
       childList: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["data-offline-state", "aria-label", "title"],
+      attributeFilter: ["data-offline-state", "data-runner-state", "aria-label", "title"],
     });
   observer.observe(root, {
     attributes: true,

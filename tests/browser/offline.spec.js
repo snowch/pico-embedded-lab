@@ -11,6 +11,7 @@ test('explicit release cache supports genuine fresh offline C, PIO, ARM and UF2 
   await prepare(page);
   await expect(page.locator('#offline-status')).toContainText('Offline ready',{timeout:30000});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await closeStatus(page);
+  await expect(page.locator('#app-status-open .lab-header-badge')).toHaveAttribute('data-badge','saved');
   await context.setOffline(true);
   // Cold navigations and fresh workers with Chromium context offline. The origin-denied matrix separately blocks SW fallback.
   await page.reload();

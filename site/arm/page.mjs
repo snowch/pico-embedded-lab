@@ -1,3 +1,4 @@
+import {reportRunnerStatus as status} from '../shared/runner-status.mjs';
 import {armNotes} from '../shared/architecture-notes.mjs';
 import {appendStarterGuide} from '../shared/starter-guide.mjs';
 import {challengeGuide,renderChallenge,assessmentState} from '../shared/challenge-flow.mjs';
@@ -9,7 +10,7 @@ import {armLessons,observeArm} from './lessons.mjs';
 const $=id=>document.getElementById(id),source=$('source');
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 let chrome,stale=false;let lesson=armLessons[0],machine=null,worker=null,timeout,revision=0,urls=[],fault=false;
-const status=t=>$('status').textContent=t;
+
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
 function reset(){revision++;stop();machine=null;fault=false;for(const u of urls)URL.revokeObjectURL(u);urls=[];$('artifact').hidden=true;$('physical-artifact').hidden=true;$('diagnostics').hidden=true;$('feedback').textContent='';render();}
 function render(){
@@ -30,21 +31,21 @@ function render(){
 function execute(n){if(!machine||fault)return;try{machine.run(n);status('Paused after '+machine.steps+' instructions.');}catch(e){fault=true;status('Execution stopped: '+e.message);}render();}
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
 function build(run,physical=false){
-  stale=false;reset();const rev=revision,text=source.value,w=worker=new Worker('./build-worker.js');$('cancel').disabled=false;status(physical?'Building ARM Secure SDK candidate UF2 in WebAssembly…':'Assembling and linking Thumb code in WebAssembly…');render();
-  const failed=t=>{if(w!==worker)return;stop();status('Build failed.');$('diagnostics').textContent=t;$('diagnostics').hidden=false;render();};
-  timeout=setTimeout(()=>failed('Build timed out.'),30000);w.onerror=e=>failed(e.message);
+  stale=false;reset();const rev=revision,text=source.value;let w;try{w=worker=new Worker('./build-worker.js');}catch(e){status('Could not start build worker: '+e.message,'unavailable');return;}$('cancel').disabled=false;status(physical?'Building ARM Secure SDK candidate UF2 in WebAssembly…':'Assembling and linking Thumb code in WebAssembly…','busy');render();
+  const failed=(t,unavailable=false)=>{if(w!==worker)return;stop();status('Build failed.',unavailable?'unavailable':'ready');$('diagnostics').textContent=t;$('diagnostics').hidden=false;render();};
+  timeout=setTimeout(()=>failed('Build timed out.',true),30000);w.onerror=e=>failed(e.message,true);
   w.onmessage=async({data})=>{
-    if(w!==worker)return;if(data.error){failed(data.error);return;}stop();
+    if(w!==worker)return;if(data.error){failed(data.error,Boolean(data.errorKind));return;}stop();
     try{
       if(physical){
         download('physical-uf2',data.firmware,'application/octet-stream');download('physical-elf',data.elf,'application/octet-stream');download('physical-object',data.object,'application/octet-stream');download('physical-source',data.fullSource,'text/plain');
         $('physical-inspection').textContent=data.inspection;$('physical-artifact').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
-        status('ARM Secure physical candidate built. Connected-board execution unverified.');render();return;
+        status('ARM Secure physical candidate built. Connected-board execution unverified.','ready');render();return;
       }
       const {ArmMachine}=await import('./machine.mjs');if(rev!==revision)return;
       machine=new ArmMachine(data.elf,{inspectValue:lesson.id==='arm-memory'});download('elf',data.elf,'application/octet-stream');download('export',data.assembledSource,'text/plain');
       $('inspection').textContent=data.inspection;$('artifact').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
-      status('Built genuine ARM ELF. Paused at entry.');if(run)execute(200);else render();
+      status('Built genuine ARM ELF. Paused at entry.','ready');if(run)execute(200);else render();
     }catch(e){if(rev!==revision)return;status(e.message);machine=null;render();}
   };w.postMessage({source:text,target:physical?'physical':'virtual'});
 }
