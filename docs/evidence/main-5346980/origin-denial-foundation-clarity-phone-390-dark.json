@@ -1,0 +1,14 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "servedBeforeDenial": 184,
+  "servedAfterDenial": 0,
+  "optionalUpdatePaths": [
+    "/sw.js",
+    "/release-manifest.js"
+  ],
+  "blocked": [],
+  "requiredAssetAttempts": [],
+  "outsideOriginRequests": [],
+  "physicalBoardTested": false
+}

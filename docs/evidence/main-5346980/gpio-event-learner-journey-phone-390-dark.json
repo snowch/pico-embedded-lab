@@ -1,0 +1,63 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "pad-isolation",
+      "field": "Modeled LED state",
+      "starter": "Off",
+      "edited": "On",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "button-c",
+      "field": "Modeled LED state",
+      "starter": "On",
+      "edited": "Off",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "counter",
+      "field": "Low four latch bits",
+      "starter": "0b0101",
+      "edited": "0b1001",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "traffic-state",
+      "field": "Decoded modeled state",
+      "starter": "Green",
+      "edited": "Amber",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "timer-c",
+      "field": "Modeled LED state",
+      "starter": "On",
+      "edited": "Off",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "debounce-fixture",
+      "field": "Accepted transition count",
+      "starter": "2",
+      "edited": "6",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "machine-timer-irq",
+      "field": "Returned integer",
+      "starter": "1",
+      "edited": "2",
+      "physicalBoardTested": false
+    },
+    {
+      "id": "machine-ecall",
+      "field": "Returned restored MIE bit",
+      "starter": "0",
+      "edited": "1",
+      "physicalBoardTested": false
+    }
+  ]
+}

@@ -2,13 +2,17 @@
 
 This is a software implementation review, not acceptance of the complete physical course. See epic [#1](https://github.com/snowch/pico-embedded-lab/issues/1), mandatory offline dual target [#16](https://github.com/snowch/pico-embedded-lab/issues/16), hardware setup contract [#17](https://github.com/snowch/pico-embedded-lab/issues/17). The learner-facing [qualification matrix](../site/coverage/index.html) derives every row from canonical lesson metadata. It marks every connected board result **not tested**.
 
-## Current reviewed deployed software summary (2026-12-03)
+## Current reviewed deployed software summary (2026-12-04)
+
+Exact deployed main `53469808e3814c55db865b93b4e224b8e92219e0` ([test/native/Pages 47316004576](https://github.com/snowch/pico-embedded-lab/actions/runs/47316004576)): 78 canonical (73 RV32 + 5 Thumb), four standalone assembly experiments, **82 profiles**, all with candidate firmware. 129 Chromium passes / 27 deliberate skips, 82 actual independently origin-denied starter/edit pairs, 164 actual pairwise-distinct-by-edit candidate UF2 builds, 328 diagnostic records, 664 layouts, 88 wired checks, 179 native GCC cases, ten ARM native model cases and 165 native candidate comparisons (164 paired + FRAM read-only). **Zero connected-board passes.** See [current final software acceptance](final-software-acceptance.md), [exact-release artifact provenance](evidence/main-5346980/provenance.json) and [physical qualification queue (NOT TESTED)](physical-validation-plan.md). The reconciliation requires independent review and separate deployment; original software snapshot data is unchanged.
+
+## Historical reviewed deployed software summary (2026-12-03)
 
 Reviewed main `32122bcbf8b85717381518d62186328558bf1ae0` ([test/native/Pages run 47196480137](https://github.com/snowch/pico-embedded-lab/actions/runs/47196480137)) has **73 canonical (68 RV32 + 5 Thumb) and 4 standalone assembly screens**, all 77 with candidate SDK firmware and original-code guides. Hosted 124 browser passes / 24 deliberate skips, 77 real browser-context-offline starter/challenge pairs, 154 distinct-by-edit candidate UF2s, 308 diagnostic records, 624 responsive configurations. Independent native GCC/ARM model cases and same-ELF picotool comparison evidence retained. **Zero connected-board passes.**
 
 See [#60 acceptance reconciliation](roadmap-acceptance-audit.md) and [immutable exact-main artifact records](evidence/main-32122bc/provenance.json) for each milestone, open gap, scope and next priority. The historical browser-context-offline record is not independent origin-denial evidence: #61 identified potential service-worker fallback; #62 tested bounded recovery and actual origin-denied cache failure/repair. #60 strengthens the all-pair and learner tests to independently deny origin requests. The reviewed exact-head/merged CI will establish that newer test scope. #63–#66 track remaining software/owner decisions; attached-board #24 remains last.
 
-**The sections below are chronological historical snapshots**, not current profile counts or present review state. They retain original evidence and limitations rather than reclassifying prior work.
+**All sections below are chronological historical snapshots**, not current profile counts or present review state. They retain original evidence and limitations rather than reclassifying prior work.
 
 ## Delivery and dependencies
 

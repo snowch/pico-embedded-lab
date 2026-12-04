@@ -1,0 +1,270 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "dma-copy",
+      "observed": {
+        "Source words": [
+          "[3,7,11,13]",
+          "[3,7,11,13]"
+        ],
+        "Destination words": [
+          "[3,7,11,13]",
+          "[3,7,11,0]"
+        ],
+        "DMA transfers": [
+          "4",
+          "3"
+        ],
+        "Remaining count": [
+          "0",
+          "0"
+        ],
+        "Returned sum": [
+          "34",
+          "21"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-fill",
+      "observed": {
+        "Actual destination words": [
+          "[9,9,9,9]",
+          "[13,13,13,13]"
+        ],
+        "DMA transfers": [
+          "4",
+          "4"
+        ],
+        "Returned endpoint sum": [
+          "18",
+          "26"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "dma-capture",
+      "observed": {
+        "Actual captured words": [
+          "[1,5,9,3,6,2]",
+          "[1,5,12,3,6,2]"
+        ],
+        "DMA transfers": [
+          "6",
+          "6"
+        ],
+        "Span returned": [
+          "8",
+          "11"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-wave",
+      "observed": {
+        "PIO executed steps": [
+          "464",
+          "464"
+        ],
+        "PIO pin transitions": [
+          "463",
+          "0"
+        ],
+        "Assembled program length returned": [
+          "3",
+          "3"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-fifo",
+      "observed": {
+        "Remaining TX FIFO words": [
+          "0",
+          "0"
+        ],
+        "Modeled LED state": [
+          "On",
+          "Off"
+        ],
+        "PIO executed steps": [
+          "3",
+          "3"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-input",
+      "observed": {
+        "Modeled GPIO3 input": [
+          "High",
+          "High"
+        ],
+        "Returned captured word": [
+          "1",
+          "2"
+        ],
+        "RX FIFO level": [
+          "4",
+          "4"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "pio-capture",
+      "observed": {
+        "Captured sample count": [
+          "32",
+          "32"
+        ],
+        "Captured transitions": [
+          "7",
+          "15"
+        ],
+        "Stimulus mismatches": [
+          "0",
+          "0"
+        ],
+        "Capture status": [
+          "Complete · matches stimulus",
+          "Complete · matches stimulus"
+        ],
+        "Returned edge count or sentinel": [
+          "7",
+          "15"
+        ],
+        "capturedBits": [
+          "00001111000011110000111100001111",
+          "00110011001100110011001100110011"
+        ],
+        "serialFixtureOnly": true
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-mailbox",
+      "observed": {
+        "Actual shared data": [
+          "42 @ 0x200000c8",
+          "77 @ 0x200000c8"
+        ],
+        "Actual ready flag": [
+          "1 @ 0x200000cc",
+          "1 @ 0x200000cc"
+        ],
+        "Returned data": [
+          "42",
+          "77"
+        ],
+        "Core 1 executed instructions": [
+          "2000",
+          "2000"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-atomic",
+      "observed": {
+        "Actual shared counter": [
+          "18 @ 0x20000150",
+          "20 @ 0x20000150"
+        ],
+        "Actual completion flag": [
+          "1 @ 0x20000154",
+          "1 @ 0x20000154"
+        ],
+        "Returned count": [
+          "18",
+          "20"
+        ],
+        "Core 1 executed instructions": [
+          "2000",
+          "2000"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "multicore-reduce",
+      "observed": {
+        "Actual peer partial sum": [
+          "26 @ 0x200001b8",
+          "36 @ 0x200001b8"
+        ],
+        "Actual completion flag": [
+          "1 @ 0x200001bc",
+          "1 @ 0x200001bc"
+        ],
+        "Combined returned sum": [
+          "36",
+          "46"
+        ],
+        "Core 1 executed instructions": [
+          "2000",
+          "2000"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-buffer",
+      "observed": {
+        "DMA word transfers": [
+          "4",
+          "4"
+        ],
+        "Returned ADC quantity (counts)": [
+          "2000",
+          "3000"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-poll",
+      "observed": {
+        "Returned span in counts": [
+          "3000",
+          "3000"
+        ],
+        "Captured samples": [
+          "32",
+          "32"
+        ],
+        "Programmed interval (model ticks)": [
+          "250",
+          "500"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "scope-dma",
+      "observed": {
+        "DMA word transfers": [
+          "32",
+          "32"
+        ],
+        "Captured samples": [
+          "32",
+          "32"
+        ],
+        "Returned span in counts": [
+          "3000",
+          "3000"
+        ]
+      },
+      "physicalBoardTested": false
+    }
+  ]
+}

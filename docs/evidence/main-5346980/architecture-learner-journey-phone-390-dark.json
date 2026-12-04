@@ -1,0 +1,234 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "abi-mixed",
+      "architecture": "RV32",
+      "observed": {
+        "Returned difference": [
+          "42",
+          "32"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-call",
+      "architecture": "ARM",
+      "observed": {
+        "stackDuringCall": "0x20081ff8",
+        "Actual r0 difference": [
+          "42",
+          "32"
+        ],
+        "Final stack pointer": [
+          "0x20082000",
+          "0x20082000"
+        ],
+        "Final link register": [
+          "0x20000009",
+          "0x20000009"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "compare-loop",
+      "architecture": "RV32",
+      "observed": {
+        "Returned sum": [
+          "15",
+          "10"
+        ],
+        "Executed model instructions (including hold loop)": [
+          "2000",
+          "2000"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-loop",
+      "architecture": "ARM",
+      "observed": {
+        "Actual r0 sum": [
+          "15",
+          "10"
+        ],
+        "Final r1 loop count": [
+          "0",
+          "0"
+        ],
+        "APSR NZCV bits": [
+          "0x60000000",
+          "0x60000000"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "compare-memory",
+      "architecture": "RV32",
+      "observed": {
+        "Actual SRAM value": [
+          "42 @ 0x2000007c",
+          "30 @ 0x2000007c"
+        ],
+        "Returned a0": [
+          "42",
+          "30"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-memory",
+      "architecture": "ARM",
+      "observed": {
+        "Actual SRAM word": [
+          "42 @ 0x20000010",
+          "30 @ 0x20000010"
+        ],
+        "Actual r0 reload": [
+          "42",
+          "30"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-add",
+      "architecture": "ARM",
+      "observed": {
+        "Actual r0 integer": [
+          "42",
+          "30"
+        ],
+        "APSR NZCV bits": [
+          "0x00000000",
+          "0x00000000"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "arm-gpio",
+      "architecture": "ARM",
+      "observed": {
+        "GPIO25 mux": [
+          "SIO (5)",
+          "SIO (5)"
+        ],
+        "GPIO25 isolation": [
+          "ISO clear",
+          "ISO clear"
+        ],
+        "Actual SIO latch": [
+          "0x02000000",
+          "0x00000000"
+        ],
+        "Modeled LED state": [
+          "On",
+          "Off"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:baseline",
+      "architecture": "RV32",
+      "observed": {
+        "starter": {
+          "out": "0x02000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "ON",
+          "pin": "Build to inspect GPIO configuration.",
+          "count": "0",
+          "interval": "—"
+        },
+        "edited": {
+          "out": "0x00000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "OFF",
+          "pin": "Build to inspect GPIO configuration.",
+          "count": "0",
+          "interval": "—"
+        }
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:led",
+      "architecture": "RV32",
+      "observed": {
+        "starter": {
+          "out": "0x02000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "ON",
+          "pin": "GPIO25 mux 5 · pad 0x00000056 · drive enabled · timer ticks 0",
+          "count": "1",
+          "interval": "—"
+        },
+        "edited": {
+          "out": "0x02000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "OFF",
+          "pin": "GPIO25 mux 5 · pad 0x00000156 · drive disabled · timer ticks 0",
+          "count": "0",
+          "interval": "—"
+        }
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:input",
+      "architecture": "RV32",
+      "observed": {
+        "lowBefore": "OFF",
+        "starter": {
+          "out": "0x02000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "ON",
+          "pin": "GPIO25 mux 5 · pad 0x00000056 · drive enabled · timer ticks 0",
+          "count": "1",
+          "interval": "—"
+        },
+        "edited": {
+          "out": "0x00000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "OFF",
+          "pin": "GPIO25 mux 5 · pad 0x00000056 · drive enabled · timer ticks 0",
+          "count": "0",
+          "interval": "—"
+        },
+        "lowAfter": "ON"
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "baseline:timer",
+      "architecture": "RV32",
+      "observed": {
+        "starter": {
+          "out": "0x00000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "OFF",
+          "pin": "GPIO25 mux 5 · pad 0x00000056 · drive enabled · timer ticks 1986",
+          "count": "28",
+          "interval": "69"
+        },
+        "edited": {
+          "out": "0x02000000",
+          "oe": "GPIO 25 SIO OE set",
+          "led": "ON",
+          "pin": "GPIO25 mux 5 · pad 0x00000056 · drive enabled · timer ticks 1986",
+          "count": "15",
+          "interval": "132"
+        }
+      },
+      "physicalBoardTested": false
+    }
+  ]
+}

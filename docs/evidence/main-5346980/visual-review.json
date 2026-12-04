@@ -1,0 +1,40 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "artifact": 15830898754,
+  "physicalBoardTested": false,
+  "scope": "Representative actual hosted Chromium screenshots visually inspected; viewport automation, not human usability/accessibility or handset tests. Earlier independent sister-course comparison remains historical.",
+  "layoutScreenshots": 136,
+  "sharedUxScreenshots": 24,
+  "records": [
+    {
+      "archivePath": "test-results/course-layout-audit-all-66-6dfdb--actionable-challenge-hints-desktop-light/home-320-light.png",
+      "sha256": "16e43a9b58c3adc6db14dab8acd30d857e2f21c1c43b25f8e38bbfea25d0c6aa",
+      "reviewObservation": "Readable narrow home and Start action, consistent header, no clipped content in the visible capture."
+    },
+    {
+      "archivePath": "test-results/shared-ux-shared-UI-screen-f0df1-roductory-and-advanced-labs-desktop-light/intro-390-dark.png",
+      "sha256": "ed3f37b4c0a6666efc232d577ea0250d69194c9fa4099ddac15fb70929fda207",
+      "reviewObservation": "Narrow dark intro hierarchy, legible learning outcome and explicit preview boundary."
+    },
+    {
+      "archivePath": "test-results/course-layout-audit-all-66-6dfdb--actionable-challenge-hints-desktop-light/scope-dma-820-dark.png",
+      "sha256": "90d3402f963a78797ed282231db7d4d5d85f6ecec256961ad5454ea00a0f4231",
+      "reviewObservation": "Tablet dark challenge card: exact edit, compare fields and action controls readable."
+    },
+    {
+      "archivePath": "test-results/shared-ux-shared-UI-screen-f0df1-roductory-and-advanced-labs-desktop-light/advanced-1440-light.png",
+      "sha256": "acc71b87b1462fdacabb8e5bd214b04ff9eccc06b46a1d1583683f8419183e24",
+      "reviewObservation": "Wide scope page retains learner objective and visible hardware requirements / non-wireless board label."
+    },
+    {
+      "archivePath": "test-results/gpio-event-clarity-fresh-M-313d4-dits-all-eight-labs-offline-desktop-light/machine-ecall-observations.png",
+      "sha256": "f9118494d8c07764ce79477475d35ec6dab2aec3efb891e72d5cc850ff9e399d",
+      "reviewObservation": "Actual edited ECALL CSR cards distinguish saved/programmed/resumed addresses and MIE/MPIE."
+    },
+    {
+      "archivePath": "test-results/analogue-interface-clarity-65524--all-seventeen-labs-offline-desktop-light/fram-log-observations.png",
+      "sha256": "d18c281e0a44c9b9f623eba26fb84a51c92451c1699a730e82460677f6cdfa0e",
+      "reviewObservation": "Actual edited FRAM byte counts and slot contents show uncommitted marker and older recovered sample."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "servedBeforeDenial": 207,
+  "servedAfterDenial": 0,
+  "optionalUpdatePaths": [
+    "/sw.js",
+    "/release-manifest.js"
+  ],
+  "blocked": [
+    {
+      "path": "/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/sw.js",
+      "method": "GET",
+      "status": 503
+    }
+  ],
+  "requiredAssetAttempts": [],
+  "outsideOriginRequests": [],
+  "physicalBoardTested": false
+}
