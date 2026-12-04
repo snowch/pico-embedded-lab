@@ -159,3 +159,8 @@ The lesson's own build and run controls remain the only way to start code.
 
 The browser header regression checks panel bounds, initial focus, expanded
 state, Escape and unchanged build status on every runner route in both themes.
+
+
+When a learner scrolls the page while the Code runner panel is open, closing
+with Escape or Close restores focus to its trigger and reveals it if it has
+left the visible viewport. Outside dismissal does not move the page.
