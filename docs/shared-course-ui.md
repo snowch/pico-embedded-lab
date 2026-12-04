@@ -1,5 +1,7 @@
 # Pico course UI: shared migration preview (#29)
 
+This document records earlier migration snapshots and counts. See the [current final software acceptance evidence](final-software-acceptance.md) for the 82-profile deployed course, current geometry/learner reviews and closure recommendation; real device and physical board evidence remains unverified.
+
 Authoritative design: [canonical shared course design guide](https://github.com/snowch/cuda-python-lab/blob/main/docs/course-design-guide.md)
 and [RISC-V Assembly Lab course style](https://github.com/snowch/riscv-assembly-lab/blob/main/docs/course-style.md).
 The first migration batch follows the owner's priority update: shared home,

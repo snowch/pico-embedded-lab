@@ -1,0 +1,13 @@
+/* The shared hardware table reserves its second column for pin numbers.
+   Qualification has four text columns instead; keep them legible and
+   contain narrow-screen overflow inside a keyboard-scrollable region. */
+.coverage-table{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.coverage-table table{min-width:640px;table-layout:fixed}
+.coverage-table caption{text-align:left}
+.coverage-table th:nth-child(1){width:31%}
+.coverage-table th:nth-child(2){width:20%}
+.coverage-table th:nth-child(3){width:32%}
+.coverage-table th:nth-child(4){width:17%}
+.coverage-table th,.coverage-table td{overflow-wrap:normal;word-break:normal;vertical-align:top}
+.coverage-table td a{overflow-wrap:anywhere}
+.coverage-table:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

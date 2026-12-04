@@ -1,0 +1,1975 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "boot-first",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-first",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-first",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-first",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "boot-stack",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "c-return",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "c-return",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "c-return",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "c-return",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "sections-layout",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "sections-layout",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "sections-layout",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "sections-layout",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "memory-layout",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "memory-layout",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "memory-layout",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "memory-layout",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "uf2-transfer",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "abi-mixed",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-loop",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-memory",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "compare-memory",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "compare-memory",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "compare-memory",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "clock-reset",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "clock-reset",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "clock-reset",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "clock-reset",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "led-c",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pad-isolation",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "button-c",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "counter",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "traffic-state",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "timer-c",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "debounce-fixture",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "machine-timer-irq",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "machine-timer-irq",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "machine-timer-irq",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "machine-timer-irq",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "machine-ecall",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "machine-ecall",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "machine-ecall",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "machine-ecall",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-one-shot",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "adc-scale",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "photo-threshold",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "temperature-fixed",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-dimmer",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pwm-period",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "servo-counts",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-terminal",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "uart-terminal",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-terminal",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "uart-terminal",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "uart-parser",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-sensor",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-nack",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-display",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-display",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-display",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "i2c-display",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-read",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "spi-log",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "ring-buffer",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ring-buffer",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "ring-buffer",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ring-buffer",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "logger-checksum",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "logger-checksum",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "logger-checksum",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "logger-checksum",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "fram-log",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "fram-log",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "fram-log",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "fram-log",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-copy",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-copy",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-copy",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-copy",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-fill",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-fill",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-fill",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-fill",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-capture",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-capture",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "dma-capture",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "dma-capture",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-wave",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-wave",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-wave",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-wave",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-fifo",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-fifo",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-fifo",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-fifo",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-input",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-input",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-input",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-input",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-capture",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-capture",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "pio-capture",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "pio-capture",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-mailbox",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-mailbox",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-mailbox",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-mailbox",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-atomic",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-atomic",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-atomic",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-atomic",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-reduce",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-reduce",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "multicore-reduce",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "multicore-reduce",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "cooperative-ticks",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "deadline-budget",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "deadline-budget",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "deadline-budget",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "deadline-budget",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "runtime-state",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "fixed-point-filter",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "fixed-point-filter",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "fixed-point-filter",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "fixed-point-filter",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "mixed-kernel",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "audio-table",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "audio-table",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "audio-table",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "audio-table",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-checksum",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-stream",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-fix",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-utc",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "gnss-position",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-attention",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-attention",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-attention",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-attention",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-retry",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-retry",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-retry",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-retry",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-timeout",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-timeout",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "modem-timeout",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "modem-timeout",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-auth",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-auth",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-auth",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-auth",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-interruption",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-interruption",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "telemetry-interruption",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "telemetry-interruption",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-buffer",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-buffer",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-buffer",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-buffer",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-poll",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-poll",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-poll",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-poll",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-dma",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-dma",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "scope-dma",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "scope-dma",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "synth-pwm",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "synth-pwm",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "synth-pwm",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "synth-pwm",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-sensor",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-storage",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-location",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "station-location",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "station-location",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "station-location",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-features",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-features",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-features",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-features",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-quantized",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-quantized",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-quantized",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-quantized",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-classifier",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-classifier",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "ml-classifier",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "ml-classifier",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-add",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-loop",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-call",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-gpio",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-memory",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "arm-memory",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "arm-memory",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": "./this.program: warning: program.elf has a LOAD segment with RWX permissions\n"
+    },
+    {
+      "id": "arm-memory",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:baseline",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:led",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:input",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "target": "model",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "target": "physical",
+      "variant": "starter",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "target": "model",
+      "variant": "edited",
+      "diagnostics": ""
+    },
+    {
+      "id": "baseline:timer",
+      "target": "physical",
+      "variant": "edited",
+      "diagnostics": ""
+    }
+  ]
+}

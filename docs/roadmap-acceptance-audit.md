@@ -1,5 +1,7 @@
 # Roadmap acceptance reconciliation (#60)
 
+**Historical audit.** The original deployed reference, counts, earlier remaining-work statements and artifact snapshots below are preserved. The [final scoped software acceptance reconciliation](final-software-acceptance.md) supersedes this earlier status; see the [physical validation queue (NOT TESTED)](physical-validation-plan.md).
+
 **Reviewed deployed reference:** `32122bcbf8b85717381518d62186328558bf1ae0` ([run 47196480137](https://github.com/snowch/pico-embedded-lab/actions/runs/47196480137): test, native-firmware, Pages deployment successful). Sources reviewed against [epic #1](https://github.com/snowch/pico-embedded-lab/issues/1), [roadmap](roadmap.md), milestones #2–#10 and cross-cutting #16/#17/#24/#27/#28/#29. This is a preview software ledger, not acceptance of a complete physical course.
 
 **Status vocabulary:** **V** = verified within stated software scope; **I** = implemented but broader or separate qualification remains; **M** = missing or intentionally unimplemented, requires implementation/scope decision; **P** = physical-only pending actual board/device observations. Compound acceptance bullets may have several statuses. Do not turn V into whole-chip or physical qualification.

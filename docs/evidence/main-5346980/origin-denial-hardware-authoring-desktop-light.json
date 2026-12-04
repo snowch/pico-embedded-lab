@@ -1,0 +1,90 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "servedBeforeDenial": 241,
+  "servedAfterDenial": 0,
+  "optionalUpdatePaths": [
+    "/sw.js",
+    "/release-manifest.js"
+  ],
+  "blocked": [
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/pico-embedded-lab/sw.js",
+      "method": "GET",
+      "status": 503
+    }
+  ],
+  "requiredAssetAttempts": [],
+  "outsideOriginRequests": [],
+  "physicalBoardTested": false
+}

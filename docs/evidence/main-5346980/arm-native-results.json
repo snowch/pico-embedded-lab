@@ -1,0 +1,86 @@
+{
+  "assembler": "GNU assembler (2.44-3+23+b1) 2.44",
+  "physical": false,
+  "records": [
+    {
+      "id": "arm-add",
+      "case": "starter",
+      "actual": {
+        "result": 42,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-add",
+      "case": "challenge",
+      "actual": {
+        "result": 30,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-loop",
+      "case": "starter",
+      "actual": {
+        "result": 15,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-loop",
+      "case": "challenge",
+      "actual": {
+        "result": 10,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-call",
+      "case": "starter",
+      "actual": {
+        "result": 42,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-call",
+      "case": "challenge",
+      "actual": {
+        "result": 32,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-gpio",
+      "case": "starter",
+      "actual": {
+        "result": 33554432,
+        "led": true
+      }
+    },
+    {
+      "id": "arm-gpio",
+      "case": "challenge",
+      "actual": {
+        "result": 33554432,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-memory",
+      "case": "starter",
+      "actual": {
+        "result": 42,
+        "led": false
+      }
+    },
+    {
+      "id": "arm-memory",
+      "case": "challenge",
+      "actual": {
+        "result": 30,
+        "led": false
+      }
+    }
+  ]
+}

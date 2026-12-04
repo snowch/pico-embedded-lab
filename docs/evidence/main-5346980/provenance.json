@@ -1,0 +1,862 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "workflowRun": 47316004576,
+  "browserArtifact": 15830898754,
+  "nativeArtifact": 15831193535,
+  "archiveSha256": {
+    "browser": "af354a28fdc1624b302b7914cdf458433e157f90cbd4d8ab384609f7c0cbdc0d",
+    "native": "2120bf9a37e57a0f2343a4dc01cdbbe136f3ad316467079f76c8e866a580ee82"
+  },
+  "browserStats": {
+    "total": 156,
+    "expected": 129,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 27,
+    "ok": true
+  },
+  "offlineScope": "Verified release cache, Chromium context offline AND independent origin denial",
+  "physicalBoardTested": false,
+  "files": {
+    "analogue-interface-learner-journey-desktop-light.json": {
+      "sha256": "8e2fc196ff57a541d1fc06175a08840994bfec0e3de8924611998fa7c10d8bc1",
+      "bytes": 5657,
+      "records": 17,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "analogue-interface-learner-journey.json"
+      }
+    },
+    "origin-denial-analogue-interface-clarity-desktop-light.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "analogue-interface-learner-journey-desktop-dark.json": {
+      "sha256": "8e2fc196ff57a541d1fc06175a08840994bfec0e3de8924611998fa7c10d8bc1",
+      "bytes": 5657,
+      "records": 17,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "analogue-interface-learner-journey.json"
+      }
+    },
+    "origin-denial-analogue-interface-clarity-desktop-dark.json": {
+      "sha256": "db9688c9c820c6f46ed37025679352912cbb3f9b183ed8fbde356711cf86521e",
+      "bytes": 483,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "analogue-interface-learner-journey-phone-360-light.json": {
+      "sha256": "8e2fc196ff57a541d1fc06175a08840994bfec0e3de8924611998fa7c10d8bc1",
+      "bytes": 5657,
+      "records": 17,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "analogue-interface-learner-journey.json"
+      }
+    },
+    "origin-denial-analogue-interface-clarity-phone-360-light.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "analogue-interface-learner-journey-phone-390-dark.json": {
+      "sha256": "8e2fc196ff57a541d1fc06175a08840994bfec0e3de8924611998fa7c10d8bc1",
+      "bytes": 5657,
+      "records": 17,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "analogue-interface-learner-journey.json"
+      }
+    },
+    "origin-denial-analogue-interface-clarity-phone-390-dark.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "analogue-interface-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh Module 4\u20137 learner predicts, observes and edits all seventeen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "architecture-learner-journey-desktop-light.json": {
+      "sha256": "f2d9c3527b6fa414dac75f49ebfdf76e78d727fda40b296ae9d69fd576816eed",
+      "bytes": 5417,
+      "records": 12,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "architecture-learner-journey.json"
+      }
+    },
+    "origin-denial-architecture-clarity-desktop-light.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "architecture-learner-journey-desktop-dark.json": {
+      "sha256": "f2d9c3527b6fa414dac75f49ebfdf76e78d727fda40b296ae9d69fd576816eed",
+      "bytes": 5417,
+      "records": 12,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "architecture-learner-journey.json"
+      }
+    },
+    "origin-denial-architecture-clarity-desktop-dark.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "architecture-learner-journey-phone-360-light.json": {
+      "sha256": "f2d9c3527b6fa414dac75f49ebfdf76e78d727fda40b296ae9d69fd576816eed",
+      "bytes": 5417,
+      "records": 12,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "architecture-learner-journey.json"
+      }
+    },
+    "origin-denial-architecture-clarity-phone-360-light.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "architecture-learner-journey-phone-390-dark.json": {
+      "sha256": "f2d9c3527b6fa414dac75f49ebfdf76e78d727fda40b296ae9d69fd576816eed",
+      "bytes": 5417,
+      "records": 12,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "architecture-learner-journey.json"
+      }
+    },
+    "origin-denial-architecture-clarity-phone-390-dark.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "architecture-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh offline learner compares three RV32, five Thumb and four standalone assembly guides",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "communications-station-learner-journey-desktop-light.json": {
+      "sha256": "d008709ac7a8f4465c66fe61678fc7d842141d1d56f225d939ef1b877ea7d812",
+      "bytes": 5237,
+      "records": 14,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "communications-station-learner-journey.json"
+      }
+    },
+    "origin-denial-communications-station-clarity-desktop-light.json": {
+      "sha256": "59fe1006c9c8b9c6aa28b92abbec973f4805051d006e4074b8d4143292f6485a",
+      "bytes": 803,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "communications-station-learner-journey-desktop-dark.json": {
+      "sha256": "d008709ac7a8f4465c66fe61678fc7d842141d1d56f225d939ef1b877ea7d812",
+      "bytes": 5237,
+      "records": 14,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "communications-station-learner-journey.json"
+      }
+    },
+    "origin-denial-communications-station-clarity-desktop-dark.json": {
+      "sha256": "088a40d4783ee75244b6e0c947f2292afab9e81691b1b5ba5385890581adcd52",
+      "bytes": 643,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "communications-station-learner-journey-phone-360-light.json": {
+      "sha256": "d008709ac7a8f4465c66fe61678fc7d842141d1d56f225d939ef1b877ea7d812",
+      "bytes": 5237,
+      "records": 14,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "communications-station-learner-journey.json"
+      }
+    },
+    "origin-denial-communications-station-clarity-phone-360-light.json": {
+      "sha256": "088a40d4783ee75244b6e0c947f2292afab9e81691b1b5ba5385890581adcd52",
+      "bytes": 643,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "communications-station-learner-journey-phone-390-dark.json": {
+      "sha256": "d008709ac7a8f4465c66fe61678fc7d842141d1d56f225d939ef1b877ea7d812",
+      "bytes": 5237,
+      "records": 14,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "communications-station-learner-journey.json"
+      }
+    },
+    "origin-denial-communications-station-clarity-phone-390-dark.json": {
+      "sha256": "8a82752b1414b38f36aa2bb4fc4f5621197f661090ee578ef6b15eb6b1e4db2c",
+      "bytes": 563,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "communications-station-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh communication and station learner navigates and edits fourteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "origin-denied-requests.json": {
+      "sha256": "404b9fdc678ccde22672546e66b55b1205a3a473912c6179d7997b135483a2c1",
+      "bytes": 65,
+      "records": 2,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "compiler-worker-recovery.spec.js",
+        "project": "desktop-light",
+        "test": "missing offline compiler module fails honestly after one retry and repair restores actual execution",
+        "attachment": "origin-denied-requests.json"
+      }
+    },
+    "course-layout-audit.json": {
+      "sha256": "a03b76625cd8b35dba85de5dfe8d017c30c511235d67fa7b9425d6436cdfac73",
+      "bytes": 68775,
+      "records": 664,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "course-layout-audit.spec.js",
+        "project": "desktop-light",
+        "test": "all 664 course configurations retain focused layout and actionable challenge hints",
+        "attachment": "course-layout-audit.json"
+      }
+    },
+    "dma-pio-scope-learner-journey-desktop-light.json": {
+      "sha256": "ce62f8381d061773348022084feff90b192f789e4f7cd9be25418087ce58849b",
+      "bytes": 5334,
+      "records": 13,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "dma-pio-scope-learner-journey.json"
+      }
+    },
+    "origin-denial-dma-pio-scope-clarity-desktop-light.json": {
+      "sha256": "8a82752b1414b38f36aa2bb4fc4f5621197f661090ee578ef6b15eb6b1e4db2c",
+      "bytes": 563,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "dma-pio-scope-learner-journey-desktop-dark.json": {
+      "sha256": "ce62f8381d061773348022084feff90b192f789e4f7cd9be25418087ce58849b",
+      "bytes": 5334,
+      "records": 13,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "dma-pio-scope-learner-journey.json"
+      }
+    },
+    "origin-denial-dma-pio-scope-clarity-desktop-dark.json": {
+      "sha256": "db9688c9c820c6f46ed37025679352912cbb3f9b183ed8fbde356711cf86521e",
+      "bytes": 483,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "dma-pio-scope-learner-journey-phone-360-light.json": {
+      "sha256": "ce62f8381d061773348022084feff90b192f789e4f7cd9be25418087ce58849b",
+      "bytes": 5334,
+      "records": 13,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "dma-pio-scope-learner-journey.json"
+      }
+    },
+    "origin-denial-dma-pio-scope-clarity-phone-360-light.json": {
+      "sha256": "db9688c9c820c6f46ed37025679352912cbb3f9b183ed8fbde356711cf86521e",
+      "bytes": 483,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "dma-pio-scope-learner-journey-phone-390-dark.json": {
+      "sha256": "ce62f8381d061773348022084feff90b192f789e4f7cd9be25418087ce58849b",
+      "bytes": 5334,
+      "records": 13,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "dma-pio-scope-learner-journey.json"
+      }
+    },
+    "origin-denial-dma-pio-scope-clarity-phone-390-dark.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "dma-pio-scope-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "foundation-learner-journey-desktop-light.json": {
+      "sha256": "217534d4a8ba70c7b62c7b021152908ee8542b7b6b9ce04619b1739ed39a15be",
+      "bytes": 1087,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "foundation-learner-journey.json"
+      }
+    },
+    "origin-denial-foundation-clarity-desktop-light.json": {
+      "sha256": "bf7f9aec87c8bc049f7a2da01adc0ac89dffc489be87c0c59d155cd9b4d08052",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "foundation-learner-journey-desktop-dark.json": {
+      "sha256": "217534d4a8ba70c7b62c7b021152908ee8542b7b6b9ce04619b1739ed39a15be",
+      "bytes": 1087,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "foundation-learner-journey.json"
+      }
+    },
+    "origin-denial-foundation-clarity-desktop-dark.json": {
+      "sha256": "a67d1a8d2a5f6e171d3daaafbe25aa59cb65e153c1ad311168a711cb9a8b1336",
+      "bytes": 321,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "foundation-learner-journey-phone-360-light.json": {
+      "sha256": "217534d4a8ba70c7b62c7b021152908ee8542b7b6b9ce04619b1739ed39a15be",
+      "bytes": 1087,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "foundation-learner-journey.json"
+      }
+    },
+    "origin-denial-foundation-clarity-phone-360-light.json": {
+      "sha256": "bf7f9aec87c8bc049f7a2da01adc0ac89dffc489be87c0c59d155cd9b4d08052",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "foundation-learner-journey-phone-390-dark.json": {
+      "sha256": "217534d4a8ba70c7b62c7b021152908ee8542b7b6b9ce04619b1739ed39a15be",
+      "bytes": 1087,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "foundation-learner-journey.json"
+      }
+    },
+    "origin-denial-foundation-clarity-phone-390-dark.json": {
+      "sha256": "a67d1a8d2a5f6e171d3daaafbe25aa59cb65e153c1ad311168a711cb9a8b1336",
+      "bytes": 321,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "foundation-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh learner walks all eight foundations offline from annotated starter to real challenge evidence",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "gpio-event-learner-journey-desktop-light.json": {
+      "sha256": "4619dfb187f51cdde3f071e956df456464242e99985934ae716db493b0cf803f",
+      "bytes": 1419,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "gpio-event-learner-journey.json"
+      }
+    },
+    "origin-denial-gpio-event-clarity-desktop-light.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "gpio-event-learner-journey-desktop-dark.json": {
+      "sha256": "4619dfb187f51cdde3f071e956df456464242e99985934ae716db493b0cf803f",
+      "bytes": 1419,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "gpio-event-learner-journey.json"
+      }
+    },
+    "origin-denial-gpio-event-clarity-desktop-dark.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "gpio-event-learner-journey-phone-360-light.json": {
+      "sha256": "4619dfb187f51cdde3f071e956df456464242e99985934ae716db493b0cf803f",
+      "bytes": 1419,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "gpio-event-learner-journey.json"
+      }
+    },
+    "origin-denial-gpio-event-clarity-phone-360-light.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "gpio-event-learner-journey-phone-390-dark.json": {
+      "sha256": "4619dfb187f51cdde3f071e956df456464242e99985934ae716db493b0cf803f",
+      "bytes": 1419,
+      "records": 8,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "gpio-event-learner-journey.json"
+      }
+    },
+    "origin-denial-gpio-event-clarity-phone-390-dark.json": {
+      "sha256": "70893952e93f5bc30c261d546620d9d18b8772d2d2ed028b71a790afd8563d82",
+      "bytes": 403,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "gpio-event-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh Module 2/3 learner predicts, observes and edits all eight labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "wired-layout-desktop-light.json": {
+      "sha256": "5d9fcd7f71df1f27b2c971617f128dd0e9dd331bb2efe23a0997aec30528123b",
+      "bytes": 4707,
+      "records": 22,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "hardware-authoring.spec.js",
+        "project": "desktop-light",
+        "test": "all 22 wired screens expose legible keyboard-accessible diagrams and exact connection tables",
+        "attachment": "wired-layout.json"
+      }
+    },
+    "artifact-downloads.json": {
+      "sha256": "f4a24a99d9fb401cd5dea85a14c948ed3a3b3fde05dd50d5da4a23aae7865c85",
+      "bytes": 14323,
+      "records": 67,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "hardware-authoring.spec.js",
+        "project": "desktop-light",
+        "test": "real favicon and representative artifact downloads survive prefix and origin-denied offline reload",
+        "attachment": "artifact-downloads.json"
+      }
+    },
+    "origin-denial-hardware-authoring-desktop-light.json": {
+      "sha256": "9b8f08a26c8a0d960954c59f353050485f66cf289a0edc70036047d0bd325b87",
+      "bytes": 1793,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "hardware-authoring.spec.js",
+        "project": "desktop-light",
+        "test": "real favicon and representative artifact downloads survive prefix and origin-denied offline reload",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "wired-layout-desktop-dark.json": {
+      "sha256": "6715ddaea9e37eaa712931bbde027119c9783ce9baddc4b47dd8e16e8630ecb2",
+      "bytes": 4704,
+      "records": 22,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "hardware-authoring.spec.js",
+        "project": "desktop-dark",
+        "test": "all 22 wired screens expose legible keyboard-accessible diagrams and exact connection tables",
+        "attachment": "wired-layout.json"
+      }
+    },
+    "wired-layout-phone-360-light.json": {
+      "sha256": "45c6dcfa226f9670417f9a1f7ad2cb8c672497849f582d7ca762934577f161d1",
+      "bytes": 4645,
+      "records": 22,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "hardware-authoring.spec.js",
+        "project": "phone-360-light",
+        "test": "all 22 wired screens expose legible keyboard-accessible diagrams and exact connection tables",
+        "attachment": "wired-layout.json"
+      }
+    },
+    "wired-layout-phone-390-dark.json": {
+      "sha256": "a2944c6388573f2c751ebd071a4323283ab20ce6c13068fa7f72ae1280d4c26b",
+      "bytes": 4641,
+      "records": 22,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "hardware-authoring.spec.js",
+        "project": "phone-390-dark",
+        "test": "all 22 wired screens expose legible keyboard-accessible diagrams and exact connection tables",
+        "attachment": "wired-layout.json"
+      }
+    },
+    "offline-source-diagnostics.json": {
+      "sha256": "a039672ab220ecb5f75abbeae742b3e0730b02aae14aac60c6633720c1cafb33",
+      "bytes": 44857,
+      "records": 328,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "offline.spec.js",
+        "project": "desktop-light",
+        "test": "all canonical and baseline starter/challenge pairs build and execute offline with origin denied",
+        "attachment": "offline-source-diagnostics.json"
+      }
+    },
+    "offline-starter-challenge-matrix.json": {
+      "sha256": "57581b404d8816dfa34ee0ba71800c9a24583b4b253d36cd8693228bbadf7ead",
+      "bytes": 35807,
+      "records": 82,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "offline.spec.js",
+        "project": "desktop-light",
+        "test": "all canonical and baseline starter/challenge pairs build and execute offline with origin denied",
+        "attachment": "offline-starter-challenge-matrix.json"
+      }
+    },
+    "origin-denial-offline-desktop-light.json": {
+      "sha256": "d6cd0325cb89a6af05401c5b1d377479a6e5e43a3c107a7c56338dad622e202d",
+      "bytes": 321,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "offline.spec.js",
+        "project": "desktop-light",
+        "test": "all canonical and baseline starter/challenge pairs build and execute offline with origin denied",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "runtime-inference-learner-journey-desktop-light.json": {
+      "sha256": "60d94e21735f2fa0af083408a26fa2464843a544fd859cd04aeb5132106e9eaf",
+      "bytes": 3089,
+      "records": 10,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "runtime-inference-learner-journey.json"
+      }
+    },
+    "origin-denial-runtime-inference-clarity-desktop-light.json": {
+      "sha256": "d6cd0325cb89a6af05401c5b1d377479a6e5e43a3c107a7c56338dad622e202d",
+      "bytes": 321,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "desktop-light",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "runtime-inference-learner-journey-desktop-dark.json": {
+      "sha256": "60d94e21735f2fa0af083408a26fa2464843a544fd859cd04aeb5132106e9eaf",
+      "bytes": 3089,
+      "records": 10,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "runtime-inference-learner-journey.json"
+      }
+    },
+    "origin-denial-runtime-inference-clarity-desktop-dark.json": {
+      "sha256": "d6cd0325cb89a6af05401c5b1d377479a6e5e43a3c107a7c56338dad622e202d",
+      "bytes": 321,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "desktop-dark",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "runtime-inference-learner-journey-phone-360-light.json": {
+      "sha256": "60d94e21735f2fa0af083408a26fa2464843a544fd859cd04aeb5132106e9eaf",
+      "bytes": 3089,
+      "records": 10,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "runtime-inference-learner-journey.json"
+      }
+    },
+    "origin-denial-runtime-inference-clarity-phone-360-light.json": {
+      "sha256": "d6cd0325cb89a6af05401c5b1d377479a6e5e43a3c107a7c56338dad622e202d",
+      "bytes": 321,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "phone-360-light",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "runtime-inference-learner-journey-phone-390-dark.json": {
+      "sha256": "60d94e21735f2fa0af083408a26fa2464843a544fd859cd04aeb5132106e9eaf",
+      "bytes": 3089,
+      "records": 10,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "runtime-inference-learner-journey.json"
+      }
+    },
+    "origin-denial-runtime-inference-clarity-phone-390-dark.json": {
+      "sha256": "d6cd0325cb89a6af05401c5b1d377479a6e5e43a3c107a7c56338dad622e202d",
+      "bytes": 321,
+      "records": 0,
+      "source": {
+        "artifact": 15830898754,
+        "spec": "runtime-inference-clarity.spec.js",
+        "project": "phone-390-dark",
+        "test": "fresh runtime, DSP and TinyML learner navigates and edits ten labs offline",
+        "attachment": "origin-denial-evidence.json"
+      }
+    },
+    "arm-native-results.json": {
+      "sha256": "0cf7c1064360aad3ad8c2f83dc7c149e09cdd4319d7f849a33427797b40914d3",
+      "bytes": 1427,
+      "records": 10,
+      "source": {
+        "artifact": 15831193535,
+        "entry": "arm-native/arm-native-results.json"
+      }
+    },
+    "course-native-results.json": {
+      "sha256": "3567db5b32b10972615b557ea983fb7f13336f454e9c06f9b5a19e730db5b7cc",
+      "bytes": 127972,
+      "records": 179,
+      "source": {
+        "artifact": 15831193535,
+        "entry": "course-native/course-native-results.json"
+      }
+    },
+    "assembly-candidate-results.json": {
+      "sha256": "cf0a6be11beb8fad038b3ebca72eb8c5acb73ce4ff2aa29286cbe25acf1a8cab",
+      "bytes": 8399,
+      "records": 18,
+      "source": {
+        "artifact": 15831193535,
+        "entry": "physical-assembly/assembly-candidate-results.json"
+      }
+    },
+    "candidate-results.json": {
+      "sha256": "1674c67324ac644f0ead398f5d659a57301ceb279bc2b8ec9e87f29e88831cbd",
+      "bytes": 41024,
+      "records": 147,
+      "source": {
+        "artifact": 15831193535,
+        "entry": "physical-course/candidate-results.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "project": "phone-390-dark",
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "button-c",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 989
+    },
+    {
+      "id": "counter",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 825
+    },
+    {
+      "id": "traffic-state",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 703
+    },
+    {
+      "id": "adc-one-shot",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 790
+    },
+    {
+      "id": "adc-scale",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 747
+    },
+    {
+      "id": "photo-threshold",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 797
+    },
+    {
+      "id": "uart-terminal",
+      "geometry": {
+        "scroll": 370,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 853
+    },
+    {
+      "id": "i2c-sensor",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 869
+    },
+    {
+      "id": "i2c-nack",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 849
+    },
+    {
+      "id": "i2c-display",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 887
+    },
+    {
+      "id": "fram-log",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 828
+    },
+    {
+      "id": "spi-read",
+      "geometry": {
+        "scroll": 349,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 1081
+    },
+    {
+      "id": "spi-log",
+      "geometry": {
+        "scroll": 349,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 1094
+    },
+    {
+      "id": "pio-input",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 847
+    },
+    {
+      "id": "pio-capture",
+      "geometry": {
+        "scroll": 350,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 930
+    },
+    {
+      "id": "scope-buffer",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 1034
+    },
+    {
+      "id": "scope-poll",
+      "geometry": {
+        "scroll": 344,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 936
+    },
+    {
+      "id": "scope-dma",
+      "geometry": {
+        "scroll": 344,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 1028
+    },
+    {
+      "id": "station-sensor",
+      "geometry": {
+        "scroll": 378,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 955
+    },
+    {
+      "id": "station-storage",
+      "geometry": {
+        "scroll": 378,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 1158
+    },
+    {
+      "id": "station-location",
+      "geometry": {
+        "scroll": 378,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 1245
+    },
+    {
+      "id": "baseline:input",
+      "geometry": {
+        "scroll": 321,
+        "client": 321,
+        "width": 323,
+        "overflow": "auto",
+        "font": 12
+      },
+      "elapsedMs": 819
+    }
+  ]
+}

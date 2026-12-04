@@ -1,0 +1,481 @@
+{
+  "physicalBoardTested": false,
+  "release": {
+    "version": "c9af7640d9c63422bb4a1661",
+    "total": 15793688,
+    "assets": 153
+  },
+  "iconRecords": [
+    {
+      "route": "/",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    },
+    {
+      "route": "/course/?lab=button-c",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    },
+    {
+      "route": "/",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    },
+    {
+      "route": "/course/?lab=button-c",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    },
+    {
+      "route": "/assembly/?profile=input",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    },
+    {
+      "route": "/arm/?lab=arm-call",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    },
+    {
+      "route": "/firmware/",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    },
+    {
+      "route": "/coverage/",
+      "status": 200,
+      "type": "image/svg+xml",
+      "sha256": "1535fbfaad827d7934c05f8bfe78c3ff44cbc4b0b9909f6c14a99bf87be0c92f"
+    }
+  ],
+  "records": [
+    {
+      "route": "?lab=c-return",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 67072,
+      "sha256": "b9c4c40a24d67850db5eeb9e950e714a313589c47c57aec2dae649f776f37552"
+    },
+    {
+      "route": "?lab=c-return",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 69912,
+      "sha256": "54a8b8f640c5e981b1488e9ca876bc3f331bccc6d4127370ec332822c2f184a6"
+    },
+    {
+      "route": "?lab=c-return",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 663,
+      "sha256": "7a1e1d75ba85169d3864e072a85553196b900c72ce8a03dac0e86949e7a89678"
+    },
+    {
+      "route": "?lab=c-return",
+      "buildElapsedMs": 454
+    },
+    {
+      "route": "?lab=clock-reset",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 69120,
+      "sha256": "696c66d9c81e587ed3f8db636984ebde29db6f631179ca9c35e8a85d28024355"
+    },
+    {
+      "route": "?lab=clock-reset",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 71188,
+      "sha256": "dcdec98755a5348ec0801b9d9ef8a4caea2f44f16bd22cc01576f96041dd9d6d"
+    },
+    {
+      "route": "?lab=clock-reset",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 2719,
+      "sha256": "f200733fea491dc056fbad0705265546eb04f93756627e696ff8f46707289ed9"
+    },
+    {
+      "route": "?lab=clock-reset",
+      "buildElapsedMs": 482
+    },
+    {
+      "route": "?lab=machine-ecall",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 68096,
+      "sha256": "c18f3dfc45033a3c9fa2dbb9286076708e08e6cd39389ba87d6abfe3e526915a"
+    },
+    {
+      "route": "?lab=machine-ecall",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 70816,
+      "sha256": "5482c23454776cba49f7e41026dee46ae6e3360b1355b985650693a5dba5c7cf"
+    },
+    {
+      "route": "?lab=machine-ecall",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 1246,
+      "sha256": "9229c3f7d74303c0b4362579ba5cd33d81504fd87e3f973598f1c2031772264d"
+    },
+    {
+      "route": "?lab=machine-ecall",
+      "buildElapsedMs": 473
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 67584,
+      "sha256": "fa7c4554d58e805a8501cba3cacc0ebe6fb087e01962a9fe2aebcd40501d53cb"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 69924,
+      "sha256": "b7bf23e5672f3a335572c71cc42dfca32f8b15ae5c926b689b37caf586a5aba4"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 1001,
+      "sha256": "48ddd414b1f82e2b289ec2de2798e35abc357e5e146e9eac3a342bf8aca7f440"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "buildElapsedMs": 483
+    },
+    {
+      "route": "?lab=uart-terminal",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 69632,
+      "sha256": "1e53bc4b2a5a6ea64d64b15898192dafa135dc80c0c84a87b1ba0a48b94cc005"
+    },
+    {
+      "route": "?lab=uart-terminal",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 71984,
+      "sha256": "19fe6c7e75c4c09f7c4ad3825d5282ec3dd38bca17fcd2b0de276a880b14e34f"
+    },
+    {
+      "route": "?lab=uart-terminal",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 2132,
+      "sha256": "db6ddc06774685c2f23cd8f65764bc491f21bceab93c197eb469e947fd967170"
+    },
+    {
+      "route": "?lab=uart-terminal",
+      "buildElapsedMs": 464
+    },
+    {
+      "route": "?lab=i2c-display",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 70656,
+      "sha256": "651697954a6c23c87a353c61f3711781741ab3fa3e24c625389b9c855d834716"
+    },
+    {
+      "route": "?lab=i2c-display",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 72256,
+      "sha256": "1a6f12495128bf14d3198c99900e22051215e393f59a798d4a3de369136daa41"
+    },
+    {
+      "route": "?lab=i2c-display",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 2314,
+      "sha256": "c961c2fb8c568863c157e88fb07f2fde413d49271e36d80e159d5e2563ab1fc0"
+    },
+    {
+      "route": "?lab=i2c-display",
+      "buildElapsedMs": 487
+    },
+    {
+      "route": "?lab=fram-log",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 72192,
+      "sha256": "cdee49e1e6f2fd4998f8c7b5f066c6a309f3ba8ed4e3c7b03cc7b7f46b014971"
+    },
+    {
+      "route": "?lab=fram-log",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 73456,
+      "sha256": "1d14f93985822c4f9e839e66a8542d5e575dc5aac40f63946253c57109783e9c"
+    },
+    {
+      "route": "?lab=fram-log",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 2928,
+      "sha256": "11a0c17aaf7a9b063cdd84ffe1bc6de73e00afb15e524e99a3dad8613615846b"
+    },
+    {
+      "route": "?lab=fram-log",
+      "buildElapsedMs": 482
+    },
+    {
+      "route": "?lab=gnss-utc",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 72192,
+      "sha256": "62d336848a7f3f5d96bef7b0560b2680d436fc6685f0bb39d713ba96b97c84db"
+    },
+    {
+      "route": "?lab=gnss-utc",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 73260,
+      "sha256": "a36cb246307483a7b0f47f4e189c655af351e3e448f045326ba564857756edc6"
+    },
+    {
+      "route": "?lab=gnss-utc",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 3784,
+      "sha256": "21cc906574b7c9d4bd326ca6642102ac120cd0eacb68a9c8066f4d3958b04f10"
+    },
+    {
+      "route": "?lab=gnss-utc",
+      "buildElapsedMs": 464
+    },
+    {
+      "route": "?lab=multicore-mailbox",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 68608,
+      "sha256": "f671b467d6432145c1d08b474a6dba8e41692ef8defd40c1574ecbfd4dbab768"
+    },
+    {
+      "route": "?lab=multicore-mailbox",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 71596,
+      "sha256": "76ced221c4867f4efde7b793ff3db4249da6e7e5f28950fd129ef56362e7b31d"
+    },
+    {
+      "route": "?lab=multicore-mailbox",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 1624,
+      "sha256": "4536d47bcb3d6352e770a035da84075319b463ddd121882a5ed9cd0edf415c9c"
+    },
+    {
+      "route": "?lab=multicore-mailbox",
+      "buildElapsedMs": 452
+    },
+    {
+      "route": "?lab=pio-capture",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 71680,
+      "sha256": "835cc3d50c858e6fd9b87e7a679f49e1b08e5b41596eab30a7bda32ebe283ed7"
+    },
+    {
+      "route": "?lab=pio-capture",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 72636,
+      "sha256": "ac3b08ba082659f7d3bf4bf42f82aaf11f8c7368bb2de946ae4fa12e1e15883d"
+    },
+    {
+      "route": "?lab=pio-capture",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 3752,
+      "sha256": "d0a07f838689e6ed35555699ce5f991fb8c9f0b3ef9729c78baee3026436ac28"
+    },
+    {
+      "route": "?lab=pio-capture",
+      "buildElapsedMs": 482
+    },
+    {
+      "route": "?lab=scope-dma",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 71168,
+      "sha256": "d43fc7377c363d57be5c6674652a2ed02f8b1995bcfea572b331cd0c4547f93e"
+    },
+    {
+      "route": "?lab=scope-dma",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 72432,
+      "sha256": "2b82e6591133284bc3bc9ed037be894ebbb8e1da962d5015b09fec0dd2033c44"
+    },
+    {
+      "route": "?lab=scope-dma",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 4385,
+      "sha256": "e01da734eef52513f22b2e70f954e5276d0ac69db069b0f477b676b84a0dfc78"
+    },
+    {
+      "route": "?lab=scope-dma",
+      "buildElapsedMs": 502
+    },
+    {
+      "route": "?lab=station-location",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 82432,
+      "sha256": "435a512fadafda3f78e5d52b44fa5fd1b3bb96ef70259930fc716471e660b96d"
+    },
+    {
+      "route": "?lab=station-location",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 80568,
+      "sha256": "5c965c9ef984340d99fda799e5fdd18b089e1b48fb6885aa9a29958581973dbd"
+    },
+    {
+      "route": "?lab=station-location",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 8744,
+      "sha256": "5f6f47934ed2b919d6c5f4ae02aa41f2f558200aef45cd6ce6575ec260b05665"
+    },
+    {
+      "route": "?lab=station-location",
+      "buildElapsedMs": 510
+    },
+    {
+      "route": "?lab=arm-call",
+      "artifact": "physical-uf2",
+      "filename": "pico2-arm-candidate.uf2",
+      "bytes": 46080,
+      "sha256": "8215a1e3227b783bddbb0fa56defa0e7a4ceba4084b37efc6a3ac17fd14cc88f"
+    },
+    {
+      "route": "?lab=arm-call",
+      "artifact": "physical-elf",
+      "filename": "pico2-arm-candidate.elf",
+      "bytes": 60908,
+      "sha256": "6755fe199d2231b3cb017ad04533e1b99a5eeae6b7275c84c7d0801b83730396"
+    },
+    {
+      "route": "?lab=arm-call",
+      "artifact": "physical-source",
+      "filename": "program.S",
+      "bytes": 1072,
+      "sha256": "00847ebc9da135c06eaeefeb41f739ed9ad27cd5b15ce4ca714b71708bcf2c38"
+    },
+    {
+      "route": "?lab=arm-call",
+      "buildElapsedMs": 445
+    },
+    {
+      "route": "?profile=input",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 65536,
+      "sha256": "025b187e30bc4495665bdb0e67a51b2cb6440f3caf6ad0f152beb1ac270da778"
+    },
+    {
+      "route": "?profile=input",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 69064,
+      "sha256": "94643374b535244862d6c5e44323d98d7159b00d035d2f4bec716981703d9a60"
+    },
+    {
+      "route": "?profile=input",
+      "artifact": "physical-source",
+      "filename": "program.S",
+      "bytes": 1068,
+      "sha256": "bf29dbbc006629ee33bd10499bfab24f001b70d6bc4bbe35a7855bdc5249166a"
+    },
+    {
+      "route": "?profile=input",
+      "buildElapsedMs": 475
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "object",
+      "filename": "program.o",
+      "bytes": 824,
+      "sha256": "2c9d1bdeb58e57469f866f899eb103d5e400cbac269a02047bbd5a344cc102c4"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "elf",
+      "filename": "model.elf",
+      "bytes": 5060,
+      "sha256": "788aa369bc2040c503d5f261457163afc24f003a4446944feef458c6fe977282"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "source-download",
+      "filename": "program.c",
+      "bytes": 360,
+      "sha256": "719340ecbe6ae8689e36a4c2e10fa694f1e5d1415a5c92d66c805d679bc88c8e"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 67584,
+      "sha256": "fa7c4554d58e805a8501cba3cacc0ebe6fb087e01962a9fe2aebcd40501d53cb"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 69924,
+      "sha256": "b7bf23e5672f3a335572c71cc42dfca32f8b15ae5c926b689b37caf586a5aba4"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 1001,
+      "sha256": "48ddd414b1f82e2b289ec2de2798e35abc357e5e146e9eac3a342bf8aca7f440"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "buildElapsedMs": 416
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-uf2",
+      "filename": "pico2-candidate.uf2",
+      "bytes": 67584,
+      "sha256": "9d08e2925342a914cadcb25f4dbfa0165a50c559d7988638f92cdba1e0082fe9"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-elf",
+      "filename": "pico2-candidate.elf",
+      "bytes": 69924,
+      "sha256": "180e1e1c7688493337e91f41640971cd835cd44fa26ee48f549146b03a6e0e84"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "artifact": "physical-source",
+      "filename": "physical.c",
+      "bytes": 1001,
+      "sha256": "451d20957edc14fbbb6efe87f1eadff7b8966f4ac3b71029707706c481dda231"
+    },
+    {
+      "route": "?lab=adc-one-shot",
+      "buildElapsedMs": 421
+    }
+  ]
+}

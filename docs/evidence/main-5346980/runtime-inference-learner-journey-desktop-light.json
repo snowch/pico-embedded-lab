@@ -1,0 +1,155 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "cooperative-ticks",
+      "observed": {
+        "Returned encoded dispatch count": [
+          "64",
+          "63"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "deadline-budget",
+      "observed": {
+        "Synthetic duration words in SRAM": [
+          "[2,6,3,5]",
+          "[2,6,3,5]"
+        ],
+        "Missed-deadline count": [
+          "2",
+          "1"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "runtime-state",
+      "observed": {
+        "Completed record cycles": [
+          "3",
+          "2"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "fixed-point-filter",
+      "observed": {
+        "Actual source words": [
+          "[8,12,16,20]",
+          "[8,12,16,24]"
+        ],
+        "Returned integer mean": [
+          "14",
+          "15"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "mixed-kernel",
+      "observed": {
+        "Computed equality flag": [
+          "True (1)",
+          "False (0)"
+        ],
+        "Returned flag": [
+          "1",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "audio-table",
+      "observed": {
+        "Actual signed table": [
+          "[0,3,6,3,0,-3,-6,-3]",
+          "[0,3,6,3,0,-3,-6,-3]"
+        ],
+        "Returned qualifying count": [
+          "3",
+          "5"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "synth-pwm",
+      "observed": {
+        "Actual amplitude table": [
+          "[8,12,15,12,8,4,0,4]",
+          "[8,12,15,12,8,4,0,12]"
+        ],
+        "Final compare B (counts)": [
+          "4",
+          "12"
+        ],
+        "Programmed duty": [
+          "25%",
+          "75%"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-features",
+      "observed": {
+        "Actual signed samples": [
+          "[-4,2,-6,8]",
+          "[-4,2,-6,12]"
+        ],
+        "Returned mean absolute amplitude": [
+          "5",
+          "6"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-quantized",
+      "observed": {
+        "Actual input words": [
+          "[3,5,2]",
+          "[3,5,2]"
+        ],
+        "Actual signed weights": [
+          "[2,-1,4]",
+          "[2,-1,2]"
+        ],
+        "Returned accumulator": [
+          "10",
+          "6"
+        ],
+        "negativeScoreTrial": {
+          "weights": "[2,-5,4]",
+          "score": "-10"
+        }
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "ml-classifier",
+      "observed": {
+        "Actual input words": [
+          "[3,5,2]",
+          "[3,5,2]"
+        ],
+        "Actual signed weights": [
+          "[2,-1,4]",
+          "[2,-1,4]"
+        ],
+        "Returned class flag": [
+          "1",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    }
+  ]
+}

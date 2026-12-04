@@ -1,0 +1,260 @@
+{
+  "commit": "53469808e3814c55db865b93b4e224b8e92219e0",
+  "originDenied": true,
+  "physicalBoardTested": false,
+  "records": [
+    {
+      "id": "gnss-checksum",
+      "observed": {
+        "RX bytes remaining": [
+          "0",
+          "0"
+        ],
+        "Returned frame count": [
+          "1",
+          "2"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-frame-boundary",
+      "observed": {
+        "RX bytes remaining": [
+          "0",
+          "0"
+        ],
+        "Returned count or check": [
+          "1",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-stream",
+      "observed": {
+        "Complete frames returned": [
+          "1",
+          "0"
+        ],
+        "RX bytes remaining": [
+          "0",
+          "38"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-fix",
+      "observed": {
+        "Selected fix-status count": [
+          "2",
+          "1"
+        ],
+        "RX bytes remaining": [
+          "0",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-utc",
+      "observed": {
+        "Returned time (starter s; challenge min)": [
+          "43200",
+          "720"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "gnss-position",
+      "observed": {
+        "Returned coordinate quantity (see source units)": [
+          "48117",
+          "7038"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-attention",
+      "observed": {
+        "Observed modem commands": [
+          "[\"AT\"]",
+          "[\"AT+UNKNOWN\"]"
+        ],
+        "Returned OK flag": [
+          "1",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-retry",
+      "observed": {
+        "Observed command log": [
+          "[\"AT+CREG?\",\"AT+CREG?\"]",
+          "[\"AT+CREG?\"]"
+        ],
+        "Simulated registration": [
+          "Registered",
+          "Not registered"
+        ],
+        "Returned successful attempt or zero": [
+          "2",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "modem-timeout",
+      "observed": {
+        "Observed command log": [
+          "[\"AT\",\"AT\"]",
+          "[\"AT\"]"
+        ],
+        "Returned successful attempt or zero": [
+          "2",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "telemetry-auth",
+      "observed": {
+        "Observed command log": [
+          "[\"AT+CREG?\",\"AT+AUTH=LAB\",\"AT+SEND=42\"]",
+          "[\"AT+CREG?\",\"AT+AUTH=BAD\",\"AT+SEND=42\"]"
+        ],
+        "Accepted practice records": [
+          "[42]",
+          "[]"
+        ],
+        "Returned ACK flag": [
+          "1",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "telemetry-interruption",
+      "observed": {
+        "Accepted practice records": [
+          "[]",
+          "[]"
+        ],
+        "Returned record or pending flag": [
+          "42",
+          "1"
+        ],
+        "Simulated registration": [
+          "Not registered",
+          "Not registered"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-sensor",
+      "observed": {
+        "alternateInput": {
+          "raw": "1000",
+          "category": "\"L\""
+        },
+        "ADC conversion code": [
+          "2500",
+          "2500"
+        ],
+        "UART TX category": [
+          "\"H\"",
+          "\"L\""
+        ],
+        "Returned raw count": [
+          "2500",
+          "2500"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-storage",
+      "observed": {
+        "ADC conversion code": [
+          "2080",
+          "2080"
+        ],
+        "Completed SPI transactions": [
+          "2",
+          "2"
+        ],
+        "Readback value": [
+          "130",
+          "65"
+        ]
+      },
+      "physicalBoardTested": false
+    },
+    {
+      "id": "station-location",
+      "observed": {
+        "alternateInput": {
+          "adc": 1000,
+          "record": 6243200,
+          "pending": 0
+        },
+        "storageMismatch": {
+          "pending": 1,
+          "accepted": []
+        },
+        "invalidFix": {
+          "pending": 1,
+          "spiTransactions": 0
+        },
+        "ADC conversion code": [
+          "2080",
+          "2080"
+        ],
+        "Stored UTC seconds": [
+          "43200",
+          "43200"
+        ],
+        "SPI readback record": [
+          "13043200",
+          "13043200"
+        ],
+        "Completed SPI transactions": [
+          "8",
+          "8"
+        ],
+        "Pending flag": [
+          "0",
+          "1"
+        ],
+        "SEND attempts": [
+          "2",
+          "1"
+        ],
+        "Final station status": [
+          "Acknowledged (4)",
+          "Attempts exhausted (3)"
+        ],
+        "Accepted practice records": [
+          "[13043200]",
+          "[]"
+        ],
+        "Returned ACK flag": [
+          "1",
+          "0"
+        ]
+      },
+      "physicalBoardTested": false
+    }
+  ]
+}

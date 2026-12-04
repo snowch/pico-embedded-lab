@@ -127,8 +127,16 @@ originTest('all canonical and baseline starter/challenge pairs build and execute
     if(l.id==='timer')expect(Number(challenge.interval)).toBeGreaterThan(Number(starter.interval));else expect(challenge.led).not.toBe(starter.led);
     records.push({id:'baseline:'+l.id,architecture:'RV32',starter,challenge,uf2,uf2Edit,physicalBoardTested:false});
   });
-  await page.goto(originGate.url('/coverage/'));await expect(page.locator('#summary')).toContainText((lessons.length+armLessons.length)+' SDK-linked physical candidate profiles');
+  await page.goto(originGate.url('/coverage/'));
+  const total=lessons.length+armLessons.length+rvCases.length;
+  await expect(page.locator('#summary')).toContainText(total+' of '+total+' SDK-linked physical candidate profiles, zero connected-board passes.');
+  await expect(page.locator('#rows tr')).toHaveCount(lessons.length+armLessons.length);
   await expect(page.locator('#baseline-rows tr')).toHaveCount(rvCases.length);
+  const actual=await page.locator('#rows tr, #baseline-rows tr').evaluateAll(rows=>rows.map(row=>({href:row.querySelector('a').getAttribute('href'),candidate:row.cells[2].textContent,board:row.cells[3].textContent})));
+  expect(actual.map(x=>x.href)).toEqual([...lessons.map(l=>'../course/?lab='+l.id),...armLessons.map(l=>'../arm/?lab='+l.id),...rvCases.map(l=>'../assembly/?profile='+l.id)]);
+  expect(new Set(actual.map(x=>x.href)).size).toBe(total);
+  expect(actual.every(x=>x.candidate.startsWith('SDK-linked candidate')&&x.board==='Not tested')).toBe(true);
+  await info.attach('coverage-inventory.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records:actual},null,2),contentType:'application/json'});
   expect(records).toHaveLength(lessons.length+armLessons.length+rvCases.length);
   expect(diagnosticsRecords).toHaveLength(records.length*4);
   await info.attach('offline-source-diagnostics.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records:diagnosticsRecords},null,2),contentType:'application/json'});
