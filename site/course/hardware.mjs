@@ -82,6 +82,13 @@ export function hardwareFor(l){
       note='SDK initializes real UART0 at 115200 8N1. Each transmit is read back through the physical jumper with bounded polling; USB serial prints captured RX, not the virtual TX fixture.';
       physicalExpected=id==='uart-terminal'?'Expected only: actual UART RX Pico (edit: Lab); return count 4 or 3. If loopback fails, USB reports an error.':'Expected only: actual ADC input determines H or L on the UART wire, captured by the loopback. USB reports actual raw count and RX category.';
       setup+='Check the TX-to-RX jumper; the USB serial output includes UART RX and a loopback error message if applicable. ';
+    }else if(id==='fram-log'){
+      parts.push('1 × dedicated Adafruit product 1895 Rev B MB85RC256V 32 KiB I²C FRAM breakout','Breadboard, installed headers and short jumpers');
+      wiring.push(['I2C0 SDA / GPIO4','6','FRAM SDA'],['I2C0 SCL / GPIO5','7','FRAM SCL'],['3V3(OUT)','36','FRAM VCC'],['GND','8','FRAM GND, A0, A1, A2 and WP']);
+      diagram='GP4/pin 6 SDA ── FRAM SDA\nGP5/pin 7 SCL ── FRAM SCL\n3V3(OUT)/pin 36 ── FRAM VCC\nGND/pin 8 ── FRAM GND, A0, A1, A2, WP\nBreakout 10 kΩ pull-ups to 3.3 V.';
+      setup+='Use a dedicated blank product 1895 breakout, no other I²C devices. Ground address and write-protect pins; verify 3.3 V polarity. This lab overwrites only external FRAM bytes 0–9: do not use a device containing needed data. Inspect USB serial result; to check retention separately, build a read-only variant by changing mode=1 to mode=0, transfer it, disconnect and reconnect USB with the same FRAM. Record actual observations, not expected results. ';
+      note='The physical SDK uses actual I2C0 100 kHz, two address bytes, repeated START, bounded transactions and controller deinit/init. The FRAM is nonvolatile by component design; the model only retains bytes across controller reset, not across fresh browser runs. No Pico flash erase, full-chip reset, physical retention or power-failure guarantee.';
+      physicalExpected='Expected only: result 0x00000063 (99), or 0x0000002a (42) when the newer marker is omitted; 0x0000ffff transfer failure, 0x0000fffe no valid record. Read-only variant should report the previously committed sample on the same device. Physical power-cycle observation pending.';
     }else if(id==='i2c-display'){
       parts.push('1 × Adafruit product 326 0.96-inch 128×64 SSD1306 STEMMA QT revision (I²C default)','1 × short labelled STEMMA QT-to-header cable and suitable installed Pico 2 headers');
       wiring.push(['I2C0 SDA / GPIO4','6','OLED STEMMA QT SDA'],['I2C0 SCL / GPIO5','7','OLED STEMMA QT SCL'],['3V3(OUT)','36','OLED STEMMA QT V+ (VIN)'],['GND','8','OLED STEMMA QT GND']);

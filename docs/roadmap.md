@@ -14,7 +14,7 @@ Learners should be able to:
 
 Recommended preparation: basic programming experience in C or another language. The RISC-V Assembly Lab introductory modules are recommended, not required, for new assembly learners; all Pico labs provide self-contained local bridging explanations. Optional deep links teach instructions, registers, stack and ABI, while Pico focuses on embedded boot, firmware and peripherals.
 
-## Curriculum (75 canonical labs in the current preview; expand by learning objective rather than quota)
+## Curriculum (76 canonical labs in the current preview; expand by learning objective rather than quota)
 
 | Module | Projects | Language emphasis |
 |---|---|---|
@@ -25,7 +25,7 @@ Recommended preparation: basic programming experience in C or another language. 
 | 4. Analogue inputs | Thermometer, light meter | C, fixed-point comparison |
 | 5. Output | Dimming, servo, audio tone | C and register-level assembly |
 | 6. Wired buses | UART terminal, I²C sensor/OLED, SPI display | C, selected assembly |
-| 7. Memory and storage | Ring buffer and environmental logger | C, layouts, flash |
+| 7. Memory and storage | Ring buffer, checksum and external FRAM record recovery | C, layouts, bounded storage semantics; physical retention pending |
 | 8. DMA | Waveform capture and streaming | C, CPU overhead comparison |
 | 9. PIO | Addressable LEDs, logic analyser | C host plus PIO assembly |
 | 10. Multicore | Producer/consumer and signal processing | C, targeted atomics |

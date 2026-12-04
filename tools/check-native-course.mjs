@@ -11,6 +11,7 @@ import {BoardMachine} from '../site/board-machine.mjs';
 import {captureCases,capturePattern} from '../tests/capture-cases.mjs';
 import {digitalFromWords} from '../site/course/digital-capture.mjs';
 import {displayCases,expectedFrame} from '../tests/display-cases.mjs';
+import {persistenceCases} from '../tests/persistence-cases.mjs';
 import {stationCases} from '../tests/station-cases.mjs';
 import {lessons,observe,matches} from '../site/course/lessons.mjs';
 const native=resolve(process.env.PICO_NATIVE_TOOLS??'.native-tools');
@@ -35,6 +36,7 @@ for(const l of lessons){
   if(l.id==='station-location')for(const c of stationCases)cases.push([c.name,c.sourceEdit?l.source.replace(...c.sourceEdit):l.source,c.expected,undefined,c.fixture,c.telemetry]);
   if(l.id==='i2c-display')for(const c of displayCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture,undefined,c.width??0,c.byte??255]);
   if(l.id==='pio-capture')for(const c of captureCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,c.pioEdit?l.pio.replace(...c.pioEdit):l.pio,c.fixture??l.fixture,undefined,undefined,undefined,c.bits]);
+  if(l.id==='fram-log')for(const c of persistenceCases.slice(2))cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture]);
   for(const [name,source,expect,pio,fixture,telemetry,displayWidth,displayByte,captureBits] of cases){
     let header='';
     if(pio){
@@ -56,6 +58,12 @@ for(const l of lessons){
     m.setInput(3,l.inputLevel??false);m.bus.devices.configure(fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));
+    if(l.id==='fram-log'){
+      const c=persistenceCases.find(c=>c.name===name);
+      const bytes=[...m.bus.devices.fram.bytes.slice(0,10)];
+      if(m.pc!==m.holdAddress||JSON.stringify(bytes)!==JSON.stringify(c.bytes)||!m.bus.devices.fram.bytes.slice(10).every(b=>b===255))throw Error(l.id+' '+name+' native FRAM mismatch');
+      records.push({id:l.id,case:name,actual,framBytes:bytes});continue;
+    }
     if(l.id==='pio-capture'){
       const expected=captureBits??capturePattern(name==='starter'?4:2),actualCapture=digitalFromWords(m.readInspectedWords());
       if(m.pc!==m.holdAddress||!actualCapture||JSON.stringify(actualCapture.samples)!==JSON.stringify(expected))throw Error(l.id+' '+name+' native capture/return mismatch');

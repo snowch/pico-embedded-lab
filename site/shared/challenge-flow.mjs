@@ -35,6 +35,7 @@ const prompts={
   'spi-read':['In the read command sequence, send address 2 instead of address 0; leave command byte 3 unchanged.','Compare Returned byte (decimal and hex) and Completed SPI transactions.'],
   'spi-log':['Change the data byte written in the SPI exchange from 42 to 99; leave the subsequent read unchanged.','Compare Readback byte and Completed SPI transactions. Why is a separate read useful?'],
   'ring-buffer':['Stop after five writes instead of six by changing the inclusive loop bound.','Predict the four Actual SRAM slots after wrapping and the Returned encoded value (ten times slot 0 plus slot 1).'],
+  'fram-log':['Change commitNew=1 to commitNew=0; the new slot is written but not committed.','Compare FRAM bytes written, FRAM bytes read and Recovered sample or status.'],
   'logger-checksum':['In the record initializer, change data byte 10 to 11; do not update the checksum.','Predict Checksum comparison and Returned flag.'],
   'dma-copy':['Pass 3 instead of 4 as the word count to copy.','Compare Source words, Destination words, DMA transfers and Returned sum. What happens to the unused last destination?'],
   'dma-fill':['Change the initialized fill sample from 9 to 13.','Compare Actual destination words, DMA transfers and Returned endpoint sum.'],

@@ -21,9 +21,10 @@ const cases={
   'spi-read':{'Completed SPI transactions':['1','1'],'Returned byte':['18','86']},
   'spi-log':{'Completed SPI transactions':['2','2'],'Readback byte':['42','99']},
   'ring-buffer':{'Actual SRAM slots':['[5,6,3,4]','[5,2,3,4]'],'Returned encoded value':['56','52']},
-  'logger-checksum':{'Checksum comparison':['True (1)','False (0)'],'Returned flag':['1','0']}
+  'logger-checksum':{'Checksum comparison':['True (1)','False (0)'],'Returned flag':['1','0']},
+  'fram-log':{'FRAM bytes written':['12','11'],'FRAM bytes read':['10','10'],'Actual slot 0 bytes':['[1,1,42,44,165]','[1,1,42,44,165]'],'Actual slot 1 bytes':['[1,2,99,102,165]','[1,2,99,102,0]'],'Recovered sample or status':['99','42']}
 };
-test('fresh Module 4–7 learner predicts, observes and edits all sixteen labs offline',async({page,context,originGate},info)=>{
+test('fresh Module 4–7 learner predicts, observes and edits all seventeen labs offline',async({page,context,originGate},info)=>{
   test.setTimeout(300000);
   const remote=[];
   page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))remote.push(r.url());});
@@ -69,6 +70,15 @@ test('fresh Module 4–7 learner predicts, observes and edits all sixteen labs o
       await expect(page.locator('[data-display-pixels]')).toHaveAttribute('d','');
       await page.getByRole('button',{name:'Restore starter'}).click();await expect.poll(()=>editorValue(page)).toBe(l.source);
     }
+    if(id==='fram-log'){
+      const editor=page.getByRole('textbox',{name:'Editable C program',exact:true});
+      for(const [bad,result] of [[l.source.replace('mode=1','mode=0'),'65534'],[l.source.replace('r[3]=checksum(r);','r[3]=checksum(r)+1;'),'65534']]){
+        await editor.focus();await editor.press('Control+a');await page.keyboard.insertText(bad);
+        await expect.poll(()=>editorValue(page)).toBe(bad);
+        await build.click();await expect(metric('Recovered sample or status')).toHaveText(result);
+      }
+      await page.getByRole('button',{name:'Restore starter'}).click();await expect.poll(()=>editorValue(page)).toBe(l.source);
+    }
     await build.click();for(const [label,values] of Object.entries(fields))await expect(metric(label)).toHaveText(values[0]);
     if(id==='i2c-display'){
       await expect(page.locator('[data-display-pixels]')).toHaveAttribute('d',pathFor(32));
@@ -80,7 +90,7 @@ test('fresh Module 4–7 learner predicts, observes and edits all sixteen labs o
     const challenge=page.locator('#challenge');await challenge.getByText('Show exact edit hint').click();
     const [from,to]=await challenge.locator('code').allTextContents();expect([from,to]).toEqual([l.challenge.from,l.challenge.to]);
     await challenge.getByRole('button',{name:'Go to Editable C program'}).click();await expect(editor).toBeFocused();
-    if(id==='i2c-display'){
+    if(id==='i2c-display'||id==='fram-log'){
       for(const _ of from)await editor.press('Shift+ArrowRight');await page.keyboard.insertText(to);
       await expect.poll(()=>editorValue(page)).toBe(original.replace(from,to));
     }else await editor.fill(original.replace(from,to));
@@ -101,7 +111,7 @@ test('fresh Module 4–7 learner predicts, observes and edits all sixteen labs o
     await expect(page.locator('#physical-uf2')).toHaveAttribute('href',/^blob:/);
     records.push({id,fields,physicalBoardTested:false});
   });
-  expect(records).toHaveLength(16);expect(remote).toEqual([]);
+  expect(records).toHaveLength(17);expect(remote).toEqual([]);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
   await info.attach('analogue-interface-learner-journey.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',originDenied:true,physicalBoardTested:false,records},null,2),contentType:'application/json'});
   await context.setOffline(false);

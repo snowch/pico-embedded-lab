@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {analogueInterfaceNotes} from '../site/course/analogue-interface-notes.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 import {referenceFor} from '../site/course/reference-design.mjs';
-test('all sixteen Module 4–7 original starter guides pair exact source with named predictions',()=>{
+test('all seventeen Module 4–7 original starter guides pair exact source with named predictions',()=>{
   assert.deepEqual(Object.keys(analogueInterfaceNotes),lessons.filter(l=>[4,5,6,7].includes(l.module)).map(l=>l.id));
   for(const [id,guide] of Object.entries(analogueInterfaceNotes)){
     const l=lessons.find(x=>x.id===id),design=referenceFor(id);

@@ -1,8 +1,9 @@
 // Physical-target adapters replace only the virtual controller setup helpers.
 // They issue actual SDK-backed transfers on pins, not host-side device replay.
+import {framSetup} from './lessons/persistence.mjs';
 import {concurrencyProfiles} from './physical-concurrency.mjs';
 import {uartSetup,i2cSetup,spiSetup,oledSetup} from './lessons/peripherals.mjs';
-export const serialProfiles=new Set(['uart-terminal','i2c-sensor','i2c-nack','i2c-display','spi-read','spi-log','station-sensor','station-storage','station-location']);
+export const serialProfiles=new Set(['uart-terminal','i2c-sensor','i2c-nack','i2c-display','fram-log','spi-read','spi-log','station-sensor','station-storage','station-location']);
 export const hasPhysicalAdc=id=>id==='station-sensor'||id==='station-storage'||id==='station-location';
 export const requiresExtendedRuntime=id=>serialProfiles.has(id)||concurrencyProfiles.has(id);
 const uartIds=new Set(['uart-terminal','station-sensor']);
@@ -100,6 +101,35 @@ static unsigned oled_write(const unsigned char *data,unsigned n){
     return i2c_write_timeout_per_char_us(&i2c0_inst,oled_address,data,n,0,20000)==(int)n;
 }
 `;
+const framPhysical=`/* Dedicated Adafruit #1895 MB85RC256V, I2C0 100 kHz. */
+struct i2c_inst;
+extern struct i2c_inst i2c0_inst;
+extern unsigned i2c_init(struct i2c_inst *,unsigned);
+extern void i2c_deinit(struct i2c_inst *);
+extern int i2c_write_timeout_per_char_us(struct i2c_inst *,unsigned char,const unsigned char *,unsigned,_Bool,unsigned);
+extern int i2c_read_timeout_per_char_us(struct i2c_inst *,unsigned char,unsigned char *,unsigned,_Bool,unsigned);
+extern void gpio_set_function(unsigned,unsigned);
+static unsigned initialized;
+static void fram_init(void){
+    if(initialized)i2c_deinit(&i2c0_inst);
+    i2c_init(&i2c0_inst,100000);
+    gpio_set_function(4,3);gpio_set_function(5,3);
+    initialized=1;
+}
+static unsigned fram_write(unsigned a,const unsigned char *data,unsigned n){
+    unsigned char buf[7];unsigned i;
+    if(!n||n>5||a>10-n)return 0;
+    buf[0]=a>>8;buf[1]=a;
+    for(i=0;i<n;i++)buf[i+2]=data[i];
+    return i2c_write_timeout_per_char_us(&i2c0_inst,0x50,buf,n+2,0,20000)==(int)n+2;
+}
+static unsigned fram_read(unsigned a,unsigned char *data,unsigned n){
+    unsigned char ptr[2]={a>>8,a};
+    if(!n||n>5||a>10-n)return 0;
+    if(i2c_write_timeout_per_char_us(&i2c0_inst,0x50,ptr,2,1,20000)!=2)return 0;
+    return i2c_read_timeout_per_char_us(&i2c0_inst,0x50,data,n,0,20000)==(int)n;
+}
+`;
 function spiPhysical(seed){return `/* Physical Microchip 23K256 SRAM, 3.3 V, SPI0 mode 0 at nominal 1 MHz.
  * Unlike the simplified virtual device, each command uses a 16-bit address. */
 #define REG(a) (*(volatile unsigned *)(a))
@@ -130,6 +160,10 @@ export function physicalSerialBody(id,source){
   if(uartIds.has(id)){
     if(!source.startsWith(uartSetup))throw Error('Physical UART requires the unmodified starter support helper; edit the learner body below it.');
     return uartPhysical+source.slice(uartSetup.length).replace(/\buart_init\b/g,'lab_uart_init');
+  }
+  if(id==='fram-log'){
+    if(!source.startsWith(framSetup))throw Error('Physical FRAM requires the unmodified starter support helper; edit the learner body below it.');
+    return framPhysical+source.slice(framSetup.length);
   }
   if(id==='i2c-display'){
     if(!source.startsWith(oledSetup))throw Error('Physical OLED requires the unmodified starter support helper; edit the learner body below it.');

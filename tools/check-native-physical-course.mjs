@@ -19,9 +19,9 @@ const tools={...factories,c:createTcc,pio:createPio,objdump:await tool('objdump'
 const assets={...bytes,c:await read('compiler/tcc-rv32.wasm'),objdump:await read('binutils/objdump.wasm'),pio:await read('pioasm/pioasm.wasm'),runtime:await read('pico2/runtime.o'),script:(await read('pico2/runtime.ld')).toString(),extendedRuntime:await read('pico2-extended/runtime.o'),extendedScript:(await read('pico2-extended/runtime.ld')).toString()};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const records=[];
-for(const l of lessons.filter(x=>x.hardware.profile!=='none'))for(const edited of [false,true]){
-  const name=l.id+'-'+(edited?'challenge':'starter');
-  const source=edited&&l.challenge.target!=='pio'?l.source.replace(l.challenge.from,l.challenge.to):l.source;
+for(const l of lessons.filter(x=>x.hardware.profile!=='none'))for(const variant of l.id==='fram-log'?['starter','challenge','read-only']:['starter','challenge']){
+  const edited=variant==='challenge',name=l.id+'-'+variant;
+  const source=variant==='read-only'?l.source.replace('mode=1','mode=0'):edited&&l.challenge.target!=='pio'?l.source.replace(l.challenge.from,l.challenge.to):l.source;
   const pioSource=edited&&l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio;
   const x=await buildPhysicalC({id:l.id,source,assembly:l.assembly,pioSource},tools,assets);
   const elf=join(dir,'candidate.elf'),uf2=join(dir,'candidate.uf2');

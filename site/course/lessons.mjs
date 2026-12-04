@@ -1,4 +1,5 @@
 import {hardwareFor} from './hardware.mjs';
+import {persistence} from './lessons/persistence.mjs';
 import {early} from './lessons/early.mjs';
 import {peripherals} from './lessons/peripherals.mjs';
 import {advanced} from './lessons/advanced.mjs';
@@ -9,7 +10,7 @@ export const modules=[
   'Wired interfaces','Memory and storage','DMA','PIO','Multicore','Embedded runtimes',
   'Performance','GNSS','Cellular and telemetry','Systems integration','Embedded AI'
 ];
-export const lessons=[...early,...peripherals,...advanced,...communications.flatMap(l=>l.id==='scope-buffer'?[l,...scopeLessons]:[l])].sort((a,b)=>a.module-b.module).map(l=>({...l,hardware:hardwareFor(l)}));
+export const lessons=[...early,...peripherals,...persistence,...advanced,...communications.flatMap(l=>l.id==='scope-buffer'?[l,...scopeLessons]:[l])].sort((a,b)=>a.module-b.module).map(l=>({...l,hardware:hardwareFor(l)}));
 export function observe(machine){
   const d=machine.bus.devices,p=d.pwm[4];
   const scope=machine.scopeCapture?.();
@@ -17,7 +18,7 @@ export function observe(machine){
   const display=d.fixture.oledPresent||oled.writes?oled.snapshot():null;
   const capture=machine.inspectWords?.capture_meta?machine.readInspectedWords().capture_meta.values:null;
   const station=machine.inspectWords?.station_state?machine.readInspectedWords().station_state.values:null;
-  return {...(display?{displayWrites:display.writes,displayPixels:display.setBits,displayOn:display.on}:{displayWrites:0,displayPixels:0,displayOn:false}),...(capture?{captureCount:capture[0],captureEdges:capture[1],captureMismatch:capture[2],captureStatus:capture[3]}:{}),...(station?{stationRaw:station[0],stationUtc:station[1],stationReadback:station[2],stationPending:station[3],stationSends:station[4],stationStatus:station[5]}:{}),...(scope?{scopeInterval:scope.interval,scopeTriggered:scope.trigger!==null}:{}),result:machine.reg[10]>>>0,led:machine.led,out:machine.out>>>0,
+  return {framWrites:d.fram.writes,framReads:d.fram.reads,...(d.fixture.framPresent?{framSlot0:JSON.stringify([...d.fram.bytes.slice(0,5)]),framSlot1:JSON.stringify([...d.fram.bytes.slice(5,10)])}:{}),...(display?{displayWrites:display.writes,displayPixels:display.setBits,displayOn:display.on}:{displayWrites:0,displayPixels:0,displayOn:false}),...(capture?{captureCount:capture[0],captureEdges:capture[1],captureMismatch:capture[2],captureStatus:capture[3]}:{}),...(station?{stationRaw:station[0],stationUtc:station[1],stationReadback:station[2],stationPending:station[3],stationSends:station[4],stationStatus:station[5]}:{}),...(scope?{scopeInterval:scope.interval,scopeTriggered:scope.trigger!==null}:{}),result:machine.reg[10]>>>0,led:machine.led,out:machine.out>>>0,
     oe:machine.oe>>>0,timer:Number(machine.bus.ticks&0xffffffffn),
     adc:d.adc.result,pwmDuty:Math.floor(Math.min(p.cc>>>16,p.top+1)*1000/(p.top+1)),
     uartTx:String.fromCharCode(...d.uart.tx),i2cTransactions:d.i2c.transactions,i2cAbort:d.i2c.abort,
