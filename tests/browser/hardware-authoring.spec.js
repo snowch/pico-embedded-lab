@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {lessons} from '../../site/course/lessons.mjs';
 import {editorValue} from './editors.mjs';
 
-test('all 18 wired screens expose legible keyboard-accessible diagrams and exact connection tables',async({page},info)=>{
+test('all 19 wired screens expose legible keyboard-accessible diagrams and exact connection tables',async({page},info)=>{
   test.setTimeout(120000);
   const records=[];
   for(const [id,rows] of Object.entries(wired)){
@@ -122,7 +122,7 @@ originTest('real favicon and representative artifact downloads survive prefix an
     expect(source.toString()).toMatch(/lab_main|main/);
     records.push({route:new URL(page.url()).search,buildElapsedMs:elapsedMs});
   }
-  for(const id of ['c-return','adc-one-shot','uart-terminal','gnss-utc','multicore-mailbox','scope-dma']){
+  for(const id of ['c-return','adc-one-shot','uart-terminal','gnss-utc','multicore-mailbox','scope-dma','station-location']){
     await page.goto(originGate.url('/course/?lab='+id));await candidate(0xe48bff5a);
   }
   await page.goto(originGate.url('/arm/?lab=arm-call'));await candidate(0xe48bff59);

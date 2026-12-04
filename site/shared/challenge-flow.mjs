@@ -67,7 +67,7 @@ const prompts={
   'synth-pwm':['Change the final amplitude table entry from 4 to 12.','Compare Actual amplitude table, Final compare B (counts) and Programmed duty.'],
   'station-sensor':['With the synthetic ADC input at 2500, raise the raw-count reporting threshold from 2000 to 3000.','Compare ADC conversion code, UART TX category and Returned raw count.'],
   'station-storage':['Divide the raw count by 32 rather than 16 before writing the storage byte.','Compare ADC conversion code, Completed SPI transactions and Readback value.'],
-  'station-location':['Require status V instead of A in the early rejection condition; keep the local fixture unchanged.','Compare Observed practice commands, Accepted practice records and Returned response flag.'],
+  'station-location':['Reduce the attempt bound from three to two; keep the prepared ADC count and local fixture unchanged.','Compare SPI readback record, Pending flag, SEND attempts, Final station status and Accepted practice records.'],
   'ml-features':['Raise the last signed sample from 8 to 12.','Predict Returned mean absolute amplitude using Actual signed samples.'],
   'ml-quantized':['Reduce the third weight from 4 to 2; keep the input words unchanged.','Predict Returned accumulator using Actual input words and Actual signed weights.'],
   'ml-classifier':['Raise the classifier threshold from 8 to 12, leaving the weights and input fixed.','Compare Returned class flag; explain why the same score can select a different class.'],

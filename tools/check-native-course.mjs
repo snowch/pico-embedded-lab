@@ -8,6 +8,7 @@ import {startupFor,modelLinker} from '../site/course/build-c.mjs';
 import {pioHeader} from '../site/course/build-pio.mjs';
 import {compileC} from '../tests/c-fixture.mjs';
 import {BoardMachine} from '../site/board-machine.mjs';
+import {stationCases} from '../tests/station-cases.mjs';
 import {lessons,observe,matches} from '../site/course/lessons.mjs';
 const native=resolve(process.env.PICO_NATIVE_TOOLS??'.native-tools');
 const dir=resolve(process.argv[2]??'firmware-evidence/course-native');
@@ -27,7 +28,9 @@ if(lessons.some(l=>l.pio)){
 }
 for(const l of lessons){
   // Native checker runs each default lesson and challenge on the identical model.
-  for(const [name,source,expect,pio] of [['starter',l.source,l.expect,l.pio],['challenge',l.challenge.target==='pio'?l.source:l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect,l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio]]){
+  const cases=[['starter',l.source,l.expect,l.pio,l.fixture],['challenge',l.challenge.target==='pio'?l.source:l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect,l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio,l.fixture]];
+  if(l.id==='station-location')for(const c of stationCases)cases.push([c.name,c.sourceEdit?l.source.replace(...c.sourceEdit):l.source,c.expected,undefined,c.fixture,c.telemetry]);
+  for(const [name,source,expect,pio,fixture,telemetry] of cases){
     let header='';
     if(pio){
       await writeFile(file('program.pio'),withFinalNewline(pio));
@@ -45,10 +48,13 @@ for(const l of lessons){
     execFileSync(as,[...args,file('startup.s'),'-o',file('startup.o')]);
     execFileSync(ld,['-melf32lriscv','--no-relax','-T',file('model.ld'),file('startup.o'),...(pure?[]:[file('program.o')]),'-o',file('program.elf')]);
     const m=new BoardMachine(await readFile(file('program.elf')),l.machine);
-    m.setInput(3,l.inputLevel??false);m.bus.devices.configure(l.fixture);
+    m.setInput(3,l.inputLevel??false);m.bus.devices.configure(fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));
-    records.push({id:l.id,case:name,actual});
+    if(telemetry){
+      if(m.pc!==m.holdAddress||JSON.stringify(m.bus.devices.modem.telemetry)!==JSON.stringify(telemetry))throw Error(l.id+' '+name+' native telemetry/return mismatch');
+      records.push({id:l.id,case:name,actual,telemetry:m.bus.devices.modem.telemetry});
+    }else records.push({id:l.id,case:name,actual});
   }
 }
 await writeFile(file('course-native-results.json'),JSON.stringify({compiler:execFileSync(gcc,['--version'],{encoding:'utf8'}).split('\n')[0],physical:false,records},null,2));

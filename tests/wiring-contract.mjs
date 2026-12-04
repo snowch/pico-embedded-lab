@@ -26,5 +26,5 @@ const stationPot=[['3V3(OUT)','36','Pot outer terminal'],['AGND','33','Pot other
 export const wired={
  'button-c':button,counter:leds(4),'traffic-state':leds(3),'adc-one-shot':pots(2),'adc-scale':pots(1),'photo-threshold':pots(1),
  'uart-terminal':uart,'i2c-sensor':i2c,'i2c-nack':i2c,'spi-read':spi,'spi-log':spi,'pio-input':button,'scope-buffer':pots(3),
- 'scope-poll':scope,'scope-dma':scope,'station-sensor':[...uart,...stationPot],'station-storage':[...spi,...stationPot],'baseline:input':button
+ 'scope-poll':scope,'scope-dma':scope,'station-sensor':[...uart,...stationPot],'station-storage':[...spi,...stationPot],'station-location':[...spi,...stationPot],'baseline:input':button
 };

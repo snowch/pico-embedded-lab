@@ -108,3 +108,6 @@ candidate download is not USB mass-storage transfer. Android/iOS file
 handling, browser compatibility, actual device execution time/memory, USB
 enumeration, BOOTSEL copy and connected Pico 2 observations remain
 unqualified. The #17/#24 physical gates remain open.
+
+
+**#64 follow-up:** The #63 counts above are its original audited release. The integrated station reuses the exact station-storage 23K256/pot circuit, adding the 19th wired screen without new components or a new lesson. See [integrated station](integrated-station.md). All 77 physical candidates remain unverified.

@@ -17,7 +17,7 @@ const cases={
   'telemetry-interruption':{'Accepted practice records':['[]','[]'],'Returned record or pending flag':['42','1'],'Simulated registration':['Not registered','Not registered']},
   'station-sensor':{'ADC conversion code':['2500','2500'],'UART TX category':['"H"','"L"'],'Returned raw count':['2500','2500']},
   'station-storage':{'ADC conversion code':['2080','2080'],'Completed SPI transactions':['2','2'],'Readback value':['130','65']},
-  'station-location':{'Observed practice commands':['["AT+CREG?","AT+AUTH=LAB","AT+SEND=42"]','[]'],'Accepted practice records':['[42]','[]'],'Returned response flag':['1','0']}
+  'station-location':{'ADC conversion code':['2080','2080'],'Stored UTC seconds':['43200','43200'],'SPI readback record':['13043200','13043200'],'Completed SPI transactions':['8','8'],'Pending flag':['0','1'],'SEND attempts':['2','1'],'Final station status':['Acknowledged (4)','Attempts exhausted (3)'],'Accepted practice records':['[13043200]','[]'],'Returned ACK flag':['1','0']}
 };
 test('fresh communication and station learner navigates and edits fourteen labs offline',async({page,context,originGate},info)=>{
   test.setTimeout(300000);
@@ -56,6 +56,28 @@ test('fresh communication and station learner navigates and edits fourteen labs 
       await expect(metric('Returned raw count')).toHaveText('1000');await expect(metric('UART TX category')).toHaveText('"L"');
       observed.alternateInput={raw:await metric('Returned raw count').textContent(),category:await metric('UART TX category').textContent()};
       await input.fill('2500');await expect(check).toBeDisabled();
+    }
+    if(id==='station-location'){
+      const input=page.getByLabel('Synthetic ADC channel 0 count'),editor=page.getByRole('textbox',{name:'Editable C program',exact:true});
+      const replaceDraft=async text=>{await editor.focus();await editor.press('Control+a');await page.keyboard.insertText(text);await expect.poll(()=>editorValue(page)).toBe(text);};
+      await input.fill('1000');await build.click();
+      await expect(metric('ADC conversion code')).toHaveText('1000');
+      await expect(metric('SPI readback record')).toHaveText('6243200');
+      await expect(metric('Accepted practice records')).toHaveText('[6243200]');
+      await expect(metric('Pending flag')).toHaveText('0');
+      observed.alternateInput={adc:1000,record:6243200,pending:0};
+      await input.fill('2080');
+      await replaceDraft(l.source.replace('load_byte(i)<<(8*i)','load_byte(i+4)<<(8*i)'));
+      await build.click();await expect(metric('Final station status')).toHaveText('Storage mismatch (2)');
+      await expect(metric('Pending flag')).toHaveText('1');await expect(metric('Accepted practice records')).toHaveText('[]');
+      await expect(metric('Observed practice commands')).toHaveText('[]');
+      observed.storageMismatch={pending:1,accepted:[]};
+      await replaceDraft(l.source.replace("t[0]!='A'","t[0]!='V'"));
+      await build.click();await expect(metric('Final station status')).toHaveText('Invalid synthetic fix (1)');
+      await expect(metric('Stored UTC seconds')).toHaveText('99999');await expect(metric('Pending flag')).toHaveText('1');
+      await expect(metric('Completed SPI transactions')).toHaveText('0');
+      observed.invalidFix={pending:1,spiTransactions:0};
+      await page.getByRole('button',{name:'Restore starter'}).click();await expect.poll(()=>editorValue(page)).toBe(l.source);
     }
     await build.click();
     for(const [label,values] of Object.entries(fields)){

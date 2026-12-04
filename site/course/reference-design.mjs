@@ -155,6 +155,7 @@ function value(key,s,format){
   if(key==='pioRxLevel')return String(s.bus.advanced.pio.rx.length);
   if(key==='core1Steps')return String(s.core1Steps);
   if(key==='modemLog')return JSON.stringify(s.bus.devices.modem.commands);
+  if(key==='stationStatus')return o.stationStatus===undefined?'Symbol unavailable':({0:'Not completed (0)',1:'Invalid synthetic fix (1)',2:'Storage mismatch (2)',3:'Attempts exhausted (3)',4:'Acknowledged (4)'}[o.stationStatus]??String(o.stationStatus));
   if(key==='telemetryLog')return JSON.stringify(s.bus.devices.modem.telemetry);
   if(key==='registered')return o.registered?'Registered':'Not registered';
   if(key==='armR1')return String(s.reg[1]>>>0);

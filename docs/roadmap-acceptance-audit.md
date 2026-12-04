@@ -80,3 +80,6 @@ Original technical acceptance includes full RP2350 clock/reset/boot semantics an
 5. #24 — connected physical Pico 2 qualification after the agreed software scope, with actual board revision/source/UF2 hashes, architecture, safe circuit, OS/browser, offline transfer and observed outputs. No simulator result substitutes for this.
 
 Recommend independent review of #2 scoped software closure and #29 guide migration as bounded preview acceptance, but do not close #16/#17/#24 or broader epic/hardware milestones as complete. #3 is already closed for its reviewed reference slice; #66 records broader unimplemented objectives. #4/#5/#6/#7/#8/#9/#10 have varying scoped software evidence and remaining issues above, not full physical or unimplemented-feature acceptance. The original roadmap remains the authoritative objectives, not an assertion that every row is delivered.
+
+
+**#64 follow-up (preview):** The [integrated station](integrated-station.md) now combines actual ADC acquisition, SPI SRAM write/readback, synthetic fix checking and bounded local submission in the existing station-location lesson. The historical exact-main audit above is unchanged; acceptance of the new software evidence awaits its own independent review. Durable logger, display/PIO capture, scoped architecture and real-board verification remain separate.

@@ -2,8 +2,8 @@
 // They issue actual SDK-backed transfers on pins, not host-side device replay.
 import {concurrencyProfiles} from './physical-concurrency.mjs';
 import {uartSetup,i2cSetup,spiSetup} from './lessons/peripherals.mjs';
-export const serialProfiles=new Set(['uart-terminal','i2c-sensor','i2c-nack','spi-read','spi-log','station-sensor','station-storage']);
-export const hasPhysicalAdc=id=>id==='station-sensor'||id==='station-storage';
+export const serialProfiles=new Set(['uart-terminal','i2c-sensor','i2c-nack','spi-read','spi-log','station-sensor','station-storage','station-location']);
+export const hasPhysicalAdc=id=>id==='station-sensor'||id==='station-storage'||id==='station-location';
 export const requiresExtendedRuntime=id=>serialProfiles.has(id)||concurrencyProfiles.has(id);
 const uartIds=new Set(['uart-terminal','station-sensor']);
 const i2cIds=new Set(['i2c-sensor','i2c-nack']);
