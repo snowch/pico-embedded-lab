@@ -120,7 +120,8 @@ test('fresh DMA, PIO, dual-core and scope learner navigates and edits thirteen l
       await expect(digital.locator('[data-capture-wave]')).toHaveAttribute('d',pathFor(bitsFor(2)));
       await digital.screenshot({path:info.outputPath('pio-capture-edited.png')});
       // A synthetic serial test record, explicitly not physical observations.
-      const serial=page.getByLabel('PIOCAP1 USB serial record');
+      await expect(page.locator('#scope-panel')).toBeHidden();
+      const serial=page.locator('#digital-capture-panel').getByLabel('PIOCAP1 USB serial record',{exact:true});
       await serial.fill('PIOCAP1,1,32,15,0,'+bitsFor(2));
       await page.getByRole('button',{name:'Plot supplied digital capture'}).click();
       await expect(page.locator('#digital-import-status')).toContainText('not independently verified hardware evidence');
