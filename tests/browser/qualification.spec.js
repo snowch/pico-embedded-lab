@@ -18,9 +18,30 @@ test('qualification inventory, routes, preview labels and responsive shell remai
   expect(new Set(actual.map(x=>x.href)).size).toBe(total);
   expect(actual.every(x=>x.status==='Not tested'&&x.candidate.startsWith('SDK-linked candidate'))).toBe(true);
   await expect(page.getByRole('link',{name:'Physical qualification queue (NOT TESTED)'})).toHaveAttribute('href',/docs\/physical-validation-plan\.md$/);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  async function checkGeometry(){
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    for(const region of await page.locator('.coverage-table').all()){
+      await expect(region).toHaveAttribute('tabindex','0');
+      const g=await region.evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,columns:[...e.querySelectorAll('th')].map(t=>t.getBoundingClientRect().width)}));
+      expect(g.columns[1]).toBeGreaterThanOrEqual(120);expect(g.columns[3]).toBeGreaterThanOrEqual(100);
+      if(g.scroll>g.client){
+        await region.focus();await expect(region).toBeFocused();await page.keyboard.press('ArrowRight');
+        await expect.poll(()=>region.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0);
+        await region.evaluate(e=>e.scrollTo({left:e.scrollWidth,behavior:'instant'}));
+        expect(await region.evaluate(e=>e.querySelector('thead th:last-child').getBoundingClientRect().right<=e.getBoundingClientRect().right+1)).toBe(true);
+        await region.evaluate(e=>e.scrollTo({left:0,behavior:'instant'}));
+        await expect.poll(()=>region.evaluate(e=>e.scrollLeft)).toBe(0);
+      }
+    }
+  }
+  await checkGeometry();
+  if(info.project.name==='desktop-light'){
+    const original=page.viewportSize();await page.setViewportSize({width:320,height:844});
+    await checkGeometry();await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath('qualification-320.png')});
+    await page.setViewportSize(original);
+  }
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
-  await page.screenshot({path:info.outputPath('qualification.png')});
+  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:info.outputPath('qualification.png')});
   for(const [href,label,id] of [
     ['../course/?lab=clock-reset','Choose a lab','clock-reset'],
     ['../arm/?lab=arm-memory','Choose an ARM comparison','arm-memory'],
