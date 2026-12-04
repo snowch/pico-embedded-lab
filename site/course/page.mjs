@@ -2,6 +2,7 @@ import {renderFoundation,renderFoundationArtifacts,foundationIds} from './founda
 import {challengeGuide,renderChallenge,assessmentState} from '../shared/challenge-flow.mjs';
 import {referenceFor,renderReferenceConcept,renderReferenceResult} from './reference-design.mjs';
 import {createLessonChrome,rvEntries} from '../shared/outline.mjs';
+import {renderDisplay} from './display-view.mjs';
 import {renderScope} from './scope-view.mjs';
 import {parseSerialCapture} from './scope-data.mjs';
 import {lessons,modules,matches} from './lessons.mjs';
@@ -22,6 +23,7 @@ function render(){
   $('result').textContent=o?hex(o.result):'—';$('out').textContent=o?hex(o.out):'—';
   $('oe').textContent=o?'SIO OE '+hex(o.oe):'Not built';
   $('led').classList.toggle('on',!!o?.led);$('led').setAttribute('aria-label',o?.led?'LED on':'LED off');$('led-label').textContent=o?.led?'ON':'OFF';
+  if(lesson.display)renderDisplay($('oled-model'),m?.display);
   if(lesson.scope)renderScope($('scope-model'),m?.scopeCapture,{volts:$('scope-scale').value==='volts'});
   const d=m?.bus.devices;
   $('device-detail').textContent=d?'ADC result '+o.adc+' · PWM programmed duty '+o.pwmDuty/10+'%\nUART TX: '+JSON.stringify(o.uartTx)+'\nI²C transactions: '+o.i2cTransactions+' · abort: '+o.i2cAbort+'\nSPI transactions: '+o.spiTransactions+'\nVirtual modem commands: '+JSON.stringify(d.modem.commands)+'\nSimulated registration: '+o.registered+' · accepted practice telemetry: '+JSON.stringify(d.modem.telemetry):'Not built';
@@ -151,6 +153,7 @@ function select(id,initial=false){
   $('advanced-panel').hidden=reference?!reference.pio:$('advanced-panel').hidden||!!lesson.scope;
   $('advanced-panel').querySelector('h3').textContent=reference?.pio?'Modeled PIO state machine':'DMA, PIO and CPU observations';
   $('scope-controls').hidden=$('scope-panel').hidden=!lesson.scope;
+  $('display-panel').hidden=!lesson.display;if(lesson.display)renderDisplay($('oled-model'),null);
   const observation=document.querySelector('.observation');
   observation.classList.toggle('scope-active',!!lesson.scope);
   observation.classList.toggle('reference-active',!!reference);

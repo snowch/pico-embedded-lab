@@ -5,7 +5,7 @@ import {referenceDesigns} from '../../site/course/reference-design.mjs';
 import {armDesigns,baselineDesigns} from '../../site/shared/assembly-designs.mjs';
 
 // Exact-course geometry checks, not a claim of human learning effectiveness.
-test('all 624 course configurations retain focused layout and actionable challenge hints',async({browser,baseURL},info)=>{
+test('all 632 course configurations retain focused layout and actionable challenge hints',async({browser,baseURL},info)=>{
   test.skip(info.project.name!=='desktop-light','Complete layout matrix runs once, at explicit viewports and color schemes.');
   test.setTimeout(360000);
   const jobs=[320,390,820,1440].flatMap(width=>['light','dark'].map(theme=>({width,theme})));
@@ -15,6 +15,13 @@ test('all 624 course configurations retain focused layout and actionable challen
     if(editor){
       await expect(page.getByRole('textbox',{name:editor,exact:true})).toBeVisible();
       await expect(page.locator('#hardware')).toBeVisible();
+      if(id==='i2c-display'){
+        const frame=page.locator('#display-panel svg');
+        await expect(frame).toBeVisible();
+        const geometry=await frame.evaluate(e=>{const b=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return {width:b.width,height:b.height,inside:b.right<=p.right+1&&b.left>=p.left-1};});
+        expect(geometry.inside).toBe(true);expect(geometry.width).toBeGreaterThan(100);
+        expect(Math.abs(geometry.width/geometry.height-2)).toBeLessThan(.05);
+      }
     }
     if(design){
       if(id==='boot-first'){
@@ -86,6 +93,6 @@ test('all 624 course configurations retain focused layout and actionable challen
       }finally{await context.close();}
     }
   }
-  try{await Promise.all([worker(),worker(),worker()]);expect(records).toHaveLength(624);}
+  try{await Promise.all([worker(),worker(),worker()]);expect(records).toHaveLength(632);}
   finally{await info.attach('course-layout-audit.json',{body:JSON.stringify({commit:process.env.GITHUB_SHA??'local',physicalBoardTested:false,records},null,2),contentType:'application/json'});}
 });

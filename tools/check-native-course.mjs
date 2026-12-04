@@ -8,6 +8,7 @@ import {startupFor,modelLinker} from '../site/course/build-c.mjs';
 import {pioHeader} from '../site/course/build-pio.mjs';
 import {compileC} from '../tests/c-fixture.mjs';
 import {BoardMachine} from '../site/board-machine.mjs';
+import {displayCases,expectedFrame} from '../tests/display-cases.mjs';
 import {stationCases} from '../tests/station-cases.mjs';
 import {lessons,observe,matches} from '../site/course/lessons.mjs';
 const native=resolve(process.env.PICO_NATIVE_TOOLS??'.native-tools');
@@ -30,7 +31,8 @@ for(const l of lessons){
   // Native checker runs each default lesson and challenge on the identical model.
   const cases=[['starter',l.source,l.expect,l.pio,l.fixture],['challenge',l.challenge.target==='pio'?l.source:l.source.replace(l.challenge.from,l.challenge.to),l.challenge.expect,l.challenge.target==='pio'?l.pio.replace(l.challenge.from,l.challenge.to):l.pio,l.fixture]];
   if(l.id==='station-location')for(const c of stationCases)cases.push([c.name,c.sourceEdit?l.source.replace(...c.sourceEdit):l.source,c.expected,undefined,c.fixture,c.telemetry]);
-  for(const [name,source,expect,pio,fixture,telemetry] of cases){
+  if(l.id==='i2c-display')for(const c of displayCases)cases.push([c.name,c.edit?l.source.replace(...c.edit):l.source,c.expected,undefined,c.fixture,undefined,c.width??0,c.byte??255]);
+  for(const [name,source,expect,pio,fixture,telemetry,displayWidth,displayByte] of cases){
     let header='';
     if(pio){
       await writeFile(file('program.pio'),withFinalNewline(pio));
@@ -51,6 +53,10 @@ for(const l of lessons){
     m.setInput(3,l.inputLevel??false);m.bus.devices.configure(fixture);
     m.run(Math.max(l.budget??2000,10000));
     const actual=observe(m);if(!matches(actual,expect))throw Error(l.id+' '+name+': '+JSON.stringify({actual,expect}));
+    if(l.id==='i2c-display'){
+      const width=displayWidth??(name==='starter'?32:64);
+      if(m.pc!==m.holdAddress||!Buffer.from(m.bus.devices.oled.ram).equals(expectedFrame(width,displayByte??255)))throw Error(l.id+' '+name+' native RAM/return mismatch');
+    }
     if(telemetry){
       if(m.pc!==m.holdAddress||JSON.stringify(m.bus.devices.modem.telemetry)!==JSON.stringify(telemetry))throw Error(l.id+' '+name+' native telemetry/return mismatch');
       records.push({id:l.id,case:name,actual,telemetry:m.bus.devices.modem.telemetry});

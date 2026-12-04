@@ -10,3 +10,5 @@
 .scope-plot text{fill:currentColor;font:10px system-ui,sans-serif}.scope-grid{stroke:var(--border);stroke-width:1}.scope-trace{stroke:var(--accent);stroke-width:2;fill:none}.scope-dot{fill:var(--accent)}
 .scope-threshold{stroke:currentColor;stroke-width:1;stroke-dasharray:5 3}.scope-trigger{stroke:currentColor;stroke-width:1.5;stroke-dasharray:2 3}
 .lesson #scope-serial{min-height:90px}.scope-stats{font-weight:600}.scope-active .flow{display:block}.scope-active .flow>div:first-child{width:fit-content}
+
+.oled-frame{display:block;width:min(100%,512px);height:auto;aspect-ratio:2/1;border:2px solid var(--border);border-radius:5px;shape-rendering:crispEdges}#display-panel p{margin:.55rem 0}

@@ -48,6 +48,9 @@ for(const id of serialProfiles)test('physical transport source and actual change
     assert.match(a.fullSource,/uart_init\(\(void \*\)UART,115200\)/);
     assert.match(a.fullSource,/int v=get\(\)/);
     assert.match(a.fullSource,/UART RX:/);
+  }else if(id==='i2c-display'){
+    assert.match(a.fullSource,/i2c_write_timeout_per_char_us\(&i2c0_inst,oled_address,data,n,0,20000\)/);
+    assert.match(a.fullSource,/oled_init\(0x3d\)/);
   }else if(id.startsWith('i2c')){
     assert.match(a.fullSource,/i2c_write_timeout_per_char_us\(&i2c0_inst/);
     assert.match(a.fullSource,/i2c_read_timeout_per_char_us\(&i2c0_inst,sensor_address,data,2/);

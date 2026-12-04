@@ -25,11 +25,11 @@ test('GPIO3 and ADC pin mappings verified against non-W Pico 2 pinout',()=>{
 
 import {wired} from './wiring-contract.mjs';
 import {physicalSource} from '../site/course/build-physical.mjs';
-test('all 77 profiles have exactly the independently enumerated wiring or explicitly none',()=>{
+test('all 78 profiles have exactly the independently enumerated wiring or explicitly none',()=>{
   const profiles=[...lessons.map(l=>[l.id,l.hardware]),...armLessons.map(l=>[l.id,armHardware(l)]),...['baseline','led','input','timer'].map(p=>['baseline:'+p,assemblyHardware(p)])];
-  assert.equal(profiles.length,77);
-  assert.equal(Object.keys(wired).length,19);
-  assert.equal(new Set(profiles.map(([id])=>id)).size,77);
+  assert.equal(profiles.length,78);
+  assert.equal(Object.keys(wired).length,20);
+  assert.equal(new Set(profiles.map(([id])=>id)).size,78);
   for(const [id,h] of profiles){
     assert.notEqual(h.profile,'none',id);
     assert.deepEqual(h.wiring,wired[id]??[],id);
@@ -46,6 +46,8 @@ test('physical source uses matching pins, functions and component protocols',()=
   assert.match(src.counter,/i<4; \+\+i\) init_pin\(i, 1\)/);
   assert.match(src['traffic-state'],/i<3;i\+\+\) init_pin\(i,1\)/);
   for(const id of ['uart-terminal','station-sensor'])assert.match(src[id],/gpio_set_function\(0,2\);gpio_set_function\(1,2\)/,id);
+  assert.match(src['i2c-display'],/gpio_set_function\(4,3\);gpio_set_function\(5,3\)/);
+  assert.match(src['i2c-display'],/i2c_write_timeout_per_char_us\(&i2c0_inst,oled_address,data,n,0,20000\)/);
   for(const id of ['i2c-sensor','i2c-nack']){
     assert.match(src[id],/gpio_set_function\(4,3\);gpio_set_function\(5,3\)/,id);
     assert.match(src[id],/i2c_read_timeout_per_char_us\(&i2c0_inst,sensor_address,data,2/,id);

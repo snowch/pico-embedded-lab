@@ -1,8 +1,8 @@
 // Physical-target adapters replace only the virtual controller setup helpers.
 // They issue actual SDK-backed transfers on pins, not host-side device replay.
 import {concurrencyProfiles} from './physical-concurrency.mjs';
-import {uartSetup,i2cSetup,spiSetup} from './lessons/peripherals.mjs';
-export const serialProfiles=new Set(['uart-terminal','i2c-sensor','i2c-nack','spi-read','spi-log','station-sensor','station-storage','station-location']);
+import {uartSetup,i2cSetup,spiSetup,oledSetup} from './lessons/peripherals.mjs';
+export const serialProfiles=new Set(['uart-terminal','i2c-sensor','i2c-nack','i2c-display','spi-read','spi-log','station-sensor','station-storage','station-location']);
 export const hasPhysicalAdc=id=>id==='station-sensor'||id==='station-storage'||id==='station-location';
 export const requiresExtendedRuntime=id=>serialProfiles.has(id)||concurrencyProfiles.has(id);
 const uartIds=new Set(['uart-terminal','station-sensor']);
@@ -80,6 +80,26 @@ static void physical_report(void){
     else stdio_put_string("I2C transaction aborted or incomplete",-1,1,1);
 }
 `;
+const oledPhysical=`/* Adafruit product 326 STEMMA QT SSD1306, I2C0 100 kHz.
+ * Same command/data buffers as model, actual SDK I2C writes. */
+struct i2c_inst;
+extern struct i2c_inst i2c0_inst;
+extern unsigned i2c_init(struct i2c_inst *,unsigned);
+extern int i2c_write_timeout_per_char_us(struct i2c_inst *,unsigned char,const unsigned char *,unsigned,_Bool,unsigned);
+extern void gpio_set_function(unsigned,unsigned);
+extern void sleep_ms(unsigned);
+static unsigned char oled_address;
+static void oled_init(unsigned addr){
+    oled_address=(unsigned char)addr;
+    i2c_init(&i2c0_inst,100000);
+    gpio_set_function(4,3);gpio_set_function(5,3);
+    sleep_ms(200); // allow breakout auto-reset; not measured panel timing
+}
+static unsigned oled_write(const unsigned char *data,unsigned n){
+    if(n<2||n>129)return 0;
+    return i2c_write_timeout_per_char_us(&i2c0_inst,oled_address,data,n,0,20000)==(int)n;
+}
+`;
 function spiPhysical(seed){return `/* Physical Microchip 23K256 SRAM, 3.3 V, SPI0 mode 0 at nominal 1 MHz.
  * Unlike the simplified virtual device, each command uses a 16-bit address. */
 #define REG(a) (*(volatile unsigned *)(a))
@@ -110,6 +130,10 @@ export function physicalSerialBody(id,source){
   if(uartIds.has(id)){
     if(!source.startsWith(uartSetup))throw Error('Physical UART requires the unmodified starter support helper; edit the learner body below it.');
     return uartPhysical+source.slice(uartSetup.length).replace(/\buart_init\b/g,'lab_uart_init');
+  }
+  if(id==='i2c-display'){
+    if(!source.startsWith(oledSetup))throw Error('Physical OLED requires the unmodified starter support helper; edit the learner body below it.');
+    return oledPhysical+source.slice(oledSetup.length);
   }
   if(i2cIds.has(id)){
     if(!source.startsWith(i2cSetup))throw Error('Physical I2C requires the unmodified starter support helper; edit the learner body below it.');

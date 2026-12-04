@@ -145,6 +145,7 @@ function value(key,s,format){
   if(key==='pwmDuty')return (o.pwmDuty/10)+'%';
   if(key==='uartTx')return JSON.stringify(o.uartTx);
   if(key==='uartRxRemaining')return String(s.bus.devices.uart.rxRemaining);
+  if(key==='displayOn')return o.displayOn?'On':'Off';
   if(key==='i2cAddress')return '0x'+s.bus.devices.i2c.tar.toString(16);
   if(key==='i2cAbort')return o.i2cAbort?'Yes':'No';
   if(key==='booleanResult')return o.result===1?'True (1)':o.result===0?'False (0)':'Other return value';

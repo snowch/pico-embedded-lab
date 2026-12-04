@@ -13,8 +13,10 @@ export const lessons=[...early,...peripherals,...advanced,...communications.flat
 export function observe(machine){
   const d=machine.bus.devices,p=d.pwm[4];
   const scope=machine.scopeCapture?.();
+  const oled=d.oled;
+  const display=d.fixture.oledPresent||oled.writes?oled.snapshot():null;
   const station=machine.inspectWords?.station_state?machine.readInspectedWords().station_state.values:null;
-  return {...(station?{stationRaw:station[0],stationUtc:station[1],stationReadback:station[2],stationPending:station[3],stationSends:station[4],stationStatus:station[5]}:{}),...(scope?{scopeInterval:scope.interval,scopeTriggered:scope.trigger!==null}:{}),result:machine.reg[10]>>>0,led:machine.led,out:machine.out>>>0,
+  return {...(display?{displayWrites:display.writes,displayPixels:display.setBits,displayOn:display.on}:{displayWrites:0,displayPixels:0,displayOn:false}),...(station?{stationRaw:station[0],stationUtc:station[1],stationReadback:station[2],stationPending:station[3],stationSends:station[4],stationStatus:station[5]}:{}),...(scope?{scopeInterval:scope.interval,scopeTriggered:scope.trigger!==null}:{}),result:machine.reg[10]>>>0,led:machine.led,out:machine.out>>>0,
     oe:machine.oe>>>0,timer:Number(machine.bus.ticks&0xffffffffn),
     adc:d.adc.result,pwmDuty:Math.floor(Math.min(p.cc>>>16,p.top+1)*1000/(p.top+1)),
     uartTx:String.fromCharCode(...d.uart.tx),i2cTransactions:d.i2c.transactions,i2cAbort:d.i2c.abort,
