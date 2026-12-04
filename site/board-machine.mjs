@@ -5,7 +5,7 @@ import {BoardBus,RAM,SIZE} from './board-bus.mjs';
 import {findElfSymbol} from './elf.mjs';
 import {decodeCapture} from './course/scope-data.mjs';
 import {hex} from './rp2350.mjs';
-function supported(word,extended,privileged){
+function supported(word,extended,machineTimer,machineTrap){
   const op=word&127, f=(word>>>12)&7, f7=word>>>25;
   switch(op){
     case 0x37:case 0x17:case 0x6f:return true;
@@ -17,7 +17,9 @@ function supported(word,extended,privileged){
     case 0x33:return f7===0||(f7===0x20&&(f===0||f===5))||(extended&&f7===1);
     case 0x2f:return extended&&f===2&&[0,1,2,3,4,8,12,16,20,24,28].includes(word>>>27)&&((word>>>27)!==2||((word>>>20)&31)===0);
     case 0x0f:return f===0;
-    case 0x73:return privileged&&(word===0x30200073||word===0x00000073||([1,2,3,5,6,7].includes(f)&&[0x300,0x304,0x305,0x341,0x342,0x344].includes(word>>>20)));
+    case 0x73:return (machineTrap&&word===0x00000073)||
+      ((machineTimer||machineTrap)&&(word===0x30200073||([1,2,3,5,6,7].includes(f)&&
+      (machineTimer?[0x300,0x304,0x305,0x341,0x342,0x344]:[0x300,0x305,0x341,0x342]).includes(word>>>20))));
     default:return false;
   }
 }
@@ -39,11 +41,12 @@ function compressed(w){
   return false;
 }
 export class BoardMachine{
-  constructor(elf,{dual=false,machineTimer=false,scope=false,inspectWords=[],prepareStack=true,inspectStartup=false}={}){
+  constructor(elf,{dual=false,machineTimer=false,machineTrap=false,scope=false,inspectWords=[],prepareStack=true,inspectStartup=false}={}){
     this.bus=new BoardBus(elf,{allowRvc:true});
     this.extended=new DataView(elf.buffer,elf.byteOffset,elf.byteLength).getUint32(36,true)===1;
-    this.privileged=!!machineTimer;this.dual=!!dual;this.traps=[];
-    const b=this.bus;b.platformTimerEnabled=this.privileged;b.scopeEnabled=!!scope;
+    if(machineTrap&&(machineTimer||dual))throw Error('Machine ECALL requires its isolated single-core profile');
+    this.machineTimer=!!machineTimer;this.machineTrap=!!machineTrap;this.dual=!!dual;this.traps=[];
+    const b=this.bus;b.platformTimerEnabled=this.machineTimer;b.scopeEnabled=!!scope;
     this.scopeAddress=scope?findElfSymbol(elf,'scope_capture',137*4):null;
     if(scope&&(this.scopeAddress%4||this.scopeAddress<RAM||this.scopeAddress+137*4>RAM+SIZE))throw Error('Invalid scope capture buffer');
     this.inspectWords=Object.create(null);
@@ -67,12 +70,16 @@ export class BoardMachine{
       const cpu=new CPU(chip,'Model core '+index,index);cores.push(cpu);
       const upstream=cpu.trapEntry.bind(cpu);
       cpu.trapEntry=(cause,fromStep)=>{
-        if(!this.privileged||![11,0x80000007].includes(cause>>>0))throw Error('Unsupported or illegal instruction / trap '+cause+' at '+hex(cpu.PC));
+        if(!(this.machineTrap&&(cause>>>0)===11)&&!(this.machineTimer&&(cause>>>0)===0x80000007))
+          throw Error('Unsupported or illegal instruction / trap '+cause+' at '+hex(cpu.PC));
+        if(this.machineTrap&&cpu.labTrapActive)throw Error('Nested machine ECALL is unsupported');
         const mtvec=cpu.csrs[0x305]>>>0;
         if(mtvec%4||mtvec<RAM||mtvec+4>RAM+SIZE)throw Error('Unsupported trap vector');
-        this.traps.push({core:index,cause:cause>>>0,pc:cpu.PC>>>0});
-        if(this.traps.length>32)this.traps.shift();
+        const pc=cpu.PC>>>0,before=cpu.csrs[0x300]>>>0;
         upstream(cause,fromStep);
+        if(this.machineTrap)cpu.labTrapActive=true;
+        this.traps.push({core:index,cause:cause>>>0,pc,mepc:cpu.csrs[0x341]>>>0,mstatusBefore:before,mstatusEntry:cpu.csrs[0x300]>>>0,vector:mtvec});
+        if(this.traps.length>32)this.traps.shift();
       };
       cpu.PC=pc;cpu.regs[2]=prepareStack?RAM+SIZE-index*4096:0;return cpu;
     };
@@ -104,7 +111,7 @@ export class BoardMachine{
   memory(...args){return this.bus.access(...args);}
   execute(cpu){
     const b=this.bus;b.currentCore=cpu.coreIndex??0;
-    if(this.privileged){
+    if(this.machineTimer){
       cpu.setTimerInterrupt(b.mtime>=b.mtimecmp[b.currentCore]);
       // Check asynchronous traps before validating the next fetched word.
       cpu.checkForInterrupts();
@@ -114,16 +121,30 @@ export class BoardMachine{
     const half=b.access(pc,2),short=(half&3)!==3;
     if(!short&&pc+4>RAM+SIZE)throw Error('Invalid instruction fetch '+hex(pc));
     const word=short?half:(half|(b.access(pc+2,2)<<16))>>>0;
-    if(short?(!this.extended||!compressed(word)):!supported(word,this.extended,this.privileged))
+    if(short?(!this.extended||!compressed(word)):!supported(word,this.extended,this.machineTimer,this.machineTrap))
       throw Error('Unsupported or illegal instruction '+hex(word)+' at '+hex(pc));
     if(!short&&(word&127)===0x2f){
       const addr=regs[(word>>>15)&31];
       if(addr%4||addr<RAM||addr+4>RAM+SIZE)throw Error('Atomics require aligned SRAM');
     }
+    // Explicit educational ECALL CSR write subset. Unlike a general
+    // privileged CPU model, arbitrary CSR mutation and nesting are faults.
+    if(this.machineTrap&&!short&&(word&127)===0x73&&word!==0x73&&word!==0x30200073){
+      const csr=word>>>20,f=(word>>>12)&7,rs=(word>>>15)&31,value=f>=5?rs:regs[rs];
+      const readOnly=[2,3,6,7].includes(f)&&rs===0;
+      if(!readOnly){
+        const mie=csr===0x300&&[2,3,6,7].includes(f)&&value===8;
+        const address=csr===0x305&&!cpu.labTrapActive||csr===0x341&&cpu.labTrapActive;
+        if(!mie&&!(address&&f===1&&value%4===0&&value>=RAM&&value+4<=RAM+SIZE))
+          throw Error('Unsupported machine ECALL CSR write');
+      }
+    }
+    if(this.machineTrap&&word===0x30200073&&!cpu.labTrapActive)throw Error('Machine ECALL MRET without active trap');
     if(word===0x30200073&&((cpu.csrs[0x300]>>>11)&3)!==3)throw Error('Only machine-mode trap return supported');
     b.pc=pc;const previous=regs.slice();
     cpu.executeInstruction();
     if((cpu.PC>>>0)%alignment){regs.set(previous);cpu.PC=pc;throw Error('Misaligned instruction target');}
+    if(this.machineTrap&&word===0x30200073)cpu.labTrapActive=false;
     b.tick();return {pc,word,kind:hex(word),next:cpu.PC>>>0};
   }
   step(){

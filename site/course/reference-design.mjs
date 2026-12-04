@@ -92,6 +92,11 @@ export const referenceDesigns={...peripheralDesigns,...systemsDesigns,
     ['SIO mtime ≥ mtimecmp','Machine timer trap','Handler: acknowledge and count','MRET → main'],
     'The actual model trap trace records cause 0x80000007. The model uses instruction ticks; IRQ latency and external controller timing are not qualified. The physical candidate has a separate SDK-compatible vector adapter.',
     [['Machine trap count','traps'],['Last model trap cause','trapCause'],['Actual ISR count in SRAM','word:fired'],['Returned integer','result','i32']],{trace:true,words:['fired'],beginner:true}),
+  'machine-ecall':ref('Why does ECALL enter a trap even when global interrupts are disabled?',
+    'The assembly routine temporarily selects MIE, executes one actual 32-bit ECALL and records actual MCAUSE, MEPC and masked MSTATUS in SRAM. The handler accepts only the known cause and instruction address, advances MEPC by four, then MRET resumes.',
+    ['Execute ECALL instruction','Machine trap: cause 11 / save PC','Handler: save MIE in MPIE, MEPC + 4','MRET → actual resumed PC'],
+    'Unlike the timer interrupt, ECALL is synchronous and ignores MIE gating. The actual trap count and saved/resumed addresses are model observations. The physical SDK candidate uses its own vector slot; no OS, physical latency or broad privilege/exception controller is qualified.',
+    [['Machine trap count','traps'],['Last model trap cause','trapCause'],['Actual handler count','exceptionCount'],['Saved ECALL PC','exceptionMepc'],['Handler MSTATUS (MPP/MPIE/MIE)','exceptionEntryStatus'],['Programmed return PC','exceptionTarget'],['Actual resumed PC','exceptionResumedPc'],['MIE before ECALL (mask)','exceptionBeforeMie'],['MSTATUS after MRET (mask)','exceptionAfterStatus'],['Resume delta (bytes)','exceptionResumeDelta'],['Actual resume count','exceptionResumes'],['Returned restored MIE bit','result']],{trace:true,words:[{name:'exception_state',count:10}],beginner:true}),
   'scope-buffer':ref('How is a spatial buffer of different ADC channels different from a waveform?',
     'The starter reads four different channels into SRAM, copies four words via DMA, then scans the copied buffer.',
     ['ADC0–3 values','SRAM source array','DMA copy','Span: max − min'],
@@ -148,6 +153,7 @@ function value(key,s,format){
   if(key==='uartTx')return JSON.stringify(o.uartTx);
   if(key==='uartRxRemaining')return String(s.bus.devices.uart.rxRemaining);
   if(key==='captureStatus')return o.captureStatus===undefined?'Symbol unavailable':digitalStatuses[o.captureStatus]??String(o.captureStatus);
+  if(['exceptionMepc','exceptionEntryStatus','exceptionTarget','exceptionResumedPc','exceptionAfterStatus','exceptionBeforeMie'].includes(key))return o[key]===undefined?'—':hex(o[key]);
   if(['clockControl','clockDiv','clockRetained','clockDisabled'].includes(key))return o[key]===undefined?'—':hex(o[key]);
   if(key==='displayOn')return o.displayOn?'On':'Off';
   if(key==='i2cAddress')return '0x'+s.bus.devices.i2c.tar.toString(16);
@@ -184,7 +190,7 @@ export function referenceValues(design,snapshot){return design.metrics.map(([lab
 export function displayReferenceValues(design,snapshot){
   const partial=snapshot&&!(snapshot.returned??snapshot.pc===0x20000008);
   return design.metrics.map(([label,key,format])=>{
-    if(partial&&key.startsWith('clock'))return {label,value:'—'};
+    if(partial&&(key.startsWith('clock')||key.startsWith('exception')))return {label,value:'—'};
     if(partial&&key==='booleanResult')return {label:'Comparison not yet complete',value:'—'};
     if(partial&&key==='result'&&!label.startsWith('Current '))label='Current result register (not completed)';
     else if(partial&&label.startsWith('Final '))label='Current '+label.slice(6);

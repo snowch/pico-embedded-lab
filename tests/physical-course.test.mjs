@@ -23,6 +23,13 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))test('actual physi
     const u=new DataView(x.firmware.buffer,x.firmware.byteOffset,x.firmware.byteLength);
     assert.equal(u.getUint32(0,true),0x0a324655);assert.equal(x.firmware.length%512,0);
     assert.match(x.fullSource,/unsigned result=\(unsigned\)lab_main\(\)/);
+    if(l.id==='machine-ecall'){
+      assert.match(x.physicalAssembly,/isr_riscv_machine_exception:/);
+      assert.match(x.physicalAssembly,/lab_ecall:\n    ecall/);
+      assert.match(x.physicalAssembly,/csrw mepc,t0/);
+      assert.match(x.inspection,/<isr_riscv_machine_exception>:/);
+      assert.doesNotMatch(x.physicalAssembly,/csrw mtvec/);
+    }
     if(['boot-first','boot-stack','sections-layout','uf2-transfer'].includes(l.id)){
       const f=elfFacts(x.elf),u=uf2Facts(x.firmware);
       assert.ok(f.sections.some(s=>s.address>=0x10000000&&s.address<0x10400000));

@@ -54,6 +54,6 @@ UF2 bytes, including actual load-image word 12. None of this executes ROM,
 XIP flash, SDK initialization or a physical reset. Real user transfer and
 connected board remains the final #16/#24 gate.
 
-Next under #66: a separately reviewed selected interrupt/exception scope.
+Second #66 batch: see [selected machine ECALL and timer exception scope](machine-exception.md).
 Broad clock tree, full exception controller, full-chip timing and physical
 boot/flash simulation remain deliberately deferred.

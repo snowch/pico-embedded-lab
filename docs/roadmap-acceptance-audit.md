@@ -29,7 +29,7 @@
 | #4 physical LED/serial/transfer | P | No physical observation; keep physical acceptance open. |
 | [#5 M4](https://github.com/snowch/pico-embedded-lab/issues/5) genuine pinned RV32 C WASM | V | #18, [RV32 C](rv32-c.md), actual ELF32 TinyCC, no RV64/server; native GCC comparisons. |
 | #5 actual objects/disassembly/diagnostics, ABI and SDK subset | V | C/assembly/PIO source and native evidence, #47 raw diagnostics; separate model-entry and physical SDK profiles. |
-| #5 needed M/A/C + machine/traps/CSRs/startup | V/M | Selected RV32IMAC vectors and machine-timer IRQ/MRET; no broad privilege, SDK/ROM/flash execution (#66). Recommend resolving compiler subset independently only; broader acceptance requires scoped decision. |
+| #5 needed M/A/C + machine/traps/CSRs/startup | V/M | Selected RV32IMAC vectors, bounded machine-timer IRQ/MRET and separate M-mode ECALL/MRET; no broad privilege, SDK/ROM/flash execution (#66). Recommend resolving compiler subset independently only; broader acceptance requires scoped decision. |
 | [#6 M5](https://github.com/snowch/pico-embedded-lab/issues/6) documented peripheral subsets | V/M | [peripheral coverage](peripherals.md) plus [scope](oscilloscope.md) extends ADC FIFO/DREQ; actual ADC/PWM/UART/I2C/SPI firmware drives model. Not full controller or electrical timing; no display/persistent flash (#65). |
 | #6 modules 2–7 projects, normal/boundary/error/edits | V/I | Compiled authored labs, UART parsing, absent sensor abort, separate SPI reads, volatile ring/checksum. Broad display/logger curriculum still incomplete (#64/#65). |
 | #6 SDK/datasheet comparison and physical | V/I/P | Pinned SDK headers and native comparisons; complete circuit pin/source audit #63, actual bench data #24. |

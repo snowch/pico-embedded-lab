@@ -20,6 +20,7 @@ const prompts={
   'traffic-state':['Run the transition loop four times instead of three, without changing the state table.','Predict the final mask; compare Actual low-three mask and Decoded modeled state.'],
   'timer-c':['Replace the final LED OUT_SET write after the wait with OUT_CLR; keep the delay constant.','Compare Modeled LED state and Release → OUT write (model ticks). Does the returned delay constant change?'],
   'debounce-fixture':['Accept a candidate state after one equal sample instead of three by changing the count comparison.','Predict whether more or fewer changes survive; inspect Accepted transition count.'],
+  'machine-ecall':['Change enable=0 to enable=1 in C; leave the known ECALL and handler companion unchanged.','Compare Machine trap count, Last model trap cause, Handler MSTATUS (MPP/MPIE/MIE) and Returned restored MIE bit.'],
   'machine-timer-irq':['In main, return fired plus one instead of fired; leave the ISR and assembly companion unchanged.','Compare Returned integer, Actual ISR count in SRAM and Machine trap count. Does changing the return expression create another interrupt?'],
   'adc-one-shot':['Call sample with channel 1 rather than channel 0.','Compare ADC conversion code and Returned code (12-bit counts); the channel-1 fixture is 3000.'],
   'adc-scale':['Change the reference multiplier from 3300 to 3000, leaving the ADC code at its starter value.','Predict the integer voltage estimate; compare ADC conversion code and Computed estimate (mV). This is arithmetic, not measured voltage.'],

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {gpioEventNotes} from '../site/course/gpio-event-notes.mjs';
 import {lessons} from '../site/course/lessons.mjs';
 import {referenceFor} from '../site/course/reference-design.mjs';
-test('all seven Module 2/3 guides pair original starter code with named predictions before running',()=>{
-  assert.deepEqual(Object.keys(gpioEventNotes),['pad-isolation','button-c','counter','traffic-state','timer-c','debounce-fixture','machine-timer-irq']);
+test('all eight Module 2/3 guides pair original starter code with named predictions before running',()=>{
+  assert.deepEqual(Object.keys(gpioEventNotes),['pad-isolation','button-c','counter','traffic-state','timer-c','debounce-fixture','machine-timer-irq','machine-ecall']);
   for(const [id,guide] of Object.entries(gpioEventNotes)){
     const l=lessons.find(x=>x.id===id),design=referenceFor(id);
     assert.ok([2,3].includes(l.module),id);

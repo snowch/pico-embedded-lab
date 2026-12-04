@@ -59,5 +59,15 @@ export const gpioEventNotes={
       ['assembly','mret','Machine return resumes execution at the interrupted location; it is not the ordinary ret used by timer_setup. C then leaves the wait loop and returns fired.']
     ],
     prediction:'Predict Machine trap count and Actual ISR count in SRAM, then Build & run and compare both with Returned integer and Last model trap cause. Change only the final C return expression to add one; predict which counts remain unchanged. The physical candidate uses a separate SDK-compatible vector adapter; actual interrupt latency and board behavior are unverified.'
+  },
+  'machine-ecall':{
+    snippets:[
+      ['source','unsigned enable=0;','Choose the global machine interrupt enable before ECALL. The synchronous instruction causes a trap even when this bit is clear. The assembly routine restores the caller’s original MIE afterwards.'],
+      ['assembly','lab_ecall:\n    ecall','ECALL is an actual 32-bit instruction. From machine mode it causes exception 11, with the interrupt bit in MCAUSE clear, unlike the asynchronous timer cause 0x80000007.'],
+      ['assembly','csrr t0,mstatus\n    li t1,0x1888\n    and t0,t0,t1','The handler masks the MPP, MPIE and MIE fields in the actual status CSR. MPP records machine mode; MIE is cleared and MPIE holds the previous MIE.'],
+      ['assembly','csrr t0,mepc\n    addi t0,t0,4','MEPC points at the actual ECALL, so advance four bytes for this known instruction. The timer handler does not advance its interrupted PC. Never skip an arbitrary fault.'],
+      ['assembly','lab_resume:\n    auipc t0,0','The AUIPC executes at the resumed instruction and captures its actual PC. MRET restores MIE from MPIE and resumes there, not at an ordinary function return address.']
+    ],
+    prediction:'Predict Machine trap count, Last model trap cause, Actual handler count, Saved ECALL PC, Handler MSTATUS (MPP/MPIE/MIE), Programmed return PC, Actual resumed PC, MIE before ECALL (mask), MSTATUS after MRET (mask), Resume delta (bytes), Actual resume count and Returned restored MIE bit. Build & run, then change enable=0 to enable=1. The same cause 11 occurs; only prior/restored MIE and MPIE differ. Compare with the previous timer interrupt.'
   }
 };

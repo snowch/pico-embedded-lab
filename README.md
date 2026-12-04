@@ -8,13 +8,13 @@ A project-led embedded systems course for Raspberry Pi Pico 2 (RP2350), blending
 
 ## Current implementation and qualification
 
-- [Course](https://snowch.github.io/pico-embedded-lab/course/): 72 canonical executable RV32 C, assembly and PIO labs across 17 modules (starting with Boot and startup); [ARM comparisons](https://snowch.github.io/pico-embedded-lab/arm/): five selected Cortex-M33/Thumb exercises.
+- [Course](https://snowch.github.io/pico-embedded-lab/course/): 73 canonical executable RV32 C, assembly and PIO labs across 17 modules (starting with Boot and startup); [ARM comparisons](https://snowch.github.io/pico-embedded-lab/arm/): five selected Cortex-M33/Thumb exercises.
 - Genuine self-hosted WASM TinyCC RV32, GNU RV32/RV32IMAC and ARM assemblers/linkers/disassemblers, and SDK pioasm. Edited source produces real object/ELF bytes and real machine instructions execute on explicitly bounded functional models.
-- All 72 RV32 course labs have separately SDK-linked physical-target candidate UF2 builds (shared source or explicitly designated physical serial replay, actual serial peripheral, analogue setup or actual IRQ / multicore launch). All five ARM comparisons and four additional baseline assembly experiments now have matched separate SDK-linked physical candidates (77 of 77 canonical labs, plus four baseline experiments). The independent SDK-backed assembly builder remains available.
+- All 73 RV32 course labs have separately SDK-linked physical-target candidate UF2 builds (shared source or explicitly designated physical serial replay, actual serial peripheral, analogue setup or actual IRQ / multicore launch). All five ARM comparisons and four additional baseline assembly experiments now have matched separate SDK-linked physical candidates (78 of 78 canonical labs, plus four baseline experiments). The independent SDK-backed assembly builder remains available.
 - Obtain the complete learning runtime with **Prepare offline use**, then compile and run without a server or network. The canonical project JSON preserves C, assembly, PIO and virtual inputs.
 - Each lab has visible hardware requirements and a [qualification matrix](site/coverage/). See [release qualification and outstanding gates](docs/release-qualification.md) and [roadmap acceptance and remaining software work](docs/roadmap-acceptance-audit.md).
 
-**Not a full RP2350 emulator or verified physical course.** Physical execution, real USB transfer, timing, power and external devices have not been independently observed. A model-entry ELF is not flashable. All 77 canonical and four baseline physical candidates exist; every connected-board acceptance row remains open. The bounded GPOUT0 configuration and PWM reset model is described in [clock/reset](docs/clock-reset.md); the broader boot ROM, flash execution, clock tree, interrupt controller, security and electrical/timing behaviors remain outside qualified model scope. The merged course and subsequent physical candidate batches are not described as complete against the mandatory dual-target gate.
+**Not a full RP2350 emulator or verified physical course.** Physical execution, real USB transfer, timing, power and external devices have not been independently observed. A model-entry ELF is not flashable. All 78 canonical and four baseline physical candidates exist; every connected-board acceptance row remains open. The bounded GPOUT0 configuration and PWM reset model is described in [clock/reset](docs/clock-reset.md); the broader boot ROM, flash execution, clock tree, interrupt controller, security and electrical/timing behaviors remain outside qualified model scope. The merged course and subsequent physical candidate batches are not described as complete against the mandatory dual-target gate.
 
 The [foundational labs](docs/boot-and-startup.md) teach the actual program-entry instruction, stack setup, C/assembly/linking, section placement, loader initialization, physical UF2 transfer and the GPIO25 LED. The model does not execute ROM or physical boot.
 
@@ -51,7 +51,7 @@ The [freestanding C course](site/course/) uses a separately qualified RV32 TinyC
 
 [Peripheral model coverage](docs/peripherals.md) describes the tested ADC, PWM, UART0, I²C0 and SPI0 subsets, deterministic fixtures and limitations for the course's analogue, output, interface and storage labs.
 
-[Advanced architecture coverage](docs/advanced-architecture.md) records the qualified DMA, PIO (including actual SDK pioasm WASM), two-hart model and machine-timer trap profiles.
+[Advanced architecture coverage](docs/advanced-architecture.md) records the qualified DMA, PIO (including actual SDK pioasm WASM), two-hart model and machine-timer trap profiles. The [selected machine ECALL profile](docs/machine-exception.md) adds genuine synchronous trap entry, status and MRET observations while broad exceptions remain outside scope.
 
 [Communications and capstone coverage](docs/communications.md) records synthetic GNSS and modem transactions and integrated projects.
 

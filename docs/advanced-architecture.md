@@ -35,3 +35,9 @@ profile is deliberately narrower than the chip.
 
 
 **#65 capture follow-up:** [PIO digital capture](pio-digital-capture.md) adds a bounded token-triggered input/RX waveform from actual SRAM with a same-board candidate. It does not add whole-chip PIO timing, free-running analysis or physical evidence.
+
+**#66 exception follow-up:** [Machine ECALL and timer trap contract](machine-exception.md)
+separates the explicit synchronous exception profile from the existing machine
+timer profile. Actual MCAUSE/MEPC/MSTATUS, MRET and interrupt enable gating
+are independently exercised. No broad privilege, external IRQ controller,
+Thumb exception controller or physical latency claim.

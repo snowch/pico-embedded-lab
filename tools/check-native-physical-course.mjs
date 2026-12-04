@@ -7,6 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {factories,bytes,tool} from '../tests/build-fixture.mjs';
 import createTcc from '../site/vendor/compiler/tcc-rv32.mjs';
 import createPio from '../site/vendor/pioasm/pioasm.mjs';
+import {findElfSymbol} from '../site/elf.mjs';
 import {elfFacts,wordImage} from '../site/course/foundation-info.mjs';
 import {buildPhysicalC} from '../site/course/build-physical.mjs';
 import {lessons} from '../site/course/lessons.mjs';
@@ -29,7 +30,18 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))for(const variant 
   await writeFile(elf,x.elf);
   execFileSync(executable,['uf2','convert',elf,uf2,'--family','0xe48bff5a','--platform','rp2350','--abs-block'],{stdio:'ignore'});
   if(!Buffer.from(x.firmware).equals(await readFile(uf2)))throw Error(name+' native picotool differs');
-  let sectionEvidence;
+  let sectionEvidence,exceptionEvidence;
+  if(l.id==='machine-ecall'){
+    const objdump=join(native,'bin','riscv32-pico-elf-objdump');
+    const dump=execFileSync(objdump,['-D',elf],{encoding:'utf8',maxBuffer:16*1024*1024});
+    const vectors=findElfSymbol(x.elf,'__vectors'),handler=findElfSymbol(x.elf,'isr_riscv_machine_exception');
+    const external=findElfSymbol(x.elf,'isr_riscv_machine_external_irq'),ecall=findElfSymbol(x.elf,'lab_ecall'),resume=findElfSymbol(x.elf,'lab_resume');
+    const slot=dump.match(new RegExp('^\\s*'+vectors.toString(16)+':\\s+[0-9a-f]+\\s+j\\s+([0-9a-f]+) <isr_riscv_machine_exception>','mi'));
+    if(!slot||parseInt(slot[1],16)!==handler||external!==vectors+44||handler<0x20000000||handler>=0x20082000||resume!==ecall+4||
+       !/<lab_ecall>:[\s\S]{0,150}\becall\b/.test(dump)||!/<isr_riscv_machine_exception>:[\s\S]{0,4000}\bcsrw\s+mepc,t0[\s\S]{0,1500}\bmret\b/.test(dump))
+      throw Error(name+' SDK vector/ECALL/MRET evidence mismatch');
+    exceptionEvidence={vectors,handler,external,ecall,resume,slot:slot[0].trim()};
+  }
   if(l.id==='sections-layout'){
     const objdump=join(native,'bin','riscv32-pico-elf-objdump');
     const headers=execFileSync(objdump,['-h',elf],{encoding:'utf8'});
@@ -61,7 +73,7 @@ for(const l of lessons.filter(x=>x.hardware.profile!=='none'))for(const variant 
       if(l.id==='multicore-atomic')requireInstruction(/<increment>:[\s\S]{0,200}\bamoadd\.w\b/,'missing AMOADD.W');
     }
   }
-  records.push({name,profile:l.hardware.profile,elf:sha(x.elf),uf2:sha(x.firmware),...(sectionEvidence?{sectionEvidence}:{}),physical:false});
+  records.push({name,profile:l.hardware.profile,elf:sha(x.elf),uf2:sha(x.firmware),...(sectionEvidence?{sectionEvidence}:{}),...(exceptionEvidence?{exceptionEvidence}:{}),physical:false});
 }
 await writeFile(join(dir,'candidate-results.json'),JSON.stringify({physical:false,records},null,2));
 console.log('PASS: '+records.length+' candidate UF2 files byte-identical to native picotool (no board execution).');
