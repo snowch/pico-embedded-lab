@@ -11,12 +11,13 @@ async function load(path,format='arrayBuffer'){
 }
 self.onmessage=async({data})=>{
   const {source,inspectionSymbol}=typeof data==='string'?{source:data,inspectionSymbol:'main'}:data;
+  let loading=true;
   try{
     const [{buildFirmware},ab,lb,ob,script,runtime]=await Promise.all([
       import('./build.mjs'),load('../vendor/binutils/as-new.wasm'),load('../vendor/binutils/ld-new.wasm'),
       load('../vendor/binutils/objdump.wasm'),load('../vendor/pico2/runtime.ld','text'),load('../vendor/pico2/runtime.o')
     ]);
-    const result=await buildFirmware(source,{as:ab,ld:lb,objdump:ob,script,runtime},{as,ld,objdump},{inspectionSymbol});
+    loading=false;const result=await buildFirmware(source,{as:ab,ld:lb,objdump:ob,script,runtime},{as,ld,objdump},{inspectionSymbol});
     postMessage(result,[result.elf.buffer,result.object.buffer,result.firmware.buffer]);
-  }catch(e){postMessage({error:String(e.message||e)});}
+  }catch(e){postMessage({error:String(e.message||e),errorKind:loading?"runner-load":undefined});}
 };

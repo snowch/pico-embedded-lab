@@ -29,13 +29,18 @@ export function setupShell(){
   const controls=create('nav',{className:'lab-controls'});controls.setAttribute('aria-label','App controls');
   if($('source')){
     const runner=create('button',{type:'button',id:'code-runner-open'});
-    const copy=create('span',{className:'lab-runner-copy'}),runnerState=create('small',{id:'runner-state'},'Ready');copy.append(create('span',{className:'lab-runner-label'},'Code runner'),runnerState);runner.append(copy);controls.append(runner);
+    runner.append(create('span',{className:'lab-runner-label'},'Code runner'));controls.append(runner);
     const d=dialog('Code runner','runner-dialog'),body=create('p',{id:'runner-detail'},'Ready to compile locally.');
     d.append(create('p',{},'The compiler and model execute in this browser. Physical candidate builds are separate SDK-linked artifacts. Opening this panel does not start or change a program.'),body);
     runner.onclick=()=>d.showModal();const status=$('status');
+    const availability=create('p',{id:'runner-availability'},'Runner not yet checked.');availability.setAttribute('role','status');d.insertBefore(availability,body);runner.setAttribute('aria-describedby','runner-availability');
     if(status){
-      const sync=()=>{const t=status.textContent.trim();body.textContent=t||'Ready to compile locally.';runnerState.textContent=/compiling|building|assembling|executing|loading/i.test(t)?'Running':/paused|built/i.test(t)?'Paused':/failed|stopped/i.test(t)?'Error':'Ready';};
-      new MutationObserver(sync).observe(status,{childList:true,subtree:true,characterData:true});sync();
+      const sync=()=>{const t=status.textContent.trim(),state=status.dataset.runnerState||'neutral';
+        body.textContent=t||'Ready to compile locally.';
+        runner.dataset.runnerState=state;
+        const detail={neutral:'Runner not yet checked.',busy:'Runner busy.',ready:'Runner available.',unavailable:'Runner unavailable; see the local diagnostics and retry.'}[state];
+        if(availability.textContent!==detail)availability.textContent=detail;};
+      new MutationObserver(sync).observe(status,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-runner-state']});sync();
     }
   }
   const offline=create('button',{type:'button',id:'app-status-open',disabled:true},'Offline');controls.append(offline);

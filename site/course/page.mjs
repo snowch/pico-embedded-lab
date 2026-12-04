@@ -1,3 +1,4 @@
+import {reportRunnerStatus as status} from '../shared/runner-status.mjs';
 import {renderFoundation,renderFoundationArtifacts,foundationIds} from './foundation-info.mjs';
 import {challengeGuide,renderChallenge,assessmentState} from '../shared/challenge-flow.mjs';
 import {referenceFor,renderReferenceConcept,renderReferenceResult} from './reference-design.mjs';
@@ -13,7 +14,7 @@ import {startupFor,modelLinker} from './build-c.mjs';
 const $=id=>document.getElementById(id),source=$('source'),assembly=$('assembly'),pio=$('pio');
 let lesson=lessons[0],reference=referenceFor(lessons[0].id),machine=null,worker=null,runner=null,busy=false,timeout=null,runTimeout=null,generation=0,fault=false,urls=[];
 let chrome,stale=false;const drafts=new Map();let importedScope=null;const waves=['square','triangle','dc'];
-const status=t=>{$('status').textContent=t;};
+
 const hex=n=>'0x'+(n>>>0).toString(16).padStart(8,'0');
 function stop(){worker?.terminate();worker=null;clearTimeout(timeout);$('cancel').disabled=true;}
 function clearArtifacts(){renderFoundationArtifacts($('foundation-build-evidence'),lesson.id,null);renderFoundationArtifacts($('physical-build-evidence'),lesson.id,null,true);urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('artifact-panel').hidden=true;$('physical-artifacts').hidden=true;$('pio-artifacts').hidden=true;$('pio-inspection').hidden=true;for(const id of ['object','elf','source-download','pio-download','pio-header','physical-uf2','physical-elf','physical-source','physical-object','physical-companion','physical-pio','physical-linker-download','model-linker-download','assembly-source-download','assembly-object-download'])$(id).removeAttribute('href');}
@@ -48,56 +49,56 @@ function render(){
 }
 function execute(count){
   if(!machine||fault||!runner||busy)return;
-  busy=true;$('cancel').disabled=false;status('Executing in model worker…');render();
+  busy=true;$('cancel').disabled=false;status('Executing in model worker…','busy');render();
   clearTimeout(runTimeout);runTimeout=setTimeout(()=>{clear();status('Execution timed out. Rebuild to restart.');},30000);
   runner.postMessage({type:'run',count});
 }
 function launchModel(data,revision,run){
-  const r=runner=new Worker('./run-worker.mjs',{type:'module'});busy=true;$('cancel').disabled=false;
-  const fail=message=>{if(r!==runner)return;runner.terminate();clearTimeout(runTimeout);runner=null;busy=false;fault=true;$('cancel').disabled=true;status('Execution stopped: '+message);render();};
-  r.onerror=e=>fail(e.message);
+  let r;try{r=runner=new Worker('./run-worker.mjs',{type:'module'});}catch(e){status('Could not start model worker: '+e.message,'unavailable');return;}busy=true;$('cancel').disabled=false;
+  const fail=(message,unavailable=false)=>{if(r!==runner)return;runner.terminate();clearTimeout(runTimeout);runner=null;busy=false;fault=true;$('cancel').disabled=true;status('Execution stopped: '+message,unavailable?'unavailable':'ready');render();};
+  r.onerror=e=>fail(e.message,true);
   r.onmessage=({data:msg})=>{
     if(r!==runner||revision!==generation)return;
     if(msg.snapshot)machine=msg.snapshot;
-    if(msg.error){fail(msg.error);return;}
+    if(msg.error){fail(msg.error,!msg.snapshot);return;}
     if(msg.type==='init'||msg.type==='run'){
       clearTimeout(runTimeout);busy=false;$('cancel').disabled=true;
-      status(machine.steps?'Paused after '+machine.steps+' instructions.':'Built actual RV32 ELF. Paused at entry.');
+      status(machine.steps?'Paused after '+machine.steps+' instructions.':'Built actual RV32 ELF. Paused at entry.','ready');
     }
     render();
   };
-  status('Loading model in worker…');runTimeout=setTimeout(()=>fail('Execution timed out.'),30000);
+  status('Loading model in worker…','busy');runTimeout=setTimeout(()=>fail('Execution timed out.',true),30000);
   r.postMessage({type:'init',elf:data.elf,options:{...lesson.machine,inspectWords:reference?.words??[]},fixture:lesson.fixture,input:$('input').value==='high',
     scopeWave:lesson.scope?$('scope-waveform').value:null,adc:lesson.adcInput?+($('adc-input').value):null,count:run?lesson.budget??2000:0},[data.elf.buffer]);
 }
 function download(id,data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);$(id).href=u;}
 function start(run,physical=false){
   stale=false;clear();const revision=generation, text=source.value, asm=assembly.value,pioSource=pio.value;
-  status(physical?'Building SDK-backed candidate UF2 in WebAssembly…':lesson.language==='assembly'?'Assembling and linking in WebAssembly…':'Compiling C with TinyCC and GNU tools in WebAssembly…');
+  status(physical?'Building SDK-backed candidate UF2 in WebAssembly…':lesson.language==='assembly'?'Assembling and linking in WebAssembly…':'Compiling C with TinyCC and GNU tools in WebAssembly…','busy');
   const request={source:text,assembly:asm,pioSource,id:lesson.id,target:physical?'physical':'model'};
   const deadline=performance.now()+30000;
   function attempt(previousError=null){
     let w;
-    const failed=msg=>{
+    const failed=(msg,unavailable=false)=>{
       if(revision!==generation||(w&&w!==worker))return;
-      stop();status('Build failed.');$('diagnostics').textContent=msg;$('diagnostics').hidden=false;
+      stop();status('Build failed.',unavailable?'unavailable':'ready');$('diagnostics').textContent=msg;$('diagnostics').hidden=false;
       if(previousError)$('build-recovery').textContent='The fresh-worker retry also failed. First compiler module error: '+previousError+'. If offline, reconnect and prepare offline use again.';
       render();
     };
     try{w=new Worker('./build-worker.js');}
-    catch(e){failed(String(e.message||e));return;}
+    catch(e){failed(String(e.message||e),true);return;}
     worker=w;$('cancel').disabled=false;render();
-    timeout=setTimeout(()=>failed('Build timed out.'),Math.max(0,deadline-performance.now()));
-    w.onerror=e=>failed(e.message);
+    timeout=setTimeout(()=>failed('Build timed out.',true),Math.max(0,deadline-performance.now()));
+    w.onerror=e=>failed(e.message,true);
     w.onmessage=({data})=>{
       if(worker!==w||revision!==generation)return;
       if(data.error){
         if(!previousError&&data.errorKind==='compiler-module-load'&&performance.now()<deadline){
           stop();$('build-recovery').hidden=false;
           $('build-recovery').textContent='Local compiler module request failed: '+data.error+'. Retrying once in a fresh worker.';
-          status('Retrying compiler module load…');attempt(data.error);return;
+          status('Retrying compiler module load…','busy');attempt(data.error);return;
         }
-        failed(data.error);return;
+        failed(data.error,Boolean(data.errorKind));return;
       }
       if(previousError)$('build-recovery').textContent='Local compiler module request recovered on the second attempt. First error: '+previousError;
       stop();
@@ -108,7 +109,7 @@ function start(run,physical=false){
           $('physical-companion').hidden=!data.physicalAssembly;if(data.physicalAssembly)download('physical-companion',data.physicalAssembly,'text/plain');
           $('physical-pio').hidden=!data.physicalPioSource;if(data.physicalPioSource)download('physical-pio',data.physicalPioSource,'text/plain');
           $('physical-inspection').textContent=data.inspection;$('physical-artifacts').hidden=false;$('diagnostics').textContent=data.diagnostics;$('diagnostics').hidden=!data.diagnostics;
-          status('Physical-target candidate built. Connected-board execution unverified.');render();return;
+          status('Physical-target candidate built. Connected-board execution unverified.','ready');render();return;
         }
         download('object',data.object,'application/octet-stream');download('elf',data.elf,'application/octet-stream');download('source-download',lesson.language==='assembly'?data.assembledSource:text,'text/plain');
         $('source-download').download=lesson.language==='assembly'?'program.S':'program.c';
@@ -206,7 +207,7 @@ $('cancel').onclick=()=>{const wasRun=!!runner;clear();status(wasRun?'Execution 
 $('restore').onclick=()=>{source.value=lesson.source;if(lesson.scope)$('scope-waveform').value='square';assembly.value=lesson.assembly??'';pio.value=lesson.pio??'';$('input').value=lesson.inputLevel?'high':'low';$('adc-input').value=lesson.fixture?.adc?.[0]??2048;$('adc-value').value=$('adc-input').value;save();stale=true;clear();status('Restored starter. Build again.');};
 for(const editor of [source,assembly,pio])editor.addEventListener('input',()=>{save();stale=true;clear();status('Source changed. Build again.');});
 $('adc-input').oninput=()=>{$('adc-value').value=$('adc-input').value;save();stale=true;runner?.postMessage({type:'adc',value:+($('adc-input').value)});$('feedback').textContent='';render();status('Synthetic ADC input changed. Rebuild to resample.');};
-$('input').onchange=()=>{save();stale=true;runner?.postMessage({type:'input',level:$('input').value==='high'});$('feedback').textContent='';render();status('Input changed. Rebuild for challenge assessment.');};
+$('input').onchange=()=>{save();stale=true;runner?.postMessage({type:'input',level:$('input').value==='high'});$('feedback').textContent='';render();status('Input changed. Rebuild for challenge assessment.',busy||worker?'busy':undefined);};
 $('scope-waveform').onchange=()=>{save();stale=true;clear();status('Synthetic waveform changed. Build and run to capture it.');};
 $('scope-scale').onchange=()=>{render();renderScope($('scope-physical'),importedScope,{physical:true,volts:$('scope-scale').value==='volts'});};
 $('scope-import').onclick=()=>{

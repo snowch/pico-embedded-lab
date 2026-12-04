@@ -9,6 +9,7 @@ const load=async path=>{
   return r.arrayBuffer();
 };
 self.onmessage=async({data:source})=>{
+  let loading=true;
   try{
     // Distinguish an aborted compiler module request from compilation errors.
     // A new worker gets a fresh module map; never retry a build of invalid code.
@@ -32,10 +33,10 @@ self.onmessage=async({data:source})=>{
       if(requiresExtendedRuntime(source.id)){
         [extendedRuntime,extendedScript]=await Promise.all([load('../vendor/pico2-extended/runtime.o'),fetch('../vendor/pico2-extended/runtime.ld').then(r=>{if(!r.ok)throw Error('Extended SDK linker script unavailable');return r.text();})]);
       }
-      const result=await buildPhysicalC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb,runtime,script,extendedRuntime,extendedScript});
+      loading=false;const result=await buildPhysicalC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb,runtime,script,extendedRuntime,extendedScript});
       postMessage(result,[result.elf.buffer,result.object.buffer,result.firmware.buffer]);return;
     }
-    const result=await buildC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb});
+    loading=false;const result=await buildC(source,{c,as,ld,objdump,pio},{c:cb,as:ab,ld:lb,objdump:ob,pio:pb});
     postMessage(result,[result.elf.buffer,result.object.buffer,...(result.assemblyObject?[result.assemblyObject.buffer]:[])]);
-  }catch(e){postMessage({error:String(e.message||e),errorKind:e.kind});}
+  }catch(e){postMessage({error:String(e.message||e),errorKind:e.kind||(loading?"runner-load":undefined)});}
 };

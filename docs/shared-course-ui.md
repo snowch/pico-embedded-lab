@@ -118,3 +118,30 @@ The [hardware/authoring qualification contract](hardware-authoring-qualification
 adds independently reviewed wiring references, exhaustive 77-profile metadata
 and 18 wired-screen checks, real browser download bytes, prefixed offline
 favicon and reproducible software budgets. Physical observations remain pending.
+
+## Permanent global tool status contract (#77)
+
+Use the existing Offline saved-tick overlay as the compact visual reference.
+Keep the single-line tool name and one existing actionable control; do not
+introduce a new global tool or status row. Use a 15px circular badge at
+right −5px / bottom −3px on the 24px icon, with 2px surface separation and
+an 11px glyph. The existing Offline saved tick and update dot retain their
+verified-service-worker semantics and appearances; unchecked, checking and
+failed caching use the same neutral, activity and unavailable glyphs. For the runner use green
+tick (#176b5b) for checked availability, blue activity (#175cd3) while actually
+busy, grey dash (#52616b) before checking, and red exclamation (#b42318)
+for genuine runner/load failure. Glyphs are white; reduced motion retains
+a static blue activity glyph. Do not use colour alone.
+
+The compiler/model are created on demand; never infer a loaded worker from
+a fresh page. Cancellation preserves the last known availability; an ordinary
+learner compilation error does not mark the runner unavailable. Bounded
+execution and paused/stepping results remain in the workbench. Physical
+candidate build success is not physical board execution evidence. The
+runner dialog exposes availability and local operation detail, with an
+accessible full button name and existing keyboard/touch action. The badge
+is decorative, non-focusable and cannot consume a second layout row. Local
+status and diagnostics remain explicit. A route without an existing runner
+does not acquire one. Regression coverage must exercise actual worker
+operations, failed module retrieval/recovery and offline verification, and
+check 320/360/390px, tablet and desktop in both themes.
