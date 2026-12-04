@@ -80,6 +80,11 @@ test('header labels, badge geometry and accessibility across routes and themes',
         await expect(runner).toBeFocused();
         await expect(runner).toHaveAttribute('aria-expanded','false');
         await expect(page.locator('#status')).toHaveText(statusBefore);
+        await runner.click();
+        await expect(panel).toBeVisible();
+        await runner.click();
+        await expect(panel).toBeHidden();
+        await expect(runner).toHaveAttribute('aria-expanded','false');
 
       }
       if(name==='course')await page.locator('header').screenshot({path:info.outputPath(width+'-'+theme+'.png')});

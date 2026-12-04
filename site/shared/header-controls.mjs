@@ -261,12 +261,15 @@ export function mountHeaderControls({ statusOnly = false } = {}) {
 export function mountRunnerPanel(button, panel) {
   panel.classList.add("code-runner-panel");
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("popover", "auto");
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-controls", panel.id);
   button.setAttribute("aria-expanded", "false");
   const native = typeof panel.showPopover === "function";
-  if (!native) panel.hidden = true;
+  if (native) {
+    panel.setAttribute("popover", "auto");
+    button.setAttribute("popovertarget", panel.id);
+    button.addEventListener("click", event => event.preventDefault());
+  } else panel.hidden = true;
   const opened = () => native ? panel.matches(":popover-open") : !panel.hidden;
   let origin = button;
   const closeButton = panel.querySelector("[data-close], .close-dialog");
