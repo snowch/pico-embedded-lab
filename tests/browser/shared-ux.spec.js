@@ -1,9 +1,10 @@
 import {test,expect} from '@playwright/test';
+import {courseCount} from './course-count.mjs';
 import AxeBuilder from '@axe-core/playwright';
 test('shared home, outline, workbench, theme, prediction and completion',async({page},info)=>{
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Pico Embedded Systems Lab',exact:true})).toBeVisible();
-  await expect(page.locator('#home-progress')).toContainText('0 / 78');
+  await expect(page.locator('#home-progress')).toContainText('0 / '+courseCount);
   const start=page.getByRole('link',{name:'Start the course'});await start.click();
   await expect(page).toHaveURL(/course\/\?lab=boot-first/);
   await expect(page.getByRole('textbox',{name:'Editable RISC-V assembly'})).toBeVisible();
@@ -22,7 +23,7 @@ test('shared home, outline, workbench, theme, prediction and completion',async({
   await page.keyboard.press('Escape');await expect(page.locator('#course-outline')).toBeHidden();
   await expect(page.locator('#contents-toggle')).toBeFocused();
   const complete=page.getByRole('button',{name:'Mark lesson complete'});
-  await complete.click();await expect(page.locator('#course-progress')).toContainText('1 / 78');
+  await complete.click();await expect(page.locator('#course-progress')).toContainText('1 / '+courseCount);
   const t=page.getByRole('button',{name:/Switch to (dark|light) theme/});
   const originalTheme=await page.locator('html').getAttribute('data-theme');await t.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme',originalTheme);
@@ -37,7 +38,7 @@ test('shared home, outline, workbench, theme, prediction and completion',async({
   await expect(page.locator('#source')).toHaveValue(original.replace('add(21, 21)','add(21, 9)'));
   await expect(page.getByRole('button',{name:'Completed · mark incomplete'})).toBeVisible();
   await page.getByRole('button',{name:'Completed · mark incomplete'}).click();
-  await expect(page.locator('#course-progress')).toContainText('0 / 78');
+  await expect(page.locator('#course-progress')).toContainText('0 / '+courseCount);
   await page.goto('/?profile=timer');await expect(page).toHaveURL(/assembly\/\?profile=timer/);
   await expect(page.getByLabel('Program / model')).toHaveValue('timer');
   await page.goto('/arm/?lab=arm-call');await expect(page.locator('[data-editor-for=source] .cm-editor')).toBeVisible();

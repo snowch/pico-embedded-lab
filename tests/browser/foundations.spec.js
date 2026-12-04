@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {courseCount} from './course-count.mjs';
 import {editorValue} from './editors.mjs';
 import AxeBuilder from '@axe-core/playwright';
 test('boot-first and startup genuinely step from ELF entry, then inspect section and transfer evidence',async({page},info)=>{
@@ -6,7 +7,7 @@ test('boot-first and startup genuinely step from ELF entry, then inspect section
   await expect(page.locator('#home-modules')).toContainText('0. Boot and startup');
   await expect(page.getByText('Recommended preparation (not required):')).toBeVisible();
   await expect(page.getByRole('link',{name:'RISC-V Assembly Lab',exact:true})).toHaveAttribute('href','https://snowch.github.io/riscv-assembly-lab/');
-  await expect(page.locator('#home-progress')).toContainText('0 / 77');
+  await expect(page.locator('#home-progress')).toContainText('0 / '+courseCount);
   await page.getByRole('link',{name:'Start the course'}).click();
   await expect(page).toHaveURL(/lab=boot-first/);
   const select=page.getByLabel('Choose a lab'),build=page.getByRole('button',{name:'Build & run'}),step=page.getByRole('button',{name:'Step',exact:true}),buildStep=page.getByRole('button',{name:'Build & step'}),run=page.getByRole('button',{name:'Run more'}),check=page.getByRole('button',{name:'Check challenge'}),metrics=page.locator('#reference-results'),status=page.locator('#status');
